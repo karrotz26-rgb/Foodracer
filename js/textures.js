@@ -23,6 +23,7 @@
     const g = d.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#28455a'); g.addColorStop(1, '#6d8b97');
     d.fillStyle = g; d.fillRect(x, y, w, h);
     if (o.arch) { d.beginPath(); d.arc(x + w / 2, y + 1, w / 2, Math.PI, 0); d.fill(); }
+    G.fork(() => { d.fillStyle = 'rgba(244,234,214,.5)'; const q = w * G.rand(.14, .3); d.fillRect(x, y, q, h); d.fillRect(x + w - q, y, q, h); d.fillStyle = 'rgba(255,214,170,.3)'; d.beginPath(); d.moveTo(x + w * .3, y); d.lineTo(x + w * .62, y); d.lineTo(x + w * .3, y + h * .75); d.lineTo(x, y + h * .75); d.fill(); });
     glow(x, y, w, h);
     R(trim, x + w / 2 - 3, y, 6, h); R(trim, x, y + h * .3, w, 5);
     if (o.bars) { d.strokeStyle = '#1c1c20'; d.lineWidth = 3; for (let i = x + 8; i < x + w; i += 12) { d.beginPath(); d.moveTo(i, y); d.lineTo(i, y + h); d.stroke(); } for (const k of [.2, .5, .85]) R('#1c1c20', x, y + h * k, w, 3); }
@@ -32,7 +33,7 @@
   function door(x, y, w, h, c, trim) {
     R(trim, x - 12, y - 14, w + 24, h + 14); R(c, x, y, w, h);
     d.strokeStyle = 'rgba(0,0,0,.35)'; d.lineWidth = 4; d.strokeRect(x + 2, y + 2, w / 2 - 2, h);
-    for (let i = 0; i < 3; i++) for (const s of [0, 1]) d.strokeRect(x + 10 + s * w / 2, y + 14 + i * h / 3.2, w / 2 - 20, h / 4.2);
+    for (let i = 0; i < 3; i++) for (const s of [0, 1]) { const X = x + 10 + s * w / 2, Y = y + 14 + i * h / 3.2; d.strokeRect(X, Y, w / 2 - 20, h / 4.2); d.fillStyle = 'rgba(255,230,190,.14)'; d.fillRect(X + 4, Y + 4, w / 2 - 28, 5); d.fillStyle = 'rgba(0,0,0,.16)'; d.fillRect(X + 6, Y + 12, w / 2 - 32, h / 4.2 - 22); }
     R('#e0b84c', x + w / 2 - 10, y + h * .55, 5, 8); R('#e0b84c', x + w / 2 + 6, y + h * .55, 5, 8);
   }
   const plinth = c => { R(c, 0, 462, 512, 50); R('rgba(0,0,0,.18)', 0, 462, 512, 4); };
@@ -107,7 +108,11 @@
   ].map(([h, paint, side, trim], i) => {
     const x = i % 4 * 512, y = (i >> 2) * 512;
     for (const c of [d, l]) { c.save(); c.translate(x, y); c.beginPath(); c.rect(0, 0, 512, 512); c.clip(); }
-    paint(); d.restore(); l.restore();
+    paint(); G.fork(() => { // age and light: speckle, grime at the foot, streaks, shade under the cornice
+      let g = d.createLinearGradient(0, 330, 0, 512); g.addColorStop(0, 'rgba(50,34,26,0)'); g.addColorStop(1, 'rgba(50,34,26,.34)'); d.fillStyle = g; d.fillRect(0, 330, 512, 182); g = d.createLinearGradient(0, 30, 0, 130); g.addColorStop(0, 'rgba(40,20,30,.22)'); g.addColorStop(1, 'rgba(40,20,30,0)'); d.fillStyle = g; d.fillRect(0, 30, 512, 100);
+      for (let k = 0; k < 900; k++) { d.fillStyle = G.rnd() < .5 ? 'rgba(255,248,230,.08)' : 'rgba(40,26,20,.08)'; d.fillRect(G.rand(0, 512), G.rand(0, 512), G.rand(1, 5), G.rand(1, 4)); } for (let k = 0; k < 14; k++) { const a = G.rand(0, 505), b = G.rand(30, 260), q = G.rand(40, 150); g = d.createLinearGradient(0, b, 0, b + q); g.addColorStop(0, 'rgba(60,44,34,.2)'); g.addColorStop(1, 'rgba(60,44,34,0)'); d.fillStyle = g; d.fillRect(a, b, G.rand(2, 7), q); }
+      if (i < 9) { const a = G.pick([18, 330]), b = G.rand(330, 400); d.fillStyle = 'rgba(214,190,160,.55)'; d.beginPath(); for (let k = 0; k < 9; k++) d.lineTo(a + 22 + Math.cos(k * .7) * G.rand(12, 30), b + 20 + Math.sin(k * .7) * G.rand(10, 26)); d.fill(); d.fillStyle = 'rgba(150,72,46,.55)'; for (let k = 0; k < 6; k++) d.fillRect(a + 8 + (k % 2) * 15 + (k >> 1) % 2 * 5, b + 10 + (k >> 1) * 8, 13, 6); }
+    }); d.restore(); l.restore();
     const e = 2 / 2048;
     return { h, side, trim, mural: i > 12, uv: [x / 2048 + e, 1 - (y + 512) / 2048 + e, (x + 512) / 2048 - e, 1 - y / 2048 - e] };
   });

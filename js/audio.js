@@ -22,6 +22,7 @@
     knock() { hiss(.12, 1800, .3); tone(220, .1, 'triangle', .3, 0, 90); },
     splash() { hiss(1.1, 900, .6); },
     yelp() { if (Math.random() < .5) tone(500 + Math.random() * 300, .18, 'triangle', .1, 0, 900); },
+    flap() { for (let i = 0; i < 7; i++) hiss(.05, 900 + i * 90, .16 - i * .015, i * .07); },
     blip() { tone(880, .08, 'triangle', .22); },
     pickup() { [523, 659, 784].forEach((f, i) => tone(f, .16, 'triangle', .3, i * .08)); },
     paid(n) { [659, 784, 988, 1319].slice(0, 2 + n).forEach((f, i) => tone(f, .24, 'square', .12, i * .09)); hiss(.1, 6000, .15); },

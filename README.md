@@ -18,6 +18,11 @@ Open `index.html` in a browser. There is nothing to install or build.
 
 On iPhone, open the game in Safari over https and allow motion when asked. The way you hold the phone when a shift starts, or when you resume from pause, counts as straight ahead. Pause to change tilt sensitivity or switch to drag steering.
 
+## Modes
+
+- **Shift:** race the clock. Deliveries add time.
+- **Free ride:** no clock and no cancelled orders. Explore, or deliver at your own pace. End it from the pause menu. It doesn't change your best shift score.
+
 ## Scoring
 
 - Every order has a base price that grows with distance, plus a speed bonus of up to twice the base price. The bonus shrinks every second.
@@ -32,6 +37,8 @@ On iPhone, open the game in Safari over https and allow motion when asked. The w
 - `js/textures.js`: painted facades, murals and signs
 - `js/city.js`: street layout, terrain, buildings, restaurants and customers
 - `js/cockpit.js`: motorcycle, gloves, gauge, mirrors, phone map
+- `js/people.js`: characters and their walk
+- `js/detail.js`: street detail, food carts, birds, paragliders
 - `js/life.js`: traffic, pedestrians, breakables
 - `js/audio.js`: engine, effects and music, all synthesised
 - `js/tilt.js`: tilt steering and motion permission

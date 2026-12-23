@@ -32,18 +32,20 @@
   const others = []; for (let i = 0; i < 9; i++) { const b = new THREE.Mesh(beam.geometry, beam.material.clone()); b.scale.set(.6, .7, .6); others.push(b); scene.add(b); } scene.add(beam);
   const ah = new THREE.Shape(); [[0, 1.1], [1.2, -.1], [1.2, -.9], [0, .3], [-1.2, -.9], [-1.2, -.1]].forEach(([x, y], i) => i ? ah.lineTo(x, y) : ah.moveTo(x, y));
   const arrows = new THREE.InstancedMesh(new THREE.ShapeGeometry(ah).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -8 }), 22); arrows.frustumCulled = false; scene.add(arrows);
-  const C = G.makeCockpit(), tmp = new THREE.Object3D();
+  const C = G.makeCockpit(R), tmp = new THREE.Object3D();
   C.sun.position.copy(SUN);
+
+  $('c').addEventListener('webglcontextlost', e => e.preventDefault()); $('c').addEventListener('webglcontextrestored', () => location.reload());
 
   // ---------- state ----------
   const P = G.P = { x: 0, y: 0, z: -95, vx: 0, vy: 0, vz: 0, h: 0, steer: 0, lean: 0, turbo: .4, air: 0, ground: true, inv: 0, pitch: 0, bob: 0, drift: false, boost: false };
-  const S = G.S = { mode: 'title', score: 0, clock: 0, combo: 0, best: 0, order: null, target: null, load: 0, food: 1, done: 0, fast: 0, stunts: 0, streak: 0, streakT: 0, t: 0, lastShop: null };
+  const S = G.S = { mode: 'title', free: false, score: 0, clock: 0, combo: 0, best: 0, order: null, target: null, load: 0, food: 1, done: 0, fast: 0, stunts: 0, streak: 0, streakT: 0, t: 0, lastShop: null };
   try { S.best = +localStorage.getItem('altoque-best') || 0; } catch {}
   const I = G.I = { l: 0, r: 0, gas: 0, brake: 0, turbo: 0, slide: 0, horn: 0, ax: 0 }; let shake = 0, hornT = 0, route = null, routeLen = 0, navT = 0, phoneT = 0, kick = 0, fov = 72;
 
   const reset = () => { Object.assign(P, { x: 1.8, y: 0, z: -95, vx: 0, vy: 0, vz: 0, h: 0, steer: 0, turbo: .4, air: 0, inv: 0 }); Object.assign(S, { score: 0, clock: 75, combo: 0, order: null, load: 0, food: 1, done: 0, fast: 0, stunts: 0, streak: 0, streakT: 0, lastShop: null }); aim(); };
   const aim = () => { S.target = S.order ? S.order.to : G.shops.filter(s => s !== S.lastShop).reduce((a, b) => { const d = q => Math.abs(q.x - P.x) + Math.abs(q.z - P.z) + Math.abs(P.y) * 6; return d(a) < d(b) ? a : b; }); navT = 0; };
-  G.newGame = () => { reset(); S.mode = 'play'; document.body.dataset.mode = 'play'; G.audio.start(); G.audio.hush(false); say('Pick up your first order', 'Follow the pink arrows and stop in the light', 3); $('c').focus(); };
+  G.newGame = (free = S.free) => { S.free = free; document.body.classList.toggle('free', free); reset(); S.mode = 'play'; document.body.dataset.mode = 'play'; G.audio.start(); G.audio.hush(false); free ? say('Free ride', 'No clock. Explore, or follow the arrows for an order', 3.5) : say('Pick up your first order', 'Follow the pink arrows and stop in the light', 3); $('c').focus(); };
 
   // ---------- navigation ----------
   const plan = (x, z, y, h, T) => {
@@ -74,21 +76,21 @@
   const hurt = v => { P.inv = .7; shake = Math.min(1, .25 + v * .035); G.audio.crash(v); S.streakT = 0; if (S.order) { S.food = Math.max(0, S.food - clamp(v * .014, .04, .3)); } if (navigator.vibrate && TOUCH) try { navigator.vibrate(60); } catch {} };
   G.onJunk = s => { G.audio.knock(); shake = Math.max(shake, .16); P.vx *= .95; P.vz *= .95; stunt('Smash', 5); };
   const QUOTE = { fast: ['"Still sizzling! You flew here!"', '"That was faster than my microwave."', '"¡Qué bestia! Five stars."'], ok: ['"Nice and warm, gracias."', '"Right on time, causa."', '"¡Provecho to me!"'], slow: ['"I almost ate the napkins."', '"It is... room temperature."', '"Traffic, eh?"'], bad: ['"Why is it upside down?"', '"Is this soup now?"'] };
-  const tight = () => Math.max(.5, 1 - S.done * .03); // bonuses shrink as the shift goes on
+  const plus = n => S.free ? '' : ` · +${n} s on the clock`; const tight = () => Math.max(.5, 1 - S.done * .03); // bonuses shrink as the shift goes on
   const take = s => {
     const far = 150 + Math.min(S.done, 8) * 28; const c = G.homes.map(h => ({ h, d: plan(s.x, s.z, 0, P.h, h).len })).filter(o => o.d > 110), w = c.filter(o => o.d > far * .75 && o.d < far * 2.1), o = pick(w.length ? w : c);
-    const T = o.d / 10.5 + 9; S.order = { shop: s, to: o.h, d: o.d, T, left: T }; S.food = 1; S.lastShop = s; const add = Math.round((o.d / 22 + 4) * tight()); S.clock += add; S.clockUp = 1; aim(); G.audio.pickup(); say(s.dish[0].toUpperCase() + s.dish.slice(1), `To ${o.h.where} · +${add} s on the clock`, 2.4);
+    const T = o.d / 10.5 + 9; S.order = { shop: s, to: o.h, d: o.d, T, left: T }; S.food = 1; S.lastShop = s; const add = Math.round((o.d / 22 + 4) * tight()); S.clock += add; S.clockUp = 1; aim(); G.audio.pickup(); say(s.dish[0].toUpperCase() + s.dish.slice(1), `To ${o.h.where}` + plus(add), 2.4);
   };
   G.price = (o, food, combo) => { const f = clamp(o.left / o.T, 0, 1), base = o.shop.base + o.d * .4, speed = Math.round(base * 2 * f); return { f, base: Math.round(base), speed, mult: 1 + combo * .5, total: Math.round((base + speed) * (.4 + .6 * food) * (1 + combo * .5)) }; };
   const drop = () => {
     const o = S.order, f = o.left / o.T; if (f >= .45) S.combo = Math.min(6, S.combo + 1); else if (f < .2) S.combo = 0; const p = G.price(o, S.food, Math.max(0, S.combo - 1)); S.score += p.total; S.done++; const top = f >= .45; if (top) S.fast++;
     const add = Math.round((top ? 11 : f >= .2 ? 7 : 3) * tight()); S.clock += add; S.order = null; aim(); G.audio.paid(top ? 2 : 1); P.turbo = Math.min(1, P.turbo + (top ? .5 : .2));
-    say(`${top ? '¡Al toque!' : f >= .2 ? 'Delivered' : 'Just in time'} +${p.total}`, `${pick(QUOTE[S.food < .45 ? 'bad' : top ? 'fast' : f >= .2 ? 'ok' : 'slow'])}  +${add} s`, 3, top ? 'top' : '');
+    say(`${top ? '¡Al toque!' : f >= .2 || S.free ? 'Delivered' : 'Just in time'} +${p.total}`, `${pick(QUOTE[S.food < .45 ? 'bad' : top ? 'fast' : f >= .2 ? 'ok' : 'slow'])}` + (S.free ? '' : `  +${add} s`), 3, top ? 'top' : '');
   };
   const over = () => {
-    S.mode = 'over'; document.body.dataset.mode = 'over'; const nb = S.score > S.best; if (nb) { S.best = S.score; try { localStorage.setItem('altoque-best', S.best); } catch {} } G.audio.fail();
+    S.mode = 'over'; document.body.dataset.mode = 'over'; const nb = !S.free && S.score > S.best; $('o-best').hidden = S.free; $('again').textContent = S.free ? 'Keep exploring' : 'Ride again'; if (nb) { S.best = S.score; try { localStorage.setItem('altoque-best', S.best); } catch {} } S.free ? G.audio.pickup() : G.audio.fail();
     const rank = [[9000, 'Legend of the malecón'], [5500, 'King of the Costa Verde'], [3000, 'Five-star motorizado'], [1200, 'Knows a shortcut'], [300, 'Learning the streets'], [0, 'Hungry customers everywhere']].find(r => S.score >= r[0])[1];
-    $('o-rank').textContent = rank; $('o-score').textContent = S.score.toLocaleString(); $('o-best').textContent = nb ? 'New best!' : 'Best ' + S.best.toLocaleString(); $('o-done').textContent = S.done; $('o-fast').textContent = S.fast; $('o-st').textContent = S.stunts.toLocaleString(); setTimeout(() => $('again').focus(), 50);
+    $('o-rank').textContent = S.free ? 'Nice ride' : rank; $('o-score').textContent = S.score.toLocaleString(); $('o-best').textContent = nb ? 'New best!' : 'Best ' + S.best.toLocaleString(); $('o-done').textContent = S.done; $('o-fast').textContent = S.fast; $('o-st').textContent = S.stunts.toLocaleString(); setTimeout(() => $('again').focus(), 50);
   };
 
   // ---------- riding ----------
@@ -136,13 +138,13 @@
     if (S.streakT > 0) S.streakT -= dt;
     const T = S.target, near = T && Math.hypot(P.x - T.x, P.z - T.z) < 4.6 && Math.abs(P.y - T.y) < 2.5; if (S.mode === 'over') return;
     if (near && Math.abs(P.speed) < 3.2) { S.load += dt * 1.9; if (S.load >= 1) { S.load = 0; if (S.mode === 'title') { S.lastShop = T; S.order = null; aim(); } else if (S.order) drop(); else take(T); } } else S.load = 0;
-    if (S.mode !== 'play') return; S.clock -= dt; if (S.order) { S.order.left -= dt; if (S.order.left <= 0) { S.order = null; S.combo = 0; S.load = 0; aim(); G.audio.fail(); say('Order cancelled', 'Too late. The customer cooked instead.', 2.6, 'bad'); } }
+    if (S.mode !== 'play') return; if (!S.free) S.clock -= dt; if (S.order) { S.order.left = Math.max(S.free ? 0 : -1, S.order.left - dt); if (S.order.left <= 0 && !S.free) { S.order = null; S.combo = 0; S.load = 0; aim(); G.audio.fail(); say('Order cancelled', 'Too late. The customer cooked instead.', 2.6, 'bad'); } }
     if (S.clock <= 0) { S.clock = 0; over(); } if (P.drift && Math.abs(P.slip) > 5) { S.dr = (S.dr || 0) + dt; if (S.dr > .7) { S.dr = 0; stunt('Slide', 10); } }
   };
 
   // ---------- drawing ----------
-  let Q = TOUCH ? 1 : 2, frame = 0, slow = 0; const PINK = G.col('#ff2f78'), TEAL = G.col('#12c9a0');
-  const size = () => { const w = innerWidth, h = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio, Q > 1 ? 2 : Q ? 1.4 : 1)); R.setSize(w, h, false); cam.aspect = C.cam.aspect = w / h; C.pivot.scale.setScalar(clamp(w / h / 1.45, .42, 1)); C.cam.fov = 70; C.cam.updateProjectionMatrix(); C.mirrors(Q > 1); }; addEventListener('resize', size); size();
+  let Q = TOUCH ? 1 : 2, frame = 0, slow = 0; const PINK = G.col('#ff2f78'), TEAL = G.col('#12c9a0'), LAMP0 = G.col('#3a1015'), LAMP1 = G.col('#ff3020');
+  const size = () => { const w = innerWidth, h = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio, Q > 1 ? 2 : Q ? 1.4 : 1)); R.setSize(w, h, false); cam.aspect = C.cam.aspect = w / h; C.pivot.scale.setScalar(clamp(w / h / 1.45, .42, 1)); C.cam.fov = 70; C.cam.updateProjectionMatrix(); C.mirrors(Q > 1); size.dirty = true; }; addEventListener('resize', size); size();
   G.draw = dt => {
     frame++; const moving = P.speed || 0, rough = P.ground ? Math.sin(S.t * 31) * .004 * Math.min(1, moving / 15) : 0, sx = (Math.random() - .5) * shake * .12, sy = (Math.random() - .5) * shake * .12;
     P.bob = lerp(P.bob, P.y, P.ground ? Math.min(1, dt * 16) : 1); const pit = P.ground ? Math.atan2(G.ground(P.x + Math.sin(P.h) * 1.4, P.z - Math.cos(P.h) * 1.4, P.y) - G.ground(P.x - Math.sin(P.h) * 1.4, P.z + Math.cos(P.h) * 1.4, P.y), 2.8) : clamp(P.vy * .02, -.3, .25); P.pitch = lerp(P.pitch, clamp(pit, -.35, .35) + (P.boost ? .035 : 0) - (I.brake && moving > 2 ? .03 : 0), Math.min(1, dt * 8));
@@ -150,24 +152,26 @@
     sky.position.copy(cam.position); sea.material.uniforms.t.value = S.t; const cx = Math.round((P.x + Math.sin(P.h) * 38) / 4) * 4, cz = Math.round((P.z - Math.cos(P.h) * 38) / 4) * 4; sun.target.position.set(cx, P.y < -5 ? -8 : 0, cz); sun.position.copy(sun.target.position).addScaledVector(SUN, 130);
     const T = S.target, col = S.order ? TEAL : PINK; beam.visible = !!T && S.mode !== 'over'; if (T) { beam.position.set(T.x, T.y, T.z); beam.material.uniforms.c.value.copy(col).multiplyScalar(.8 + Math.sin(S.t * 5) * .25); } arrows.material.color.copy(col); drawArrows();
     let k = 0; if (!S.order && S.mode === 'play') for (const s of G.shops) if (s !== T && s !== S.lastShop && k < 9) { const b = others[k++]; b.visible = true; b.position.set(s.x, 0, s.z); b.material.uniforms.c.value.copy(PINK).multiplyScalar(.35); } for (; k < 9; k++) others[k].visible = false;
-    const cu = G.life.cust; cu.visible = !!T; if (T) { cu.position.set(T.px, T.y + .15 + Math.abs(Math.sin(S.t * 6)) * .22, T.pz); cu.rotation.y = Math.atan2(cu.position.x - P.x, cu.position.z - P.z); }
+    if (T && S.mode !== 'over') { if (!T.who) G.fork(() => { T.who = { t: T.dish ? 'cook' : pick(['man', 'woman', 'senora', 'kid', 'woman']), look: G.palette() }; }); G.life.cust = { ...T.who, x: T.px, y: T.y + .15 + (T.y < -5 ? -.15 : 0) + Math.abs(Math.sin(S.t * 6)) * .1, z: T.pz, h: Math.atan2(P.x - T.px, T.pz - P.z) }; } else G.life.cust = null;
+    if (frame % 12 === 1) G.cullDetail(P.x, P.z, [70, 105, 150][Q]);
     // cockpit
-    C.bars.rotation.set(P.pitch * .15, -P.steer * .24, -P.lean * .08); C.pivot.position.set(sx * .3, -.36 + rough * 1.2 + kick * .06 + sy * .3, -.66); C.pivot.rotation.z = -P.lean * .1; C.needle.rotation.z = -(.75 + clamp(Math.abs(moving) * 3.6 / 120, 0, 1.03) * 1.5) * Math.PI + rough * 4; C.sun.position.set(SUN.x * Math.cos(P.h) + SUN.z * Math.sin(P.h), SUN.y, -SUN.x * Math.sin(P.h) + SUN.z * Math.cos(P.h));
+    C.bars.rotation.set(P.pitch * .15, -P.steer * .24, -P.lean * .08); C.pivot.position.set(sx * .3, -.36 + rough * 1.2 + kick * .06 + sy * .3, -.66); C.pivot.rotation.z = -P.lean * .1; C.needle.rotation.z = -(.75 + clamp(Math.abs(moving) * 3.6 / 120, 0, 1.03) * 1.5) * Math.PI + rough * 4; C.turboLamp.color.copy(P.boost ? LAMP1 : LAMP0); C.charm.rotation.z = lerp(C.charm.rotation.z, P.lean * .7 + Math.sin(S.t * 5) * .06 * Math.min(1, moving / 8), Math.min(1, dt * 6)); C.charm.rotation.x = lerp(C.charm.rotation.x, clamp(-moving * .012 + (I.brake && moving > 2 ? .5 : 0), -.5, .5) + rough * 12, Math.min(1, dt * 6)); C.sun.position.set(SUN.x * Math.cos(P.h) + SUN.z * Math.sin(P.h), SUN.y, -SUN.x * Math.sin(P.h) + SUN.z * Math.cos(P.h));
     phoneT -= dt; if (phoneT <= 0 && T) { phoneT = .1; const o = S.order; G.drawPhone(C.screen, { P, route, target: T, shops: G.shops, order: o, frac: o ? o.left / o.T : 1, color: o ? '#0fa384' : '#e0336c', label: o ? T.where : T.name, dist: Math.round(routeLen / 10) * 10 + ' m' }); C.pt.needsUpdate = true; }
     if (Q > 1 && frame % 2 === 0) { rear.position.copy(cam.position); rear.rotation.set(-.03, -P.h + Math.PI, 0); R.shadowMap.autoUpdate = false; R.setRenderTarget(C.rt); R.clear(); R.render(scene, rear); R.setRenderTarget(null); R.shadowMap.autoUpdate = true; }
+    if (Q < 2) { R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = frame % 2 === 0 || frame < 3; } // phones refresh shadows every other frame
     R.clear(); R.render(scene, cam); R.clearDepth(); R.render(C.scene, C.cam); hud(dt);
   };
   const put = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; };
   const hud = dt => {
-    if (say.t > 0 && (say.t -= dt) <= 0) $('msg').className = ''; if (S.mode !== 'play') return; put('score', S.score.toLocaleString()); put('clock', String(Math.ceil(S.clock))); $('clock').className = S.clock < 10 ? 'low' : ''; $('turbo-f').style.transform = `scaleX(${P.turbo})`; $('combo').hidden = S.combo < 2; put('combo', `Fast streak x${(1 + (S.combo - 1) * .5).toFixed(1)}`);
-    const o = S.order; $('order').hidden = !o; if (o) { const p = G.price(o, S.food, Math.max(0, S.combo - 1)); put('o-dish', o.shop.dish[0].toUpperCase() + o.shop.dish.slice(1)); put('o-to', o.to.where); put('o-left', Math.max(0, o.left).toFixed(0) + ' s'); put('o-pay', '+' + p.total); $('o-time').style.transform = `scaleX(${p.f})`; $('o-time').style.background = p.f > .45 ? '#12c9a0' : p.f > .2 ? '#f7b52c' : '#ff4a3a'; $('o-food').style.transform = `scaleX(${S.food})`; }
+    if (say.t > 0 && (say.t -= dt) <= 0) $('msg').className = ''; if (S.mode !== 'play') return; put('score', S.score.toLocaleString()); put('clock', S.free ? 'Free ride' : String(Math.ceil(S.clock))); $('clock').className = !S.free && S.clock < 10 ? 'low' : ''; $('turbo-f').style.transform = `scaleX(${P.turbo})`; $('combo').hidden = S.combo < 2; put('combo', `Fast streak x${(1 + (S.combo - 1) * .5).toFixed(1)}`);
+    const o = S.order; $('order').hidden = !o; if (o) { const p = G.price(o, S.food, Math.max(0, S.combo - 1)); put('o-dish', o.shop.dish[0].toUpperCase() + o.shop.dish.slice(1)); put('o-to', o.to.where); put('o-left', S.free && o.left <= 0 ? 'No rush' : Math.max(0, o.left).toFixed(0) + ' s'); put('o-pay', '+' + p.total); $('o-time').style.transform = `scaleX(${p.f})`; $('o-time').style.background = p.f > .45 ? '#12c9a0' : p.f > .2 ? '#f7b52c' : '#ff4a3a'; $('o-food').style.transform = `scaleX(${S.food})`; }
     $('load').style.transform = `scaleX(${S.load})`; $('loadb').hidden = S.load <= 0;
   };
 
   // ---------- input ----------
   const KEY = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake', ShiftLeft: 'turbo', ShiftRight: 'turbo', Space: 'slide', KeyH: 'horn' }; let paused = false;
   const pause = v => { if (S.mode !== 'play') return; paused = v; document.body.classList.toggle('paused', v); G.audio.hush(v); if (v) $('resume').focus(); };
-  addEventListener('keydown', e => { if (e.code === 'KeyM') { mute(); return; } if (e.code === 'KeyP' || e.code === 'Escape') { if (!e.repeat) pause(!paused); return; } if (e.code === 'Enter' && S.mode !== 'play' && e.target.tagName !== 'BUTTON') { G.newGame(); return; } const k = KEY[e.code]; if (k && S.mode === 'play' && !paused) { I[k] = 1; e.preventDefault(); } });
+  addEventListener('keydown', e => { if (e.code === 'KeyM') { mute(); return; } if (e.code === 'KeyP' || e.code === 'Escape') { if (!e.repeat) pause(!paused); return; } if (e.code === 'Enter' && S.mode !== 'play' && e.target.tagName !== 'BUTTON') { G.newGame(S.mode === 'over' && S.free); return; } const k = KEY[e.code]; if (k && S.mode === 'play' && !paused) { I[k] = 1; e.preventDefault(); } });
   addEventListener('keyup', e => { const k = KEY[e.code]; if (k) I[k] = 0; }); const clearI = () => { for (const k in I) I[k] = 0; }; addEventListener('blur', () => { clearI(); pause(true); }); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
   const mute = () => { const m = G.audio.mute(); $('mute').textContent = m ? 'Sound on' : 'Sound off'; }; $('mute').onclick = mute; $('pause').onclick = () => pause(true); $('resume').onclick = () => { G.tilt.center(); pause(false); }; $('again').onclick = () => { clearI(); G.tilt.center(); G.newGame(); };
   // tilt steering
@@ -176,7 +180,8 @@
   if (TOUCH) G.tilt.ready.then(s => { tiltState = s; $('steer-hint').textContent = HINT[s]; tiltUI(); }); tiltUI();
   $('allow').onclick = async () => { if (await G.tilt.allow()) tiltState = 'ok'; else $('steer-hint').textContent = 'Tilt was not allowed. You can still drag on the left to steer.'; tiltUI(); if (tiltState === 'ok') $('steer-hint').textContent = HINT.ok; };
   const tiltOn = async () => { const ok = await G.tilt.start(); if (!ok) { tiltState = 'none'; $('steer-hint').textContent = HINT.none; } I.ax = 0; tiltUI(); return ok; };
-  $('go').onclick = async () => { if (starting) return; starting = true; G.audio.start(); clearI(); const want = TOUCH && tiltState === 'ok', ok = want && await tiltOn(); G.newGame(); starting = false; if (want) say('Pick up your first order', ok ? 'Tilt to steer, brake to stop in the light' : 'Tilt is not available here. Drag on the left to steer', 3.5); try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {} };
+  const begin = async free => { if (starting) return; starting = true; G.audio.start(); clearI(); const want = TOUCH && tiltState === 'ok', ok = want && await tiltOn(); G.newGame(free); starting = false; if (want) say(free ? 'Free ride' : 'Pick up your first order', free && ok ? 'No clock. Tilt to steer and go anywhere' : ok ? 'Tilt to steer, brake to stop in the light' : 'Tilt is not available here. Drag on the left to steer', 3.5); try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {} };
+  $('go').onclick = () => begin(false); $('free').onclick = () => begin(true); const leave = () => { document.body.classList.remove('paused'); paused = false; G.audio.hush(false); }; $('end').onclick = () => { leave(); over(); }; $('menu').onclick = () => { clearI(); S.mode = 'title'; document.body.dataset.mode = 'title'; S.order = null; aim(); };
   $('sens').onclick = () => { G.tilt.cycle(); tiltUI(); }; $('swap').onclick = async () => { if (G.tilt.on) { G.tilt.stop(); I.ax = 0; tiltUI(); } else await tiltOn(); };
   document.querySelectorAll('[data-k]').forEach(b => { const s = v => e => { e.preventDefault(); I[b.dataset.k] = v; b.classList.toggle('on', !!v); if (v) try { b.setPointerCapture(e.pointerId); } catch {} }; b.onpointerdown = s(1); b.onpointerup = b.onpointercancel = s(0); });
   { const p = $('pad'); let id = null, x0 = 0; p.onpointerdown = e => { e.preventDefault(); id = e.pointerId; x0 = e.clientX; try { p.setPointerCapture(id); } catch {} }; p.onpointermove = e => { if (e.pointerId === id) { I.ax = clamp((e.clientX - x0) / 55, -1, 1); $('knob').style.transform = `translateX(${I.ax * 42}px)`; } }; p.onpointerup = p.onpointercancel = () => { id = null; I.ax = 0; $('knob').style.transform = ''; }; }
@@ -185,7 +190,7 @@
 
   reset(); S.clock = 0; S.lastShop = null; for (let i = 0; i < 90; i++) G.tick(1 / 60);
   let last = 0, acc = 0; const loop = t => {
-    requestAnimationFrame(loop); if (G.manual) return; const dt = Math.min(.06, (t - last) / 1000 || 0); last = t; if (paused) return; pad(); touchGas(); acc += dt; while (acc >= 1 / 60) { G.tick(1 / 60); acc -= 1 / 60; } G.audio.set(Math.abs(P.speed), I.gas, P.drift, S.mode === 'play'); G.draw(dt);
+    requestAnimationFrame(loop); if (G.manual) return; const dt = Math.min(.06, (t - last) / 1000 || 0); last = t; if (paused) { if (size.dirty) { size.dirty = false; G.draw(0); } return; } size.dirty = false; pad(); touchGas(); acc += dt; while (acc >= 1 / 60) { G.tick(1 / 60); acc -= 1 / 60; } G.audio.set(Math.abs(P.speed), I.gas, P.drift, S.mode === 'play'); G.draw(dt);
     if (dt > .03) slow++; else slow = Math.max(0, slow - .5); if (slow > 70 && Q > 0) { Q--; slow = 0; if (!Q) { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; } size(); }
   }; requestAnimationFrame(loop); document.body.classList.add('ready');
 }

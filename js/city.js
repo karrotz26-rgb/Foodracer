@@ -93,7 +93,7 @@
     const L = new G.Builder(lam({ map: G.grainTex }));                     // land
     const K = new G.Builder(lam({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); // paint
     const S = new G.Builder(new THREE.MeshBasicMaterial({ map: G.signTex, vertexColors: true }));
-    const lots = [], wires = [], posts = [], walks = [];
+    const lots = [], wires = [], posts = [], walks = [{ x0: CLIFF + 1.6, x1: -196.6, z0: -320, z1: 19 }, { x0: CLIFF + 1.6, x1: -196.6, z0: 41, z1: 290 }, { x0: -336, x1: -311, z0: -310, z1: 285, y: LOW, beach: true }];
     const ASPH = '#5b5a60', PAVE = '#b9aa95', SAND = '#d9bd8c';
 
     // a vertical textured panel centred on x,z facing n
@@ -158,10 +158,10 @@
       G.solid(x0, x1, z0, z1);
     };
 
-    const tree = (x, z, s = 1, y = 0) => { P.add('cyl', x, y + 1.5 * s, z, .4 * s, 3 * s, .4 * s, '#6b4f3a'); for (let k = 0; k < 5; k++) P.add('ball', x + rand(-1.1, 1.1) * s, y + rand(3, 4.7) * s, z + rand(-1.1, 1.1) * s, rand(2, 3) * s, rand(1.6, 2.4) * s, rand(2, 3) * s, pick(['#4b7a35', '#3f6b30', '#5c8a3c'])); G.solid(x - .3, x + .3, z - .3, z + .3, y - 1, y + 4); };
+    const tree = (x, z, s = 1, y = 0) => { P.add('cyl', x, y + 1.5 * s, z, .4 * s, 3 * s, .4 * s, '#6b4f3a'); for (let k = 0; k < 5; k++) P.add('ball', x + rand(-1.1, 1.1) * s, y + rand(3, 4.7) * s, z + rand(-1.1, 1.1) * s, rand(2, 3) * s, rand(1.6, 2.4) * s, rand(2, 3) * s, pick(['#4b7a35', '#3f6b30', '#5c8a3c'])); G.fork(() => { for (let k = 0; k < 4; k++) { const a = k * 1.6; P.add('cap', x + Math.cos(a) * .45 * s, y + 2.9 * s, z + Math.sin(a) * .45 * s, .16 * s, 1.5 * s, .16 * s, '#5f4633', -a, 0, -.6); } for (let k = 0; k < 16; k++) { const a = rnd() * 6.28, q = rand(.9, 2.1) * s; P.add('ball', x + Math.cos(a) * q, y + rand(2.7, 5.3) * s, z + Math.sin(a) * q, rand(.7, 1.3) * s, rand(.6, 1) * s, rand(.7, 1.3) * s, pick(['#55873a', '#3a6430', '#6b9a44', '#7aa84c'])); } }); G.solid(x - .3, x + .3, z - .3, z + .3, y - 1, y + 4); };
     const palm = (x, z, h = 8, y = 0) => {
       for (let k = 0; k < 4; k++) P.add('cyl', x + k * .12, y + (k + .5) * h / 4, z, .5 - k * .06, h / 4 + .05, .5 - k * .06, k % 2 ? '#8a7256' : '#7c664c');
-      for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283; for (let j = 0; j < 2; j++) P.add('box', x + .4 + Math.cos(a) * (1 + j * 1.5), y + h + .35 - j * .75, z + Math.sin(a) * (1 + j * 1.5), 1.75, .07, .55 - j * .15, j ? '#5f8f3c' : '#4a7a32', -a, 0, -.25 - j * .5); }
+      G.fork(() => { for (let k = 0; k < 9; k++) P.add('cyl', x + .3 * k / 8, y + (k + .5) * h / 9, z, .56 - k * .02, .1, .56 - k * .02, '#665039'); for (let k = 0; k < 15; k++) { const a = k * 2.4, up = k % 3; P.add('frond', x + .4, y + h - .1 + up * .16, z, 1.15, .9, 1.15, pick(['#4a7a32', '#5f8f3c', '#3f6b30', '#7a9a48']), a, 0, .25 * up - .1); } for (let k = 0; k < 5; k++) P.add('orb', x + .4 + Math.cos(k * 1.3) * .28, y + h - .25, z + Math.sin(k * 1.3) * .28, .24, .28, .24, '#b5722c'); });
       G.solid(x - .3, x + .3, z - .3, z + .3, y - 1, y + 6);
     };
     const lamp = (x, z, y = 0) => { P.add('cyl', x, y + .3, z, .4, .6, .4, '#1f3a34'); P.add('cyl', x, y + 2, z, .13, 4, .13, '#1f3a34'); P.add('pyr', x, y + 4.75, z, .6, .3, .6, '#1f3a34'); P.add('box', x, y + 4.3, z, .38, .6, .38, '#ffe9b0'); };
@@ -282,6 +282,7 @@
       }
     }
     G.walks = walks;
+    G.fork(() => G.decorate({ P, K, S, lots, blocks, panel, far, scene }));
     P.build(scene); F.build(scene, false); L.build(scene, false); K.build(scene, false); S.build(scene, false, false);
     G.signTex.needsUpdate = true;
   };
@@ -290,9 +291,10 @@
   G.CARCOL = ['#e9e6e0', '#c23a30', '#2f4f7a', '#8c9298', '#20242a', '#d8a52c', '#3f7a5f', '#f2efe8'];
   G.carShape = (B, x, z, h, c) => {
     const s = Math.sin(h), k = Math.cos(h), put = (kind, ox, y, oz, w, hh, d, col) => B.add(kind, x + ox * k - oz * s, y, z + ox * s + oz * k, w, hh, d, col, -h);
-    put('box', 0, .62, 0, 1.68, .55, 3.9, c); put('box', 0, 1.12, .2, 1.46, .52, 2.1, '#1c2830'); put('box', 0, 1.4, .2, 1.4, .1, 1.8, c);
-    put('box', 0, .45, -1.97, 1.6, .22, .12, '#2a2a2e'); put('box', 0, .45, 1.97, 1.6, .22, .12, '#2a2a2e');
-    for (const a of [-.6, .6]) { put('box', a, .7, -1.96, .34, .18, .06, '#fff6cf'); put('box', a, .72, 1.96, .34, .18, .06, '#d3201c'); }
-    for (const a of [-.78, .78]) for (const b of [-1.2, 1.2]) put('wheel', a, .33, b, .22, .66, .66, '#17171a');
+    put('box', 0, .4, 0, 1.62, .26, 3.7, '#25262a'); put('box', 0, .62, 0, 1.7, .34, 3.86, c); put('trap', 0, .84, -.05, 1.68, .14, 4.1, c); put('box', 0, .56, -1.95, 1.64, .26, .12, c); put('box', 0, .56, 1.95, 1.64, .26, .12, c);
+    put('trap', 0, 1.14, .24, 1.5, .56, 2.5, '#2b3f4a'); put('box', 0, 1.44, .24, 1.3, .06, 1.72, c); for (const a of [-1, 1]) { put('box', a * .7, 1.15, .28, .05, .56, .09, c); for (const b of [-.72, .3, 1.18]) put('box', a * .852, .64, b, .008, .4, .016, '#1a1a1d'); for (const b of [.12, 1.0]) put('box', a * .86, .75, b, .02, .03, .16, '#c9ccd0'); put('box', a * .92, .98, -.62, .16, .12, .09, c); put('box', a * .855, .47, 0, .02, .05, 3.2, '#1a1a1d'); }
+    put('box', 0, .42, -2, 1.66, .2, .1, '#34363b'); put('box', 0, .42, 2, 1.66, .2, .1, '#34363b'); put('box', 0, .6, -2.015, .7, .14, .03, '#17181b'); for (const b of [-2.06, 2.06]) put('box', 0, .44, b, .42, .12, .02, '#f4f1e8');
+    for (const a of [-1, 1]) { put('orb', a * .6, .63, -1.98, .34, .19, .12, '#fff6d6'); put('box', a * .64, .65, 2.012, .3, .17, .03, '#c8161c'); put('box', a * .43, .65, 2.012, .1, .17, .03, '#f0a030'); }
+    for (const a of [-.77, .77]) for (const b of [-1.22, 1.22]) { put('wheel', a, .33, b, .22, .66, .66, '#17171a'); put('wheel', a * 1.03, .33, b, .2, .38, .38, '#b9bdc2'); put('wheel', a * 1.04, .33, b, .2, .12, .12, '#4a4c50'); }
   };
 }
