@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>¡Al Toque!</title>
+<meta name="claude:search" content="¡Al Toque! is a 3D arcade driving game. You ride a small motorcycle in first person through a sunset version of Barranco, Lima, picking up food and racing it to customers. Faster deliveries score more. Has traffic, cliff jumps, a phone map on the handlebars, keyboard, touch and gamepad controls. Also: motorbike food delivery racing game, courier, moto.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Barlow+Semi+Condensed:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="title">
+<canvas id="c" tabindex="-1" aria-label="View over the handlebars of a delivery motorcycle in Barranco"></canvas>
+
+<div id="hud">
+  <div id="tl"><b id="score">0</b><span>points</span><div id="combo" hidden></div></div>
+  <div id="tc"><b id="clock">75</b><div id="nav"><svg id="nav-a" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 9h-5v11H9V11H4z" fill="currentColor"/></svg><span id="nav-t"></span><b id="nav-d"></b></div></div>
+  <div id="order" hidden>
+    <div class="r"><b id="o-dish"></b><b id="o-left"></b></div><div class="bar"><i id="o-time"></i></div>
+    <div class="r"><span id="o-to"></span><b id="o-pay"></b></div>
+    <div class="r f"><span>Food</span><div class="bar"><i id="o-food"></i></div></div>
+  </div>
+  <div id="stunts" aria-hidden="true"></div>
+  <div id="loadb" hidden><i id="load"></i></div>
+  <div id="turbo"><span>Turbo</span><div class="bar"><i id="turbo-f"></i></div></div>
+  <button id="pause">Pause</button>
+  <div id="touch"><div id="pad"><i id="knob"></i></div><button data-k="slide">Slide</button><button data-k="turbo">Turbo</button><button data-k="horn">Horn</button><button data-k="brake">Brake</button></div>
+</div>
+<div id="msg" role="status"><b id="msg-a"></b><span id="msg-b"></span></div>
+
+<main id="title">
+  <h1>¡Al<br>Toque!</h1>
+  <p>Barranco is hungry. Grab the food, ride like you mean it, and deliver while it's hot. The faster you arrive, the more it pays.</p>
+  <button id="go" class="big">Start your shift</button>
+  <ul class="keys"><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: ride</li><li><kbd>Shift</kbd> turbo</li><li><kbd>Space</kbd> slide</li><li><kbd>H</kbd> horn</li><li><kbd>P</kbd> pause</li><li><kbd>M</kbd> sound</li></ul>
+  <ul class="tkeys"><li>Drag on the left to steer. The throttle is automatic.</li><li>Brake to stop inside the light.</li></ul>
+</main>
+
+<section id="over">
+  <h2 id="o-rank"></h2>
+  <div id="o-score">0</div><div id="o-best"></div>
+  <dl><div><dt>Deliveries</dt><dd id="o-done">0</dd></div><div><dt>Al toque</dt><dd id="o-fast">0</dd></div><div><dt>Stunt points</dt><dd id="o-st">0</dd></div></dl>
+  <button id="again" class="big">Ride again</button>
+</section>
+
+<section id="paused"><h2>Paused</h2><button id="resume" class="big">Keep riding</button><button id="mute">Sound off</button></section>
+<div id="loading">Warming up the engine…</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/city.js"></script>
+<script src="js/cockpit.js"></script>
+<script src="js/life.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

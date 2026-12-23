@@ -1,0 +1,137 @@
+// Every image in the game is painted here on canvases.
+{
+  const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  G.canvas = cv;
+  const tex = (c, rep) => {
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+    if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    return t;
+  };
+
+  // ---------- facade atlas: 4 x 4 cells of 512 px ----------
+  const day = cv(2048, 2048), lit = cv(2048, 2048), d = day.getContext('2d'), l = lit.getContext('2d');
+  l.fillStyle = '#000'; l.fillRect(0, 0, 2048, 2048);
+  const R = (c, x, y, w, h) => { d.fillStyle = c; d.fillRect(x, y, w, h); };
+  const stain = n => { for (let i = 0; i < n; i++) { d.fillStyle = `rgba(60,40,30,${.02 + G.rnd() * .05})`; const w = G.rand(8, 60); d.fillRect(G.rand(0, 512 - w), G.rand(0, 400), w, G.rand(20, 160)); } };
+  const glow = (x, y, w, h) => { if (G.rnd() < .45) { l.fillStyle = G.pick(['#c98a3c', '#a8682a', '#d8a050']); l.fillRect(x, y, w, h); } };
+
+  function win(x, y, w, h, trim, o = {}) {
+    const t = o.t || 10;
+    R('rgba(0,0,0,.22)', x - t + 5, y - t + 7, w + 2 * t, h + 2 * t);
+    R(trim, x - t, y - t, w + 2 * t, h + 2 * t);
+    if (o.arch) { d.fillStyle = trim; d.beginPath(); d.arc(x + w / 2, y, w / 2 + t, Math.PI, 0); d.fill(); }
+    const g = d.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#28455a'); g.addColorStop(1, '#6d8b97');
+    d.fillStyle = g; d.fillRect(x, y, w, h);
+    if (o.arch) { d.beginPath(); d.arc(x + w / 2, y + 1, w / 2, Math.PI, 0); d.fill(); }
+    glow(x, y, w, h);
+    R(trim, x + w / 2 - 3, y, 6, h); R(trim, x, y + h * .3, w, 5);
+    if (o.bars) { d.strokeStyle = '#1c1c20'; d.lineWidth = 3; for (let i = x + 8; i < x + w; i += 12) { d.beginPath(); d.moveTo(i, y); d.lineTo(i, y + h); d.stroke(); } for (const k of [.2, .5, .85]) R('#1c1c20', x, y + h * k, w, 3); }
+    if (o.shut) { R(o.shut, x - 2, y, w * .24, h); R(o.shut, x + w * .76 + 2, y, w * .24, h); }
+    R(trim, x - t - 6, y + h + t - 4, w + 2 * t + 12, 9);
+  }
+  function door(x, y, w, h, c, trim) {
+    R(trim, x - 12, y - 14, w + 24, h + 14); R(c, x, y, w, h);
+    d.strokeStyle = 'rgba(0,0,0,.35)'; d.lineWidth = 4; d.strokeRect(x + 2, y + 2, w / 2 - 2, h);
+    for (let i = 0; i < 3; i++) for (const s of [0, 1]) d.strokeRect(x + 10 + s * w / 2, y + 14 + i * h / 3.2, w / 2 - 20, h / 4.2);
+    R('#e0b84c', x + w / 2 - 10, y + h * .55, 5, 8); R('#e0b84c', x + w / 2 + 6, y + h * .55, 5, 8);
+  }
+  const plinth = c => { R(c, 0, 462, 512, 50); R('rgba(0,0,0,.18)', 0, 462, 512, 4); };
+  const cornice = (c, y = 0, h = 30) => { R(c, 0, y, 512, h); R('rgba(0,0,0,.2)', 0, y + h, 512, 6); for (let i = 0; i < 512; i += 24) R('rgba(0,0,0,.13)', i, y + h - 10, 12, 10); };
+
+  const casona = (wall, trim, dr, bars) => () => { // single storey, tall windows
+    R(wall, 0, 0, 512, 512); stain(12); cornice(trim, 0, 46); plinth(trim);
+    win(50, 170, 74, 230, trim, { bars }); win(388, 170, 74, 230, trim, { bars }); door(200, 150, 112, 362, dr, trim);
+    R(trim, 0, 46, 18, 470); R(trim, 494, 46, 18, 470);
+  };
+  const dos = (wall, trim, dr, shut) => () => { // two storeys with balcony windows
+    R(wall, 0, 0, 512, 512); stain(12); cornice(trim, 0, 26); cornice(trim, 250, 18);
+    for (const x of [52, 218, 384]) win(x, 80, 76, 150, trim, { arch: shut === 'arch', shut: shut !== 'arch' && shut });
+    win(52, 330, 76, 110, trim, { bars: 1 }); win(384, 330, 76, 110, trim, { bars: 1 }); door(204, 316, 104, 196, dr, trim); plinth(trim);
+    door(204, 316, 104, 196, dr, trim);
+  };
+  const flats = (wall, band) => () => { // modern flats, 4 storeys
+    R(wall, 0, 0, 512, 512);
+    for (let f = 0; f < 4; f++) {
+      const y = f * 124 + 14;
+      R(band, 0, y + 88, 512, 26);
+      for (let i = 0; i < 3; i++) { const x = 24 + i * 164; R('#22323e', x, y, 136, 80); R('#7fa0ad', x, y, 64, 80); R('#5c7f8f', x + 70, y, 64, 80); glow(x, y, 64, 80); glow(x + 70, y, 64, 80); }
+      d.strokeStyle = 'rgba(230,240,240,.7)'; d.lineWidth = 3; d.strokeRect(20, y + 56, 472, 32);
+    }
+  };
+  const shopfront = (wall, trim, c) => () => {
+    R(wall, 0, 0, 512, 512); stain(8); cornice(trim, 0, 24);
+    win(70, 74, 110, 110, trim); win(332, 74, 110, 110, trim);
+    R('#1d2126', 24, 300, 464, 212); R('#f3c677', 36, 312, 270, 188); l.fillStyle = '#a06a28'; l.fillRect(36, 312, 270, 188);
+    for (let i = 0; i < 9; i++) R(G.pick(['#c2413a', '#2c7a6b', '#f0e4c4', '#d58b2c']), 46 + i * 29, 400 + G.rand(0, 30), 20, 60);
+    R(c, 330, 312, 140, 200); for (let i = 0; i < 12; i++) R('rgba(0,0,0,.18)', 330, 312 + i * 17, 140, 4);
+  };
+  const mural = f => () => { R('#efe6d2', 0, 0, 512, 512); f(); d.globalAlpha = .1; stain(10); d.globalAlpha = 1; };
+  const poly = (c, ...p) => { d.fillStyle = c; d.beginPath(); p.forEach(([x, y], i) => i ? d.lineTo(x, y) : d.moveTo(x, y)); d.fill(); };
+  const disc = (c, x, y, r) => { d.fillStyle = c; d.beginPath(); d.arc(x, y, r, 0, 7); d.fill(); };
+
+  const hummingbird = mural(() => {
+    R('#12707a', 0, 0, 512, 512); disc('#f7b52c', 360, 170, 130); disc('#f08a24', 360, 170, 95);
+    for (let i = 0; i < 9; i++) poly(i % 2 ? '#e0336c' : '#f4e3c1', [230, 260], [60 + i * 22, 20 + i * 6], [90 + i * 24, 40 + i * 10]);
+    poly('#0b3f55', [170, 330], [250, 220], [340, 250], [230, 360]); poly('#e0336c', [170, 330], [40, 470], [110, 480], [230, 360]);
+    disc('#0b3f55', 345, 240, 38); poly('#101820', [372, 228], [500, 214], [374, 246]); disc('#fff', 352, 232, 9); disc('#101820', 354, 232, 5);
+    for (let i = 0; i < 6; i++) disc(['#f7b52c', '#e0336c', '#f4e3c1'][i % 3], 300 + i * 38, 450 + (i % 2) * 26, 26);
+  });
+  const waves = mural(() => {
+    R('#f26a4b', 0, 0, 512, 512); disc('#ffd35c', 256, 220, 120);
+    ['#f4e3c1', '#1f9aa0', '#0f6a86', '#0c3b5e'].forEach((c, i) => { d.fillStyle = c; d.beginPath(); d.moveTo(0, 512); for (let x = 0; x <= 512; x += 8) d.lineTo(x, 230 + i * 66 + Math.sin(x / 40 + i * 1.7) * 26); d.lineTo(512, 512); d.fill(); });
+    poly('#f4e3c1', [200, 300], [320, 300], [296, 336], [220, 336]); poly('#c8243c', [256, 160], [256, 292], [330, 292]);
+  });
+  const textile = mural(() => {
+    const p = ['#c8243c', '#f7b52c', '#1f7a7a', '#5b2a6e', '#f4e3c1', '#e86a2c'];
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const a = x * 64, b = y * 64; R(p[(x + y * 2) % 6], a, b, 64, 64); poly(p[(x + y * 2 + 3) % 6], [a + 32, b + 4], [a + 60, b + 32], [a + 32, b + 60], [a + 4, b + 32]); R(p[(x * 2 + y + 1) % 6], a + 22, b + 22, 20, 20); }
+  });
+
+  // [height in metres, painter, side wall colour, trim colour]
+  G.facades = [
+    [5.4, casona('#d9506c', '#fbeedd', '#4b2a1f', 1), '#b8425a', '#fbeedd'],
+    [5.4, casona('#4f9fc4', '#fff6e6', '#1f3f58', 1), '#4188aa', '#fff6e6'],
+    [5.6, casona('#e8b13e', '#fff3d6', '#7a2f22', 1), '#c99632', '#fff3d6'],
+    [5.4, casona('#c65b34', '#f7e0c2', '#2f5d50', 1), '#a84c2b', '#f7e0c2'],
+    [8.4, dos('#7fbfa6', '#fdf6e4', '#7a3b22', '#2f6b58'), '#6aa58e', '#fdf6e4'],
+    [8.6, dos('#f0d9a8', '#8f2f2f', '#5a1f1f', 'arch'), '#d3bd90', '#8f2f2f'],
+    [8.4, dos('#8a6fae', '#fbeedd', '#3a2352', '#f0c24a'), '#765e97', '#fbeedd'],
+    [8.6, dos('#2f5f9e', '#ffffff', '#c98a2c', 'arch'), '#284f85', '#ffffff'],
+    [8.4, dos('#e98b6d', '#fff4e2', '#28505e', '#28707a'), '#c9765c', '#fff4e2'],
+    [13, flats('#ece6da', '#c9beab'), '#d8d0c0', '#c9beab'],
+    [13, flats('#b7694a', '#e8dcc8'), '#9c583d', '#e8dcc8'],
+    [7.6, shopfront('#f3e6c8', '#b8432f', '#2c7a6b'), '#d6c9ab', '#b8432f'],
+    [7.6, shopfront('#5aa7a0', '#fff1d8', '#c8443c'), '#4b8d87', '#fff1d8'],
+    [7, hummingbird, '#12707a', '#f4e3c1'],
+    [7, waves, '#0f6a86', '#f4e3c1'],
+    [7, textile, '#5b2a6e', '#f7b52c']
+  ].map(([h, paint, side, trim], i) => {
+    const x = i % 4 * 512, y = (i >> 2) * 512;
+    for (const c of [d, l]) { c.save(); c.translate(x, y); c.beginPath(); c.rect(0, 0, 512, 512); c.clip(); }
+    paint(); d.restore(); l.restore();
+    const e = 2 / 2048;
+    return { h, side, trim, mural: i > 12, uv: [x / 2048 + e, 1 - (y + 512) / 2048 + e, (x + 512) / 2048 - e, 1 - y / 2048 - e] };
+  });
+  G.facadeTex = tex(day); G.facadeLit = tex(lit);
+
+  // ---------- asphalt / plaster grain, tinted by vertex colour ----------
+  {
+    const c = cv(256, 256), x = c.getContext('2d'), im = x.createImageData(256, 256);
+    for (let i = 0; i < im.data.length; i += 4) { const v = 214 + G.rnd() * 41 - (G.rnd() < .02 ? 40 : 0); im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+    x.putImageData(im, 0, 0);
+    x.strokeStyle = 'rgba(70,70,70,.35)'; for (let i = 0; i < 5; i++) { x.beginPath(); let a = G.rand(0, 256), b = G.rand(0, 256); x.moveTo(a, b); for (let k = 0; k < 6; k++) x.lineTo(a += G.rand(-30, 30), b += G.rand(-30, 30)); x.stroke(); }
+    G.grainTex = tex(c, true);
+  }
+
+  // ---------- signs: 2 x 16 cells of 512 x 128 ----------
+  const sg = cv(1024, 2048), s = sg.getContext('2d'); let ns = 0;
+  G.sign = (text, bg, fg, sub, border) => {
+    const x = ns % 2 * 512, y = (ns >> 1) * 128; ns++;
+    s.fillStyle = bg; s.fillRect(x, y, 512, 128); s.strokeStyle = border || fg; s.lineWidth = 8; s.strokeRect(x + 9, y + 9, 494, 110);
+    s.fillStyle = fg; s.textAlign = 'center'; s.textBaseline = 'middle';
+    let f = 66; do s.font = `900 ${f}px "Arial Black", Impact, sans-serif`; while (s.measureText(text).width > 460 && (f -= 3) > 20);
+    s.fillText(text, x + 256, y + (sub ? 50 : 67));
+    if (sub) { s.font = '700 28px Arial, sans-serif'; s.fillText(sub, x + 256, y + 97); }
+    const e = .002; return [x / 1024 + e, 1 - (y + 128) / 2048 + e / 2, (x + 512) / 1024 - e, 1 - y / 2048 - e / 2];
+  };
+  G.signTex = tex(sg);
+}

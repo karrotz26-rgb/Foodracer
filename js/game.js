@@ -1,0 +1,183 @@
+// Riding, deliveries, scoring, HUD and the frame loop.
+{
+  const { clamp, lerp, wrap, pick } = G, $ = id => document.getElementById(id);
+  const TOUCH = matchMedia('(pointer:coarse)').matches;
+  if (TOUCH) document.body.classList.add('touch');
+
+  // ---------- scene ----------
+  const R = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' });
+  R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.12; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.autoClear = false;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(72, 1, .25, 1500), rear = new THREE.PerspectiveCamera(50, 1.6, .5, 1500);
+  cam.rotation.order = rear.rotation.order = 'YXZ'; scene.fog = new THREE.Fog(G.col('#eeb892'), 90, 620);
+  scene.add(new THREE.HemisphereLight(G.col('#ffe6d2'), G.col('#a5808a'), .82));
+  const sun = new THREE.DirectionalLight(G.col('#ffc98a'), 1.35), SUN = new THREE.Vector3(-.76, .52, .36).normalize();
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -75, right: 75, top: 75, bottom: -75, near: 10, far: 260 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .06; scene.add(sun, sun.target);
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(1300, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { s: { value: SUN } }, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `varying vec3 d;uniform vec3 s;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+    void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(vec3(.93,.66,.47),vec3(.86,.47,.42),smoothstep(0.,.16,y));c=mix(c,vec3(.29,.4,.62),smoothstep(.1,.62,y));float a=max(dot(v,s),0.);
+    vec2 q=v.xz/(y+.18)*2.;float k=n(q)*.55+n(q*2.3)*.3+n(q*5.)*.15;c=mix(c,vec3(1.,.8,.62),smoothstep(.5,.8,k)*.6*smoothstep(.02,.2,y));c+=vec3(1.,.62,.3)*pow(a,18.)*.45+vec3(1.,.9,.7)*smoothstep(.9988,.9993,a);gl_FragColor=vec4(pow(c,vec3(2.2)),1.);
+    #include <tonemapping_fragment>
+    #include <encodings_fragment>
+    }` })); sky.frustumCulled = false; scene.add(sky);
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(1500, 2600).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, s: { value: SUN }, f: { value: G.col('#eeb892') } }, vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+    fragmentShader: `varying vec3 w;uniform float t;uniform vec3 s,f;void main(){vec2 p=w.xz;vec3 n=normalize(vec3(sin(p.x*.35+t*1.3)*.09+sin(p.x*.9+p.y*.6-t*2.)*.07,1.,sin(p.y*.5+t)*.07+sin(p.y*1.3-p.x*.4+t*1.7)*.06));vec3 v=normalize(cameraPosition-w);float fr=pow(1.-max(dot(v,n),0.),3.);vec3 c=mix(vec3(.03,.2,.26),vec3(.72,.38,.24),fr);c+=vec3(1.,.72,.42)*pow(max(dot(reflect(-v,n),s),0.),60.)*1.4;
+    float e=p.x+346.+sin(p.y*.08+t*.5)*3.;float b=smoothstep(3.5,0.,abs(mod(-e+t*3.,24.)-3.))*smoothstep(-75.,-5.,e);c=mix(c,vec3(.95,.9,.84),b*.75);c=mix(c,f,smoothstep(200.,900.,length(cameraPosition-w)));gl_FragColor=vec4(c,1.);
+    #include <tonemapping_fragment>
+    #include <encodings_fragment>
+    }` })); sea.position.set(-1090, G.LOW - .55, 0); scene.add(sea);
+  G.buildCity(scene); G.initLife(scene);
+
+  // target marker and the arrows painted along the route
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 34, 32, 1, true).translate(0, 17, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { c: { value: new THREE.Color() } }, vertexShader: 'varying float y;void main(){y=position.y/34.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float y;uniform vec3 c;void main(){gl_FragColor=vec4(c,pow(1.-y,2.2)*.75);}' }));
+  const others = []; for (let i = 0; i < 9; i++) { const b = new THREE.Mesh(beam.geometry, beam.material.clone()); b.scale.set(.6, .7, .6); others.push(b); scene.add(b); } scene.add(beam);
+  const ah = new THREE.Shape(); [[0, 1.1], [1.2, -.1], [1.2, -.9], [0, .3], [-1.2, -.9], [-1.2, -.1]].forEach(([x, y], i) => i ? ah.lineTo(x, y) : ah.moveTo(x, y));
+  const arrows = new THREE.InstancedMesh(new THREE.ShapeGeometry(ah).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -8 }), 22); arrows.frustumCulled = false; scene.add(arrows);
+  const C = G.makeCockpit(), tmp = new THREE.Object3D();
+  C.sun.position.copy(SUN);
+
+  // ---------- state ----------
+  const P = G.P = { x: 0, y: 0, z: -95, vx: 0, vy: 0, vz: 0, h: 0, steer: 0, lean: 0, turbo: .4, air: 0, ground: true, inv: 0, pitch: 0, bob: 0, drift: false, boost: false };
+  const S = G.S = { mode: 'title', score: 0, clock: 0, combo: 0, best: 0, order: null, target: null, load: 0, food: 1, done: 0, fast: 0, stunts: 0, streak: 0, streakT: 0, t: 0, lastShop: null };
+  try { S.best = +localStorage.getItem('altoque-best') || 0; } catch {}
+  const I = G.I = { l: 0, r: 0, gas: 0, brake: 0, turbo: 0, slide: 0, horn: 0, ax: 0 }; let shake = 0, hornT = 0, route = null, routeLen = 0, navT = 0, phoneT = 0, kick = 0, fov = 72;
+
+  const reset = () => { Object.assign(P, { x: 1.8, y: 0, z: -95, vx: 0, vy: 0, vz: 0, h: 0, steer: 0, turbo: .4, air: 0, inv: 0 }); Object.assign(S, { score: 0, clock: 75, combo: 0, order: null, load: 0, food: 1, done: 0, fast: 0, stunts: 0, streak: 0, streakT: 0, lastShop: null }); aim(); };
+  const aim = () => { S.target = S.order ? S.order.to : G.shops.filter(s => s !== S.lastShop).reduce((a, b) => { const d = q => Math.abs(q.x - P.x) + Math.abs(q.z - P.z) + Math.abs(P.y) * 6; return d(a) < d(b) ? a : b; }); navT = 0; };
+  G.newGame = () => { reset(); S.mode = 'play'; document.body.dataset.mode = 'play'; G.audio.start(); G.audio.hush(false); say('Pick up your first order', 'Follow the pink arrows and stop in the light', 3); $('c').focus(); };
+
+  // ---------- navigation ----------
+  const plan = (x, z, y, h, T) => {
+    const N = G.nodes, d = new Float64Array(N.length).fill(1e9), nx = new Int16Array(N.length).fill(-1), done = new Uint8Array(N.length), te = T.e; d[te.a] = T.s; d[te.b] = te.len - T.s;
+    for (;;) { let u = -1; for (let i = 0; i < N.length; i++) if (!done[i] && (u < 0 || d[i] < d[u])) u = i; if (u < 0) break; done[u] = 1; for (const e of N[u].e) { const v = e.a === u ? e.b : e.a, q = d[u] + e.len; if (q < d[v]) { d[v] = q; nx[v] = u; } } }
+    const p = G.nearest(x, z, y), e = p.e, f = Math.sin(h) * e.dx - Math.cos(h) * e.dz; const pts = [{ x: p.x, z: p.z }]; let len;
+    const ca = p.s + d[e.a] + (f > .3 && p.s > 6 ? 22 : 0), cb = e.len - p.s + d[e.b] + (f < -.3 && e.len - p.s > 6 ? 22 : 0);
+    if (e === te) len = Math.abs(p.s - T.s); else { let n = ca < cb ? e.a : e.b; len = (ca < cb ? p.s : e.len - p.s) + d[n]; for (; n >= 0; n = nx[n]) pts.push({ x: N[n].x, z: N[n].z, n }); }
+    const A = N[te.a]; pts.push({ x: A.x + te.dx * T.s, z: A.z + te.dz * T.s }); pts[pts.length - 1].end = true; return { pts, len };
+  };
+  G.plan = plan;
+  const nav = () => {
+    const T = S.target; if (!T) return; const r = plan(P.x, P.z, P.y, P.h, T); route = r.pts; routeLen = r.len;
+    let i = 1; while (i < route.length - 1 && Math.hypot(route[i].x - P.x, route[i].z - P.z) < 6) i++; const a = route[i], h0 = Math.atan2(a.x - P.x, -(a.z - P.z)), off = wrap(h0 - P.h), dist = Math.hypot(a.x - P.x, a.z - P.z);
+    let ang = 0, txt = '', D = dist; if (Math.abs(off) > 2) { ang = 180; txt = 'Turn around'; D = 0; } else {
+      let j = i; while (j < route.length - 1) { const p = j === i ? P : route[j - 1], q = route[j], n = route[j + 1], w = wrap(Math.atan2(n.x - q.x, -(n.z - q.z)) - Math.atan2(q.x - p.x, -(q.z - p.z))); if (Math.abs(w) > .6 && Math.hypot(n.x - q.x, n.z - q.z) > 2) { ang = w > 0 ? 90 : -90; txt = w > 0 ? 'Turn right' : 'Turn left'; const e = G.edges.find(e => (e.a === q.n && e.b === n.n) || (e.b === q.n && e.a === n.n)) || T.e; txt += ' on ' + e.n; break; } D += Math.hypot(n.x - q.x, n.z - q.z); j++; }
+      if (!txt) { txt = S.order ? 'Customer ahead' : T.name; } }
+    $('nav-t').textContent = txt; $('nav-d').textContent = D ? Math.round(D / 5) * 5 + ' m' : ''; $('nav-a').style.transform = `rotate(${ang}deg)`;
+  };
+  const drawArrows = () => {
+    let n = 0; if (route && S.mode !== 'over') { let s = 16 - (S.t * 5 % 8), acc = 0; const pts = route.slice(); for (let i = 0; i < pts.length - 1 && n < 22; i++) { const a = pts[i], b = pts[i + 1], l = Math.hypot(b.x - a.x, b.z - a.z); if (l < .1) continue; const dx = (b.x - a.x) / l, dz = (b.z - a.z) / l; while (s < acc + l && n < 22) { const q = s - acc, x = a.x + dx * q, z = a.z + dz * q, y = x < G.CLIFF ? 0 : Math.abs(x + 105) < 4 && dx === 0 ? 0 : z > 22 && z < 38 && x < -30 ? -20 : 0, g = G.ground(x, z, y); tmp.position.set(x, g + .07, z); tmp.rotation.set(Math.atan2(G.ground(x + dx * .8, z + dz * .8, y) - G.ground(x - dx * .8, z - dz * .8, y), 1.6), -Math.atan2(dx, -dz), 0, 'YXZ'); tmp.updateMatrix(); arrows.setMatrixAt(n++, tmp.matrix); s += 8; } acc += l; } }
+    arrows.count = n; arrows.instanceMatrix.needsUpdate = true;
+  };
+
+  // ---------- scoring ----------
+  const say = (a, b = '', t = 1.8, cls = '') => { const m = $('msg'); m.className = ''; void m.offsetWidth; $('msg-a').textContent = a; $('msg-b').textContent = b; m.className = 'on ' + cls; say.t = t; };
+  const stunt = (n, pts) => { if (S.mode !== 'play') return; S.streak = S.streakT > 0 ? Math.min(9, S.streak + 1) : 1; S.streakT = 3; const v = pts * S.streak; S.score += v; S.stunts += v; P.turbo = Math.min(1, P.turbo + .13); const e = document.createElement('div'); e.textContent = `${n} +${v}` + (S.streak > 1 ? `  x${S.streak}` : ''); $('stunts').prepend(e); setTimeout(() => e.remove(), 1500); while ($('stunts').children.length > 4) $('stunts').lastChild.remove(); G.audio.blip(); };
+  const hurt = v => { P.inv = .7; shake = Math.min(1, .25 + v * .035); G.audio.crash(v); S.streakT = 0; if (S.order) { S.food = Math.max(0, S.food - clamp(v * .014, .04, .3)); } if (navigator.vibrate && TOUCH) try { navigator.vibrate(60); } catch {} };
+  G.onJunk = s => { G.audio.knock(); shake = Math.max(shake, .16); P.vx *= .95; P.vz *= .95; stunt('Smash', 5); };
+  const QUOTE = { fast: ['"Still sizzling! You flew here!"', '"That was faster than my microwave."', '"¡Qué bestia! Five stars."'], ok: ['"Nice and warm, gracias."', '"Right on time, causa."', '"¡Provecho to me!"'], slow: ['"I almost ate the napkins."', '"It is... room temperature."', '"Traffic, eh?"'], bad: ['"Why is it upside down?"', '"Is this soup now?"'] };
+  const tight = () => Math.max(.5, 1 - S.done * .03); // bonuses shrink as the shift goes on
+  const take = s => {
+    const far = 150 + Math.min(S.done, 8) * 28; const c = G.homes.map(h => ({ h, d: plan(s.x, s.z, 0, P.h, h).len })).filter(o => o.d > 110), w = c.filter(o => o.d > far * .75 && o.d < far * 2.1), o = pick(w.length ? w : c);
+    const T = o.d / 10.5 + 9; S.order = { shop: s, to: o.h, d: o.d, T, left: T }; S.food = 1; S.lastShop = s; const add = Math.round((o.d / 22 + 4) * tight()); S.clock += add; S.clockUp = 1; aim(); G.audio.pickup(); say(s.dish[0].toUpperCase() + s.dish.slice(1), `To ${o.h.where} · +${add} s on the clock`, 2.4);
+  };
+  G.price = (o, food, combo) => { const f = clamp(o.left / o.T, 0, 1), base = o.shop.base + o.d * .4, speed = Math.round(base * 2 * f); return { f, base: Math.round(base), speed, mult: 1 + combo * .5, total: Math.round((base + speed) * (.4 + .6 * food) * (1 + combo * .5)) }; };
+  const drop = () => {
+    const o = S.order, f = o.left / o.T; if (f >= .45) S.combo = Math.min(6, S.combo + 1); else if (f < .2) S.combo = 0; const p = G.price(o, S.food, Math.max(0, S.combo - 1)); S.score += p.total; S.done++; const top = f >= .45; if (top) S.fast++;
+    const add = Math.round((top ? 11 : f >= .2 ? 7 : 3) * tight()); S.clock += add; S.order = null; aim(); G.audio.paid(top ? 2 : 1); P.turbo = Math.min(1, P.turbo + (top ? .5 : .2));
+    say(`${top ? '¡Al toque!' : f >= .2 ? 'Delivered' : 'Just in time'} +${p.total}`, `${pick(QUOTE[S.food < .45 ? 'bad' : top ? 'fast' : f >= .2 ? 'ok' : 'slow'])}  +${add} s`, 3, top ? 'top' : '');
+  };
+  const over = () => {
+    S.mode = 'over'; document.body.dataset.mode = 'over'; const nb = S.score > S.best; if (nb) { S.best = S.score; try { localStorage.setItem('altoque-best', S.best); } catch {} } G.audio.fail();
+    const rank = [[9000, 'Legend of the malecón'], [5500, 'King of the Costa Verde'], [3000, 'Five-star motorizado'], [1200, 'Knows a shortcut'], [300, 'Learning the streets'], [0, 'Hungry customers everywhere']].find(r => S.score >= r[0])[1];
+    $('o-rank').textContent = rank; $('o-score').textContent = S.score.toLocaleString(); $('o-best').textContent = nb ? 'New best!' : 'Best ' + S.best.toLocaleString(); $('o-done').textContent = S.done; $('o-fast').textContent = S.fast; $('o-st').textContent = S.stunts.toLocaleString(); setTimeout(() => $('again').focus(), 50);
+  };
+
+  // ---------- riding ----------
+  const step = dt => {
+    const fx = Math.sin(P.h), fz = -Math.cos(P.h), rx = -fz, rz = fx; let f = P.vx * fx + P.vz * fz, l = P.vx * rx + P.vz * rz; const sp = Math.abs(f);
+    const st = clamp(I.r - I.l + I.ax, -1, 1); P.steer += clamp(st - P.steer, -dt * (st === 0 ? 7 : 4.6), dt * (st === 0 ? 7 : 4.6));
+    P.boost = I.turbo && P.turbo > .02 && I.gas > 0 && f > 2; if (P.boost) P.turbo -= dt * .3; else P.turbo = Math.min(1, P.turbo + dt * .012); P.drift = !!I.slide && sp > 7 && P.ground;
+    const vmax = P.boost ? 35 : 25; if (P.ground) {
+      if (I.gas) f += (f < vmax ? (P.boost ? 17 : 10.5) * (1 - Math.max(0, f) / vmax * .8) : -5) * dt * I.gas; else f -= f * .35 * dt; if (f > vmax) f -= 6 * dt;
+      if (I.brake) f = f > .3 ? Math.max(0, f - 24 * dt) : Math.max(-4, f - 7 * dt); if (P.drift) f -= f * .32 * dt;
+      const g = G.ground(P.x + fx, P.z + fz, P.y) - G.ground(P.x - fx, P.z - fz, P.y); if (Math.abs(g) < 1) f -= g / 2 * 7 * dt; l *= Math.exp(-(P.drift ? 2.1 : 11) * dt);
+    }
+    const yaw = P.steer * clamp(f / 5, -1, 1) * (2.25 - Math.min(sp, 35) * .036) * (P.drift ? 1.5 : 1) * (P.ground ? 1 : .35); P.h = wrap(P.h + yaw * dt);
+    P.vx = fx * f + rx * l; P.vz = fz * f + rz * l;
+    // move, treating any tall step as a wall
+    let nx = P.x + P.vx * dt, nz = P.z + P.vz * dt; const hit = v => { if (Math.abs(v) > 5 && P.inv <= 0) hurt(Math.abs(v)); };
+    if (G.ground(nx, P.z, P.y) > P.y + .75) { hit(P.vx); P.vx *= -.25; nx = P.x; } if (G.ground(nx, nz, P.y) > P.y + .75) { hit(P.vz); P.vz *= -.25; nz = P.z; }
+    const push = (px, pz, d, vx = 0, vz = 0) => { nx += px * d; nz += pz * d; const v = (P.vx - vx) * px + (P.vz - vz) * pz; if (v < 0) { if (P.inv <= 0 && v < -4.5) hurt(-v); P.vx -= px * v * 1.25; P.vz -= pz * v * 1.25; } };
+    for (const b of G.solidsAt(nx, nz)) { if (P.y + .4 < b.y0 || P.y + .1 > b.y1) continue; const cx = clamp(nx, b.x0, b.x1), cz = clamp(nz, b.z0, b.z1), dx = nx - cx, dz = nz - cz, d = Math.hypot(dx, dz); if (d >= .55) continue; if (d > .001) push(dx / d, dz / d, .55 - d); else { const e = [nx - b.x0, b.x1 - nx, nz - b.z0, b.z1 - nz], k = e.indexOf(Math.min(...e)); push(k === 0 ? -1 : k === 1 ? 1 : 0, k === 2 ? -1 : k === 3 ? 1 : 0, e[k] + .55); } }
+    for (const v of G.life.v) { // traffic
+      const ox = nx - v.x, oz = nz - v.z; if (ox * ox + oz * oz > 90 || Math.abs(P.y - v.y) > 1.7) { continue; } const s = Math.sin(v.h), c = -Math.cos(v.h), a = ox * s + oz * c, b = ox * -c + oz * s, hl = v.t.l / 2, hw = v.t.w / 2, qa = clamp(a, -hl, hl), qb = clamp(b, -hw, hw); let da = a - qa, db = b - qb, d = Math.hypot(da, db);
+      if (d < .5) { if (d < .001) { da = 0; db = Math.sign(b) || 1; d = 1; const q = hw - Math.abs(b) + .5; v.jolt = .8; push(-c * db, s * db, q, s * v.v, c * v.v); } else { da /= d; db /= d; push(s * da - c * db, c * da + s * db, .5 - d, s * v.v, c * v.v); v.jolt = .6; } v.near = 2; }
+      else if (Math.abs(a) < hl && d < 1.35 && sp > 11 && !(v.near > 0)) { v.near = 3; stunt('Near miss', 15); } }
+    for (const v of G.life.v) if (v.near > 0) v.near -= dt;
+    // vertical
+    const g0 = G.ground(P.x, P.z, P.y), g1 = G.ground(nx, nz, P.y); P.x = nx; P.z = nz; P.inv -= dt;
+    if (P.ground) { if (g1 < P.y - .02 && P.vy > -1.2 + Math.min(0, (g1 - g0) / dt) * .02 && (g1 - P.y) / dt < P.vy - 4) { P.ground = false; P.air = 0; } else { P.vy = clamp((g1 - g0) / dt, -9, 9); P.y = g1; } }
+    if (!P.ground) { P.vy -= 17 * dt; P.y += P.vy * dt; P.air += dt; if (P.y <= g1) { P.y = g1; P.ground = true; kick = Math.min(.5, -P.vy * .035); if (P.vy < -5) { G.audio.knock(); shake = Math.max(shake, .2); } if (P.air > .55) stunt(P.air > 1.3 ? 'Cliff jump' : 'Air', P.air > 1.3 ? 150 : Math.round(P.air * 60)); P.vy = 0; } }
+    if (P.x < -345) { G.audio.splash(); say('¡Al agua!', 'The Pacific is not a shortcut', 2.2, 'bad'); hurt(12); const z = clamp(P.z, -300, 280); Object.assign(P, { x: G.BEACH + 2, y: G.LOW, z, vx: 0, vz: 0, vy: 0, h: Math.PI / 2, ground: true }); }
+    P.speed = f; P.slip = l;
+  };
+
+  const auto = () => { // rides by itself on the title screen and in tests
+    if (!route) return; let q = route[route.length - 1], look = 9 + P.speed * .35, a = route[0]; for (let i = 1; i < route.length; i++) { const b = route[i], l = Math.hypot(b.x - a.x, b.z - a.z); if (look < l) { q = { x: a.x + (b.x - a.x) * look / l, z: a.z + (b.z - a.z) * look / l }; break; } look -= l; a = b; }
+    const T = S.target, d = Math.hypot(T.x - P.x, T.z - P.z), dx = q.x - P.x, dz = q.z - P.z, L = Math.hypot(dx, dz) || 1, lane = d < 26 ? 0 : 2.9, tx = d < 16 ? T.x : q.x - dz / L * lane, tz = d < 16 ? T.z : q.z + dx / L * lane, e = wrap(Math.atan2(tx - P.x, -(tz - P.z)) - P.h); let want = Math.min(S.mode === 'title' ? 12 : 19, Math.abs(e) > .5 ? 7 : Math.abs(e) > .2 ? 11 : 99, d < 5 ? 0 : 3 + d * .45);
+    if (Math.abs(e) < 1) for (const v of G.life.v) { const rx = v.x - P.x, rz = v.z - P.z, f = rx * Math.sin(P.h) - rz * Math.cos(P.h), s = rx * Math.cos(P.h) + rz * Math.sin(P.h); if (f > 0 && f < 14 && Math.abs(s) < 1.9 && Math.abs(P.y - v.y) < 2) want = Math.min(want, Math.max(0, (f - v.t.l / 2 - 2) * 1.5)); }
+    I.ax = clamp(e * 2.4, -1, 1); I.gas = P.speed < want ? 1 : 0; I.brake = P.speed > want + 1.5 ? 1 : 0; if (P.speed < 1) { auto.s = (auto.s || 0) + 1 / 60; if (auto.s > 5) { I.brake = 1; I.gas = 0; I.ax *= -1; if (auto.s > 6.4) auto.s = 0; } } else if (P.speed > 3) auto.s = 0;
+  };
+
+  G.tick = dt => { // one 1/60 s game step, no rendering
+    S.t += dt; navT -= dt; if (navT <= 0) { if (!S.order && S.mode !== 'over' && S.load === 0) aim(); nav(); navT = .2; }
+    if (S.mode === 'title' || G.bot) auto(); else if (S.mode === 'over') { I.gas = 0; I.brake = 1; }
+    const horn = I.horn && hornT <= 0; if (horn) { G.audio.horn(); hornT = .4; } hornT -= dt; step(dt / 2); step(dt / 2); G.stepLife(dt, P, hornT > 0);
+    P.lean = lerp(P.lean, P.steer * clamp(P.speed / 14, 0, 1), dt * 7); shake = Math.max(0, shake - dt * 2.2); kick = Math.max(0, kick - dt * 2);
+    if (S.streakT > 0) S.streakT -= dt;
+    const T = S.target, near = T && Math.hypot(P.x - T.x, P.z - T.z) < 4.6 && Math.abs(P.y - T.y) < 2.5; if (S.mode === 'over') return;
+    if (near && Math.abs(P.speed) < 3.2) { S.load += dt * 1.9; if (S.load >= 1) { S.load = 0; if (S.mode === 'title') { S.lastShop = T; S.order = null; aim(); } else if (S.order) drop(); else take(T); } } else S.load = 0;
+    if (S.mode !== 'play') return; S.clock -= dt; if (S.order) { S.order.left -= dt; if (S.order.left <= 0) { S.order = null; S.combo = 0; S.load = 0; aim(); G.audio.fail(); say('Order cancelled', 'Too late. The customer cooked instead.', 2.6, 'bad'); } }
+    if (S.clock <= 0) { S.clock = 0; over(); } if (P.drift && Math.abs(P.slip) > 5) { S.dr = (S.dr || 0) + dt; if (S.dr > .7) { S.dr = 0; stunt('Slide', 10); } }
+  };
+
+  // ---------- drawing ----------
+  let Q = TOUCH ? 1 : 2, frame = 0, slow = 0; const PINK = G.col('#ff2f78'), TEAL = G.col('#12c9a0');
+  const size = () => { const w = innerWidth, h = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio, Q > 1 ? 2 : Q ? 1.4 : 1)); R.setSize(w, h, false); cam.aspect = C.cam.aspect = w / h; C.pivot.scale.setScalar(clamp(w / h / 1.45, .42, 1)); C.cam.fov = 70; C.cam.updateProjectionMatrix(); C.mirrors(Q > 1); }; addEventListener('resize', size); size();
+  G.draw = dt => {
+    frame++; const moving = P.speed || 0, rough = P.ground ? Math.sin(S.t * 31) * .004 * Math.min(1, moving / 15) : 0, sx = (Math.random() - .5) * shake * .12, sy = (Math.random() - .5) * shake * .12;
+    P.bob = lerp(P.bob, P.y, P.ground ? Math.min(1, dt * 16) : 1); const pit = P.ground ? Math.atan2(G.ground(P.x + Math.sin(P.h) * 1.4, P.z - Math.cos(P.h) * 1.4, P.y) - G.ground(P.x - Math.sin(P.h) * 1.4, P.z + Math.cos(P.h) * 1.4, P.y), 2.8) : clamp(P.vy * .02, -.3, .25); P.pitch = lerp(P.pitch, clamp(pit, -.35, .35) + (P.boost ? .035 : 0) - (I.brake && moving > 2 ? .03 : 0), Math.min(1, dt * 8));
+    cam.position.set(P.x + sx, P.bob + 1.5 - kick * .4 + rough + sy, P.z); cam.rotation.set(P.pitch - .045, -P.h, -P.lean * .3); fov = lerp(fov, (cam.aspect < 1 ? 84 : 70) + clamp(moving, 0, 35) * .35 + (P.boost ? 8 : 0), Math.min(1, dt * 5)); cam.fov = fov; cam.updateProjectionMatrix();
+    sky.position.copy(cam.position); sea.material.uniforms.t.value = S.t; const cx = Math.round((P.x + Math.sin(P.h) * 38) / 4) * 4, cz = Math.round((P.z - Math.cos(P.h) * 38) / 4) * 4; sun.target.position.set(cx, P.y < -5 ? -8 : 0, cz); sun.position.copy(sun.target.position).addScaledVector(SUN, 130);
+    const T = S.target, col = S.order ? TEAL : PINK; beam.visible = !!T && S.mode !== 'over'; if (T) { beam.position.set(T.x, T.y, T.z); beam.material.uniforms.c.value.copy(col).multiplyScalar(.8 + Math.sin(S.t * 5) * .25); } arrows.material.color.copy(col); drawArrows();
+    let k = 0; if (!S.order && S.mode === 'play') for (const s of G.shops) if (s !== T && s !== S.lastShop && k < 9) { const b = others[k++]; b.visible = true; b.position.set(s.x, 0, s.z); b.material.uniforms.c.value.copy(PINK).multiplyScalar(.35); } for (; k < 9; k++) others[k].visible = false;
+    const cu = G.life.cust; cu.visible = !!T; if (T) { cu.position.set(T.px, T.y + .15 + Math.abs(Math.sin(S.t * 6)) * .22, T.pz); cu.rotation.y = Math.atan2(cu.position.x - P.x, cu.position.z - P.z); }
+    // cockpit
+    C.bars.rotation.set(P.pitch * .15, -P.steer * .24, -P.lean * .08); C.pivot.position.set(sx * .3, -.36 + rough * 1.2 + kick * .06 + sy * .3, -.66); C.pivot.rotation.z = -P.lean * .1; C.needle.rotation.z = -(.75 + clamp(Math.abs(moving) * 3.6 / 120, 0, 1.03) * 1.5) * Math.PI + rough * 4; C.sun.position.set(SUN.x * Math.cos(P.h) + SUN.z * Math.sin(P.h), SUN.y, -SUN.x * Math.sin(P.h) + SUN.z * Math.cos(P.h));
+    phoneT -= dt; if (phoneT <= 0 && T) { phoneT = .1; const o = S.order; G.drawPhone(C.screen, { P, route, target: T, shops: G.shops, order: o, frac: o ? o.left / o.T : 1, color: o ? '#0fa384' : '#e0336c', label: o ? T.where : T.name, dist: Math.round(routeLen / 10) * 10 + ' m' }); C.pt.needsUpdate = true; }
+    if (Q > 1 && frame % 2 === 0) { rear.position.copy(cam.position); rear.rotation.set(-.03, -P.h + Math.PI, 0); R.shadowMap.autoUpdate = false; R.setRenderTarget(C.rt); R.clear(); R.render(scene, rear); R.setRenderTarget(null); R.shadowMap.autoUpdate = true; }
+    R.clear(); R.render(scene, cam); R.clearDepth(); R.render(C.scene, C.cam); hud(dt);
+  };
+  const put = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; };
+  const hud = dt => {
+    if (say.t > 0 && (say.t -= dt) <= 0) $('msg').className = ''; if (S.mode !== 'play') return; put('score', S.score.toLocaleString()); put('clock', String(Math.ceil(S.clock))); $('clock').className = S.clock < 10 ? 'low' : ''; $('turbo-f').style.transform = `scaleX(${P.turbo})`; $('combo').hidden = S.combo < 2; put('combo', `Fast streak x${(1 + (S.combo - 1) * .5).toFixed(1)}`);
+    const o = S.order; $('order').hidden = !o; if (o) { const p = G.price(o, S.food, Math.max(0, S.combo - 1)); put('o-dish', o.shop.dish[0].toUpperCase() + o.shop.dish.slice(1)); put('o-to', o.to.where); put('o-left', Math.max(0, o.left).toFixed(0) + ' s'); put('o-pay', '+' + p.total); $('o-time').style.transform = `scaleX(${p.f})`; $('o-time').style.background = p.f > .45 ? '#12c9a0' : p.f > .2 ? '#f7b52c' : '#ff4a3a'; $('o-food').style.transform = `scaleX(${S.food})`; }
+    $('load').style.transform = `scaleX(${S.load})`; $('loadb').hidden = S.load <= 0;
+  };
+
+  // ---------- input ----------
+  const KEY = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake', ShiftLeft: 'turbo', ShiftRight: 'turbo', Space: 'slide', KeyH: 'horn' }; let paused = false;
+  const pause = v => { if (S.mode !== 'play') return; paused = v; document.body.classList.toggle('paused', v); G.audio.hush(v); if (v) $('resume').focus(); };
+  addEventListener('keydown', e => { if (e.code === 'KeyM') { mute(); return; } if (e.code === 'KeyP' || e.code === 'Escape') { if (!e.repeat) pause(!paused); return; } if (e.code === 'Enter' && S.mode !== 'play' && e.target.tagName !== 'BUTTON') { G.newGame(); return; } const k = KEY[e.code]; if (k && S.mode === 'play' && !paused) { I[k] = 1; e.preventDefault(); } });
+  addEventListener('keyup', e => { const k = KEY[e.code]; if (k) I[k] = 0; }); const clearI = () => { for (const k in I) I[k] = 0; }; addEventListener('blur', () => { clearI(); pause(true); }); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
+  const mute = () => { const m = G.audio.mute(); $('mute').textContent = m ? 'Sound on' : 'Sound off'; }; $('mute').onclick = mute; $('pause').onclick = () => pause(true); $('resume').onclick = () => pause(false); $('go').onclick = $('again').onclick = () => { clearI(); G.newGame(); };
+  document.querySelectorAll('[data-k]').forEach(b => { const s = v => e => { e.preventDefault(); I[b.dataset.k] = v; b.classList.toggle('on', !!v); if (v) try { b.setPointerCapture(e.pointerId); } catch {} }; b.onpointerdown = s(1); b.onpointerup = b.onpointercancel = s(0); });
+  { const p = $('pad'); let id = null, x0 = 0; p.onpointerdown = e => { e.preventDefault(); id = e.pointerId; x0 = e.clientX; try { p.setPointerCapture(id); } catch {} }; p.onpointermove = e => { if (e.pointerId === id) { I.ax = clamp((e.clientX - x0) / 55, -1, 1); $('knob').style.transform = `translateX(${I.ax * 42}px)`; } }; p.onpointerup = p.onpointercancel = () => { id = null; I.ax = 0; $('knob').style.transform = ''; }; }
+  const touchGas = () => { if (TOUCH && S.mode === 'play' && !G.bot) I.gas = I.brake ? 0 : 1; };
+  let padOn = false; const pad = () => { const g = [...(navigator.getGamepads?.() || [])].find(Boolean); if (!g || S.mode !== 'play') return; const b = i => g.buttons[i]?.value || 0, x = Math.abs(g.axes[0]) > .12 ? g.axes[0] : 0, any = x || b(7) || b(6) || b(0) || b(2) || b(3); if (any || padOn) { padOn = !!any; I.ax = x; I.gas = b(7); I.brake = b(6) > .1 ? 1 : 0; I.turbo = b(0); I.slide = b(2); I.horn = b(3); } };
+
+  reset(); S.clock = 0; S.lastShop = null; for (let i = 0; i < 90; i++) G.tick(1 / 60);
+  let last = 0, acc = 0; const loop = t => {
+    requestAnimationFrame(loop); if (G.manual) return; const dt = Math.min(.06, (t - last) / 1000 || 0); last = t; if (paused) return; pad(); touchGas(); acc += dt; while (acc >= 1 / 60) { G.tick(1 / 60); acc -= 1 / 60; } G.audio.set(Math.abs(P.speed), I.gas, P.drift, S.mode === 'play'); G.draw(dt);
+    if (dt > .03) slow++; else slow = Math.max(0, slow - .5); if (slow > 70 && Q > 0) { Q--; slow = 0; if (!Q) { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; } size(); }
+  }; requestAnimationFrame(loop); document.body.classList.add('ready');
+}
