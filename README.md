@@ -8,13 +8,15 @@ Open `index.html` in a browser. There is nothing to install or build.
 
 | Action | Keyboard | Gamepad | Touch |
 | --- | --- | --- | --- |
-| Steer | A / D or left / right | Left stick | Drag on the left |
+| Steer | A / D or left / right | Left stick | Tilt the phone, or drag on the left |
 | Throttle | W or up | Right trigger | Automatic |
 | Brake, reverse | S or down | Left trigger | Brake |
 | Turbo | Shift | A | Turbo |
 | Slide | Space | X | Slide |
 | Horn | H | Y | Horn |
 | Pause / sound | P / M | | Pause button |
+
+On iPhone, open the game in Safari over https and allow motion when asked. The way you hold the phone when a shift starts, or when you resume from pause, counts as straight ahead. Pause to change tilt sensitivity or switch to drag steering.
 
 ## Scoring
 
@@ -32,6 +34,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 - `js/cockpit.js`: motorcycle, gloves, gauge, mirrors, phone map
 - `js/life.js`: traffic, pedestrians, breakables
 - `js/audio.js`: engine, effects and music, all synthesised
+- `js/tilt.js`: tilt steering and motion permission
 - `js/game.js`: riding physics, orders, scoring, HUD, input
 
 Handy tuning spots in `js/game.js`: `clock: 75` (starting time), `vmax` (top speed), `G.price` (pay), `tight` (how fast the shift gets harder).

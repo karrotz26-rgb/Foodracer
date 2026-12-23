@@ -34,10 +34,11 @@
     W.pm = inst(person, 250); W.dm = inst(dog, 26);
     for (let i = 0; i < 276; i++) { const w = pick(G.walks), p = { m: i < 250 ? W.pm : W.dm, i: i < 250 ? i : i - 250, w, s: rnd() * 2 * (w.x1 - w.x0 + w.z1 - w.z0), v: rand(.8, 1.5) * (rnd() < .5 ? 1 : -1), hop: 0, ox: 0, oz: 0, far: true }; W.peds.push(p); p.m.setColorAt(p.i, i < 250 ? col(pick(['#c8243c', '#f4e3c1', '#1f7a7a', '#f7b52c', '#5b2a6e', '#ffffff', '#2f5f9e', '#e86a2c'])) : col('#ffffff')); }
     // customer who waves at the drop-off
-    W.cust = new THREE.Mesh(person, mat); W.cust.castShadow = true; W.cust.scale.setScalar(1.12); scene.add(W.cust);
+    W.cust = new THREE.Mesh(person, mat.clone()); W.cust.castShadow = true; W.cust.scale.setScalar(1.12); scene.add(W.cust);
 
     const JT = [['cone', mk(b => { b.add('box', 0, .04, 0, .5, .08, .5, '#e8601c'); b.add('cone', 0, .42, 0, .36, .75, .36, '#e8601c'); b.add('cyl', 0, .4, 0, .24, .12, .24, '#ffffff'); }), 44], ['crate', mk(b => { b.add('box', 0, .3, 0, .7, .55, .5, '#b5803f'); for (let i = 0; i < 6; i++) b.add('ball', (i % 3 - 1) * .2, .62, (i > 2 ? .1 : -.1), .22, .22, .22, i % 2 ? '#e8601c' : '#7fae3a'); }), 40], ['bin', mk(b => { b.add('cyl', 0, .5, 0, .6, 1, .6, '#1f7a5a'); b.add('cyl', 0, 1.02, 0, .66, .08, .66, '#17171a'); }), 30]];
-    for (const [n, g, c] of JT) { const m = inst(g, c); for (let i = 0; i < c; i++) {
+    const plain = mat.clone(); // no per-instance tint, so it can't share the tinted material
+    for (const [n, g, c] of JT) { const m = inst(g, c); m.material = plain; for (let i = 0; i < c; i++) {
       let x, z; if (n === 'cone') { const e = pick(roads.filter(e => !e.low)), s = rand(20, e.len - 20), A = G.nodes[e.a], o = pick([-1, 1]) * (e.w / 2 - rand(.5, 2.4)); x = A.x + e.dx * s - e.dz * o; z = A.z + e.dz * s + e.dx * o; } else { const w = pick(G.walks), a = rnd() < .5; x = a ? rand(w.x0, w.x1) : pick([w.x0, w.x1]); z = a ? pick([w.z0, w.z1]) : rand(w.z0, w.z1); }
       if (x < G.CLIFF) x = -190; W.junk.push({ m, i, x, y: G.ground(x, z), z, hx: x, hz: z, r: rnd() * 6, vx: 0, vy: 0, vz: 0, a: 0, va: 0, t: 0 });
     } }

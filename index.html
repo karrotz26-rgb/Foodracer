@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>¡Al Toque!</title>
-<meta name="claude:search" content="¡Al Toque! is a 3D arcade driving game. You ride a small motorcycle in first person through a sunset version of Barranco, Lima, picking up food and racing it to customers. Faster deliveries score more. Has traffic, cliff jumps, a phone map on the handlebars, keyboard, touch and gamepad controls. Also: motorbike food delivery racing game, courier, moto.">
+<meta name="claude:search" content="¡Al Toque! is a 3D arcade driving game. You ride a small motorcycle in first person through a sunset version of Barranco, Lima, picking up food and racing it to customers. Faster deliveries score more. Has traffic, cliff jumps, a phone map on the handlebars, keyboard, tilt, touch and gamepad controls. Also: motorbike food delivery racing game, courier, moto.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Barlow+Semi+Condensed:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -30,9 +30,10 @@
 <main id="title">
   <h1>¡Al<br>Toque!</h1>
   <p>Barranco is hungry. Grab the food, ride like you mean it, and deliver while it's hot. The faster you arrive, the more it pays.</p>
+  <button id="allow" hidden>Turn on tilt steering</button>
   <button id="go" class="big">Start your shift</button>
   <ul class="keys"><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: ride</li><li><kbd>Shift</kbd> turbo</li><li><kbd>Space</kbd> slide</li><li><kbd>H</kbd> horn</li><li><kbd>P</kbd> pause</li><li><kbd>M</kbd> sound</li></ul>
-  <ul class="tkeys"><li>Drag on the left to steer. The throttle is automatic.</li><li>Brake to stop inside the light.</li></ul>
+  <ul class="tkeys"><li id="steer-hint">Drag on the left to steer.</li><li>The throttle is automatic. Brake to stop inside the light.</li></ul>
 </main>
 
 <section id="over">
@@ -42,7 +43,7 @@
   <button id="again" class="big">Ride again</button>
 </section>
 
-<section id="paused"><h2>Paused</h2><button id="resume" class="big">Keep riding</button><button id="mute">Sound off</button></section>
+<section id="paused"><h2>Paused</h2><button id="resume" class="big">Keep riding</button><div class="opts"><button id="swap" hidden>Use tilt steering</button><button id="sens" hidden>Tilt: Normal</button><button id="mute">Sound off</button></div></section>
 <div id="loading">Warming up the engine…</div>
 
 <script src="vendor/three.min.js"></script>
@@ -52,6 +53,7 @@
 <script src="js/cockpit.js"></script>
 <script src="js/life.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/tilt.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
