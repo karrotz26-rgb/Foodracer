@@ -36,7 +36,10 @@
 
   const SLOT = { top: 1, skin: 2, low: 3, hair: 4 };
   const geo = t => { const b = new G.Builder(null, 0); G.body((k, x, y, z, w, h, d, q, limb = 0, rx = 0, rz = 0) => { b.slot = SLOT[q] || 0; b.limb = limb; b.add(k, x, y, z, w, h, d, SLOT[q] ? '#ffffff' : q, 0, rx, rz); }, t); return b.single(); };
-  const walker = (hip, arm) => { const m = new THREE.MeshLambertMaterial({ vertexColors: true }); m.customProgramCacheKey = () => 'walk' + hip; m.onBeforeCompile = s => { s.vertexShader = 'attribute vec3 iTop,iSkin,iLow,iHair,iAnim;\n' + s.vertexShader.replace('#include <color_vertex>', 'vColor=color*(uv.x<.5?vec3(1.):uv.x<1.5?iTop:uv.x<2.5?iSkin:uv.x<3.5?iLow:iHair);').replace('#include <begin_vertex>', `vec3 transformed=position; if(uv.y>.5){float L=uv.y,py=L<2.5?${hip.toFixed(2)}:${arm.toFixed(2)},sd=(L<1.5||L>3.5)?1.:-1.,a=sin(iAnim.x)*iAnim.y*sd*(L<2.5?1.:.8);if(L>3.5&&iAnim.z>.5)a=2.75+sin(iAnim.x*1.5)*.3;float c=cos(a),n=sin(a),y=transformed.y-py,z=transformed.z;transformed.y=py+c*y-n*z;transformed.z=n*y+c*z;}`); }; return m; };
+  const walker = (hip, arm) => { const m = new THREE.MeshLambertMaterial({ vertexColors: true }); m.customProgramCacheKey = () => 'walk' + hip; m.onBeforeCompile = s => { s.vertexShader = 'attribute vec3 iTop,iSkin,iLow,iHair,iAnim;\n' + s.vertexShader.replace('#include <color_vertex>', 'vColor=color*(uv.x<.5?vec3(1.):uv.x<1.5?iTop:uv.x<2.5?iSkin:uv.x<3.5?iLow:iHair);').replace('#include <begin_vertex>', `vec3 transformed=position; float Z=iAnim.z,TK=Z>1.&&Z<=2.?Z-1.:0.,DV=Z>2.?Z-2.:0.; // 0-1 wave, 1-2 tucked, 2-3 diving
+if(uv.y>.5&&uv.y<2.5&&transformed.y<.47&&TK>0.){float a=-2.1*TK,c=cos(a),n=sin(a),y=transformed.y-.47,z=transformed.z;transformed.y=.47+c*y-n*z;transformed.z=n*y+c*z;}
+if(uv.y>.5){float L=uv.y,py=L<2.5?${hip.toFixed(2)}:${arm.toFixed(2)},sd=(L<1.5||L>3.5)?1.:-1.,a=sin(iAnim.x)*iAnim.y*sd*(L<2.5?1.:.8);if(L>3.5&&Z>.5&&Z<=1.)a=2.75+sin(iAnim.x*1.5)*.3;a=mix(a,L<2.5?-.12*sd:2.85,DV);a=mix(a,L<2.5?1.95:1.25,TK);float c=cos(a),n=sin(a),y=transformed.y-py,z=transformed.z;transformed.y=py+c*y-n*z;transformed.z=n*y+c*z;}
+if(TK>0.&&(uv.y<.5||uv.y>2.5)&&transformed.y>${hip.toFixed(2)}){float a=-1.15*TK,c=cos(a),n=sin(a),y=transformed.y-${hip.toFixed(2)},z=transformed.z;transformed.y=${hip.toFixed(2)}+c*y-n*z;transformed.z=n*y+c*z;}`); }; return m; };
 
   const TYPES = ['man', 'woman', 'senora', 'kid', 'surfer', 'cook'], CAP = 48, pools = {}, D = new THREE.Object3D();
   G.crowd = {
@@ -47,6 +50,8 @@
     },
     begin() { for (const t in pools) pools[t].count = 0; },
     add(t, x, y, z, h, lean, look, phase, amp, wave = 0, scale = 1) { const m = pools[t], i = m.count; if (i >= CAP) return; m.count++; D.position.set(x, y, z); D.rotation.set(lean, -h, 0, 'YXZ'); D.scale.setScalar(scale); D.updateMatrix(); m.setMatrixAt(i, D.matrix); const a = m.geometry.attributes; for (const [k, c] of [['iTop', look.top], ['iSkin', look.skin], ['iLow', look.low], ['iHair', look.hair]]) { const q = col(c); a[k].setXYZ(i, q.r, q.g, q.b); } a.iAnim.setXYZ(i, phase, amp, wave); },
+    // same, but placed by the middle of the body and turned head over heels by spin
+    tumble(t, x, y, z, h, spin, look, pose, scale) { const T = pose > 1 && pose <= 2 ? pose - 1 : 0, py = .9 * scale, pz = -.2 * T * scale, c = Math.cos(spin), s = Math.sin(spin), dy = c * py - s * pz, dz = s * py + c * pz; this.add(t, x + Math.sin(h) * dz, y - dy, z - Math.cos(h) * dz, h, spin, look, 0, 0, pose, scale); },
     end() { for (const t in pools) { const m = pools[t]; m.visible = m.count > 0; if (!m.count) continue; m.instanceMatrix.needsUpdate = true; for (const k of ['iTop', 'iSkin', 'iLow', 'iHair', 'iAnim']) m.geometry.attributes[k].needsUpdate = true; } }
   };
 }

@@ -21,6 +21,7 @@
     crash(v) { hiss(.35, 700, Math.min(.7, .15 + v * .03)); tone(70, .25, 'sine', .5, 0, 35); },
     knock() { hiss(.12, 1800, .3); tone(220, .1, 'triangle', .3, 0, 90); },
     splash() { hiss(1.1, 900, .6); },
+    thud() { hiss(.16, 420, .22); tone(95, .1, 'sine', .18, 0, 50); },
     yelp() { if (Math.random() < .5) tone(500 + Math.random() * 300, .18, 'triangle', .1, 0, 900); },
     flap() { for (let i = 0; i < 7; i++) hiss(.05, 900 + i * 90, .16 - i * .015, i * .07); },
     blip() { tone(880, .08, 'triangle', .22); },

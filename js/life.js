@@ -1,6 +1,6 @@
 // Traffic, pedestrians and things you can knock over.
 {
-  const { rand, pick, rnd, clamp, col } = G, D = new THREE.Object3D(), O = new THREE.Vector3();
+  const { rand, pick, rnd, clamp, lerp, col } = G, D = new THREE.Object3D(), O = new THREE.Vector3();
   const mk = f => { const b = new G.Builder(null, 0); b.auto = true; f(b); return b.single(); };
   const wheels = (b, w, zs, r = .33) => { for (const x of [-w, w]) for (const z of zs) { b.add('wheel', x, r, z, .22, r * 2, r * 2, '#17171a'); b.add('wheel', x * 1.03, r, z, .2, r * 1.15, r * 1.15, '#b9bdc2'); } };
   const RIDER = { top: '#26303a', skin: '#a86f4c', low: '#2b3a55', hair: '#17110f' }, sit = (b, y, z, t = 'man', p = RIDER) => G.body((k, x, oy, oz, w, h, d, q, l, rx = 0, rz = 0) => b.add(k, x, y + oy, z + oz, w, h, d, p[q] || q, 0, rx, rz), t, true);
@@ -53,6 +53,12 @@
   const beam = (k, v, i) => { const f = k ? -v.t.l / 2 - 1 : v.t.l / 2 + 4.4; D.position.set(v.x + Math.sin(v.h) * f, v.y + .1 + Math.sin(v.p) * f, v.z - Math.cos(v.h) * f); D.rotation.set(v.p, -v.h, 0, 'YXZ'); D.scale.set(k ? 3 : 4.6, 1, k ? 3 : 10); D.updateMatrix(); beams.setMatrixAt(i * 2 + k, D.matrix); };
   const putJunk = j => { D.position.set(j.x, j.y, j.z); D.rotation.set(j.a, j.r, j.a * .6); D.scale.setScalar(1); D.updateMatrix(); j.m.setMatrixAt(j.i, D.matrix); j.m.instanceMatrix.needsUpdate = true; };
 
+  // ---------- getting out of the way ----------
+  const DIVE = .42, ROLL = .95, RISE = 1.25, END = 2.5, REACH = 5.7; // seconds, and metres covered
+  const wallAt = (x, z, y) => Math.abs(G.ground(x, z, y) - y) > .5 || G.solidsAt(x, z).some(b => { if (y + .4 < b.y0 || y + .1 > b.y1) return false; if (!b.seg) return x > b.x0 - .35 && x < b.x1 + .35 && z > b.z0 - .35 && z < b.z1 + .35; const sx = b.bx - b.ax, sz = b.bz - b.az, l = sx * sx + sz * sz, t = l ? clamp(((x - b.ax) * sx + (z - b.az) * sz) / l, 0, 1) : 0; return Math.hypot(x - b.ax - sx * t, z - b.az - sz * t) < b.r + .35; });
+  // dive to the side; if a wall is close, dive at a slant instead, or shorter
+  const escape = (p, x, z, sx, sz, fx, fz) => { const y = p.w.y || .15; let best = -1; for (const [a, b] of [[1, 0], [.8, .6], [.8, -.6], [.5, .87]]) { const dx = sx * a + fx * b, dz = sz * a + fz * b; let r = 0; while (r < REACH && !wallAt(x + dx * (r + .4), z + dz * (r + .4), y)) r += .4; const score = Math.min(r, REACH) * (.4 + .6 * a); if (score > best) { best = score; p.hx = dx; p.hz = dz; p.room = clamp(r / REACH, .12, 1); } } };
+
   G.stepLife = (dt, P, horn) => {
     const fx = Math.sin(P.h), fz = -Math.cos(P.h);
     for (const v of W.v) {
@@ -93,10 +99,20 @@
       let s = p.s, x, z, h; if (w.path) { const q = w.seg.find(q => s < q.s + q.l) || w.seg[0]; x = q.a[0] + q.dx * (s - q.s); z = q.a[1] + q.dz * (s - q.s); h = Math.atan2(q.dx, -q.dz); } else if (s < a) { x = w.x0 + s; z = w.z0; h = Math.PI / 2; } else if ((s -= a) < b) { x = w.x1; z = w.z0 + s; h = Math.PI; } else if ((s -= b) < a) { x = w.x1 - s; z = w.z1; h = -Math.PI / 2; } else { x = w.x0; z = w.z1 - (s - a); h = 0; } if (p.v < 0) h += Math.PI;
       const rx = x + p.ox - P.x, rz = z + p.oz - P.z, d2 = rx * rx + rz * rz; if (d2 > 16900) continue; const by = w.y || .15;
       const f = rx * fx + rz * fz, l = rx * -fz + rz * fx, sp = Math.hypot(P.vx, P.vz);
-      if (p.hop <= 0 && Math.abs(P.y - by) < 2 && sp > 3 && f > -1 && f < (horn ? 14 : 3 + sp * .35) && Math.abs(l) < 1.7) { p.hop = 1; const g = Math.sign(l) || 1; p.hx = -fz * g; p.hz = fx * g; if (d2 < 60) G.audio.yelp(); }
-      if (p.hop > 0) { p.hop -= dt * .8; if (p.hop > .45) { p.ox += p.hx * dt * 7; p.oz += p.hz * dt * 7; } } else { p.ox *= 1 - dt; p.oz *= 1 - dt; }
-      const run = p.hop > .45, y = by + (run ? Math.sin((1 - p.hop) / .55 * Math.PI) * .6 : 0); if (rx * fx + rz * fz < -14) continue; // well behind the camera
-      G.crowd.add(p.t, x + p.ox, y, z + p.oz, h, run ? .25 : 0, p.look, p.s * (p.t === 'dog' ? 7 : 3.9), run ? 1 : p.hop > 0 ? 0 : .52, 0, p.k);
+      if (p.hop <= 0 && Math.abs(P.y - by) < 2 && sp > 3 && f > -1 && f < (horn ? 14 : 3 + sp * .35) && Math.abs(l) < 1.7) { p.hop = 1; p.u = 0; escape(p, x + p.ox, z + p.oz, -fz * (Math.sign(l) || 1), fx * (Math.sign(l) || 1), fx, fz); p.near = d2 < 400; if (d2 < 60) G.audio.yelp(); }
+      const dog = p.t === 'dog', pace = p.s * (dog ? 7 : 3.9), behind = rx * fx + rz * fz < -14; // no need to draw people well behind the camera
+      if (p.hop > 0) { // dive, roll, get up, shake a fist
+        const u0 = p.u, u = p.u += dt, go = u < DIVE ? 7.6 : u < ROLL ? 4.6 : 0; p.ox += p.hx * go * p.room * dt; p.oz += p.hz * go * p.room * dt; const X = x + p.ox, Z = z + p.oz, dir = Math.atan2(p.hx, -p.hz), y0 = by + clamp(G.ground(X, Z, by) - by, -.3, .3);
+        if (u > END) p.hop = 0; if (u0 < DIVE && u >= DIVE && p.near) G.audio.thud(); if (behind) continue;
+        if (dog) { G.crowd.add('dog', X, y0 + (u < ROLL ? Math.abs(Math.sin(u / ROLL * Math.PI * 2)) * .55 : 0), Z, u < ROLL ? dir : Math.atan2(P.x - X, Z - P.z), 0, p.look, u * 22, u < ROLL ? 1 : 0, 0, p.k); continue; }
+        if (u < DIVE) { const k = u / DIVE, launch = Math.min(1, k * 2.6); G.crowd.tumble(p.t, X, y0 + (.9 * (1 - k * k) + .42 * k * k + Math.sin(k * Math.PI) * .42) * p.k, Z, dir, -1.95 * k ** .8, p.look, k > .8 ? 1.01 + (k - .8) * 3 : 2 + launch * .999, p.k); }
+        else if (u < ROLL) { const k = (u - DIVE) / (ROLL - DIVE); G.crowd.tumble(p.t, X, y0 + (.42 + k * k * .06) * p.k, Z, dir, -1.95 - (Math.PI * 2 - 1.95) * k, p.look, Math.min(2, 1.61 + k * 2), p.k); }
+        else if (u < RISE) { const k = (u - ROLL) / (RISE - ROLL), e = k * k * (3 - 2 * k); G.crowd.tumble(p.t, X, y0 + lerp(.48, .9, e) * p.k, Z, dir, 0, p.look, 2 - e * .999, p.k); }
+        else G.crowd.add(p.t, X, y0, Z, dir + clamp((u - RISE) * 6, 0, 1) * G.wrap(Math.atan2(P.x - X, Z - P.z) - dir), 0, p.look, u * 13, 0, 1, p.k);
+        continue;
+      }
+      const back = Math.hypot(p.ox, p.oz); if (back > .06) { const s = Math.min(back, 1.7 * dt); p.ox -= p.ox / back * s; p.oz -= p.oz / back * s; p.s = (p.s - p.v * dt + L) % L; p.walk = (p.walk || 0) + dt * 5.5; if (!behind) G.crowd.add(p.t, x + p.ox, by, z + p.oz, Math.atan2(-p.ox, p.oz), 0, p.look, p.walk, .52, 0, p.k); continue; } // stroll back
+      if (!behind) G.crowd.add(p.t, x + p.ox, by, z + p.oz, h, 0, p.look, pace, .52, 0, p.k);
     }
     G.crowd.end();
 
