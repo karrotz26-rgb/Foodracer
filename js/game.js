@@ -4,23 +4,25 @@
   const TOUCH = matchMedia('(pointer:coarse)').matches;
   if (TOUCH) document.body.classList.add('touch');
 
+  const LV = G.level, V3 = a => new THREE.Vector3(...a);
+
   // ---------- scene ----------
   const R = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' });
-  R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.12; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.autoClear = false;
+  R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = LV.exposure; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.autoClear = false;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(72, 1, .25, 1500), rear = new THREE.PerspectiveCamera(50, 1.6, .5, 1500);
-  cam.rotation.order = rear.rotation.order = 'YXZ'; scene.fog = new THREE.Fog(G.col('#eeb892'), 90, 620);
-  scene.add(new THREE.HemisphereLight(G.col('#ffe6d2'), G.col('#a5808a'), .82));
-  const sun = new THREE.DirectionalLight(G.col('#ffc98a'), 1.35), SUN = new THREE.Vector3(-.76, .52, .36).normalize();
+  cam.rotation.order = rear.rotation.order = 'YXZ'; scene.fog = new THREE.Fog(G.col(LV.fog[0]), LV.fog[1], LV.fog[2]);
+  scene.add(new THREE.HemisphereLight(G.col(LV.hemi[0]), G.col(LV.hemi[1]), LV.hemi[2]));
+  const sun = new THREE.DirectionalLight(G.col(LV.sunCol), LV.sunI), SUN = V3(LV.sun).normalize();
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -75, right: 75, top: 75, bottom: -75, near: 10, far: 260 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .06; scene.add(sun, sun.target);
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(1300, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { s: { value: SUN } }, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec3 d;uniform vec3 s;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-    void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(vec3(.93,.66,.47),vec3(.86,.47,.42),smoothstep(0.,.16,y));c=mix(c,vec3(.29,.4,.62),smoothstep(.1,.62,y));float a=max(dot(v,s),0.);
-    vec2 q=v.xz/(y+.18)*2.;float k=n(q)*.55+n(q*2.3)*.3+n(q*5.)*.15;c=mix(c,vec3(1.,.8,.62),smoothstep(.5,.8,k)*.6*smoothstep(.02,.2,y));c+=vec3(1.,.62,.3)*pow(a,18.)*.45+vec3(1.,.9,.7)*smoothstep(.9988,.9993,a);gl_FragColor=vec4(pow(c,vec3(2.2)),1.);
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(1300, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { s: { value: SUN }, c0: { value: V3(LV.sky[0]) }, c1: { value: V3(LV.sky[1]) }, c2: { value: V3(LV.sky[2]) }, c3: { value: V3(LV.sky[3]) }, c4: { value: V3(LV.sky[4]) } }, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `varying vec3 d;uniform vec3 s,c0,c1,c2,c3,c4;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+    void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(c0,c1,smoothstep(0.,.16,y));c=mix(c,c2,smoothstep(.1,.62,y));float a=max(dot(v,s),0.);
+    vec2 q=v.xz/(y+.18)*2.;float k=n(q)*.55+n(q*2.3)*.3+n(q*5.)*.15;c=mix(c,c3,smoothstep(.5,.8,k)*.6*smoothstep(.02,.2,y));c+=c4*pow(a,18.)*.45+vec3(1.,.9,.7)*smoothstep(.9988,.9993,a);gl_FragColor=vec4(pow(c,vec3(2.2)),1.);
     #include <tonemapping_fragment>
     #include <encodings_fragment>
     }` })); sky.frustumCulled = false; scene.add(sky);
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(1500, 2600).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, s: { value: SUN }, f: { value: G.col('#eeb892') } }, vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-    fragmentShader: `varying vec3 w;uniform float t;uniform vec3 s,f;void main(){vec2 p=w.xz;vec3 n=normalize(vec3(sin(p.x*.35+t*1.3)*.09+sin(p.x*.9+p.y*.6-t*2.)*.07,1.,sin(p.y*.5+t)*.07+sin(p.y*1.3-p.x*.4+t*1.7)*.06));vec3 v=normalize(cameraPosition-w);float fr=pow(1.-max(dot(v,n),0.),3.);vec3 c=mix(vec3(.03,.2,.26),vec3(.72,.38,.24),fr);c+=vec3(1.,.72,.42)*pow(max(dot(reflect(-v,n),s),0.),60.)*1.4;
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(1500, 2600).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, s: { value: SUN }, f: { value: G.col(LV.fog[0]) }, w0: { value: V3(LV.sea[0]) }, w1: { value: V3(LV.sea[1]) }, w2: { value: V3(LV.sea[2]) } }, vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+    fragmentShader: `varying vec3 w;uniform float t;uniform vec3 s,f,w0,w1,w2;void main(){vec2 p=w.xz;vec3 n=normalize(vec3(sin(p.x*.35+t*1.3)*.09+sin(p.x*.9+p.y*.6-t*2.)*.07,1.,sin(p.y*.5+t)*.07+sin(p.y*1.3-p.x*.4+t*1.7)*.06));vec3 v=normalize(cameraPosition-w);float fr=pow(1.-max(dot(v,n),0.),3.);vec3 c=mix(w0,w1,fr);c+=w2*pow(max(dot(reflect(-v,n),s),0.),60.)*1.4;
     float e=p.x+346.+sin(p.y*.08+t*.5)*3.;float b=smoothstep(3.5,0.,abs(mod(-e+t*3.,24.)-3.))*smoothstep(-75.,-5.,e);c=mix(c,vec3(.95,.9,.84),b*.75);c=mix(c,f,smoothstep(200.,900.,length(cameraPosition-w)));gl_FragColor=vec4(c,1.);
     #include <tonemapping_fragment>
     #include <encodings_fragment>
@@ -40,10 +42,10 @@
   // ---------- state ----------
   const P = G.P = { x: 0, y: 0, z: -95, vx: 0, vy: 0, vz: 0, h: 0, steer: 0, lean: 0, turbo: .4, air: 0, ground: true, inv: 0, pitch: 0, bob: 0, drift: false, boost: false };
   const S = G.S = { mode: 'title', free: false, score: 0, clock: 0, combo: 0, best: 0, order: null, target: null, load: 0, food: 1, done: 0, fast: 0, stunts: 0, streak: 0, streakT: 0, t: 0, lastShop: null };
-  try { S.best = +localStorage.getItem('altoque-best') || 0; } catch {}
+  try { S.best = +localStorage.getItem(LV.best) || 0; } catch {}
   const I = G.I = { l: 0, r: 0, gas: 0, brake: 0, turbo: 0, slide: 0, horn: 0, ax: 0 }; let shake = 0, hornT = 0, route = null, routeLen = 0, navT = 0, phoneT = 0, kick = 0, fov = 72;
 
-  const reset = () => { Object.assign(P, { x: 1.8, y: 0, z: -95, vx: 0, vy: 0, vz: 0, h: 0, steer: 0, turbo: .4, air: 0, inv: 0 }); Object.assign(S, { score: 0, clock: 75, combo: 0, order: null, load: 0, food: 1, done: 0, fast: 0, stunts: 0, streak: 0, streakT: 0, lastShop: null }); aim(); };
+  const reset = () => { Object.assign(P, { x: LV.start[0], y: 0, z: LV.start[1], bob: 0, vx: 0, vy: 0, vz: 0, h: LV.start[2], steer: 0, turbo: .4, air: 0, inv: 0 }); Object.assign(S, { score: 0, clock: 75, combo: 0, order: null, load: 0, food: 1, done: 0, fast: 0, stunts: 0, streak: 0, streakT: 0, lastShop: null }); aim(); };
   const aim = () => { S.target = S.order ? S.order.to : G.shops.filter(s => s !== S.lastShop).reduce((a, b) => { const d = q => Math.abs(q.x - P.x) + Math.abs(q.z - P.z) + Math.abs(P.y) * 6; return d(a) < d(b) ? a : b; }); navT = 0; };
   G.newGame = (free = S.free) => { S.free = free; document.body.classList.toggle('free', free); reset(); S.mode = 'play'; document.body.dataset.mode = 'play'; G.audio.start(); G.audio.hush(false); free ? say('Free ride', 'No clock. Explore, or follow the arrows for an order', 3.5) : say('Pick up your first order', 'Follow the pink arrows and stop in the light', 3); $('c').focus(); };
 
@@ -66,7 +68,7 @@
     $('nav-t').textContent = txt; $('nav-d').textContent = D ? Math.round(D / 5) * 5 + ' m' : ''; $('nav-a').style.transform = `rotate(${ang}deg)`;
   };
   const drawArrows = () => {
-    let n = 0; if (route && S.mode !== 'over') { let s = 16 - (S.t * 5 % 8), acc = 0; const pts = route.slice(); for (let i = 0; i < pts.length - 1 && n < 22; i++) { const a = pts[i], b = pts[i + 1], l = Math.hypot(b.x - a.x, b.z - a.z); if (l < .1) continue; const dx = (b.x - a.x) / l, dz = (b.z - a.z) / l; while (s < acc + l && n < 22) { const q = s - acc, x = a.x + dx * q, z = a.z + dz * q, y = x < G.CLIFF ? 0 : Math.abs(x + 105) < 4 && dx === 0 ? 0 : z > 22 && z < 38 && x < -30 ? -20 : 0, g = G.ground(x, z, y); tmp.position.set(x, g + .07, z); tmp.rotation.set(Math.atan2(G.ground(x + dx * .8, z + dz * .8, y) - G.ground(x - dx * .8, z - dz * .8, y), 1.6), -Math.atan2(dx, -dz), 0, 'YXZ'); tmp.updateMatrix(); arrows.setMatrixAt(n++, tmp.matrix); s += 8; } acc += l; } }
+    let n = 0; if (route && S.mode !== 'over') { let s = 16 - (S.t * 5 % 8), acc = 0; const pts = route.slice(); for (let i = 0; i < pts.length - 1 && n < 22; i++) { const a = pts[i], b = pts[i + 1], l = Math.hypot(b.x - a.x, b.z - a.z); if (l < .1) continue; const dx = (b.x - a.x) / l, dz = (b.z - a.z) / l; while (s < acc + l && n < 22) { const q = s - acc, x = a.x + dx * q, z = a.z + dz * q, y = G.refY(x, z, dx, dz), g = G.ground(x, z, y); tmp.position.set(x, g + .07, z); tmp.rotation.set(Math.atan2(G.ground(x + dx * .8, z + dz * .8, y) - G.ground(x - dx * .8, z - dz * .8, y), 1.6), -Math.atan2(dx, -dz), 0, 'YXZ'); tmp.updateMatrix(); arrows.setMatrixAt(n++, tmp.matrix); s += 8; } acc += l; } }
     arrows.count = n; arrows.instanceMatrix.needsUpdate = true;
   };
 
@@ -76,10 +78,10 @@
   const hurt = v => { P.inv = .7; shake = Math.min(1, .25 + v * .035); G.audio.crash(v); S.streakT = 0; if (S.order) { S.food = Math.max(0, S.food - clamp(v * .014, .04, .3)); } if (navigator.vibrate && TOUCH) try { navigator.vibrate(60); } catch {} };
   G.onJunk = s => { G.audio.knock(); shake = Math.max(shake, .16); P.vx *= .95; P.vz *= .95; stunt('Smash', 5); };
   const QUOTE = { fast: ['"Still sizzling! You flew here!"', '"That was faster than my microwave."', '"¡Qué bestia! Five stars."'], ok: ['"Nice and warm, gracias."', '"Right on time, causa."', '"¡Provecho to me!"'], slow: ['"I almost ate the napkins."', '"It is... room temperature."', '"Traffic, eh?"'], bad: ['"Why is it upside down?"', '"Is this soup now?"'] };
-  const plus = n => S.free ? '' : ` · +${n} s on the clock`; const tight = () => Math.max(.5, 1 - S.done * .03); // bonuses shrink as the shift goes on
+  const plus = n => S.free ? '' : ` · +${n} s on the clock`; const tight = () => Math.max(.5, 1 - S.done * .03) * LV.time; // bonuses shrink as the shift goes on
   const take = s => {
     const far = 150 + Math.min(S.done, 8) * 28; const c = G.homes.map(h => ({ h, d: plan(s.x, s.z, 0, P.h, h).len })).filter(o => o.d > 110), w = c.filter(o => o.d > far * .75 && o.d < far * 2.1), o = pick(w.length ? w : c);
-    const T = o.d / 10.5 + 9; S.order = { shop: s, to: o.h, d: o.d, T, left: T }; S.food = 1; S.lastShop = s; const add = Math.round((o.d / 22 + 4) * tight()); S.clock += add; S.clockUp = 1; aim(); G.audio.pickup(); say(s.dish[0].toUpperCase() + s.dish.slice(1), `To ${o.h.where}` + plus(add), 2.4);
+    const T = (o.d / 10.5 + 9) * LV.time; S.order = { shop: s, to: o.h, d: o.d, T, left: T }; S.food = 1; S.lastShop = s; const add = Math.round((o.d / 22 + 4) * tight()); S.clock += add; S.clockUp = 1; aim(); G.audio.pickup(); say(s.dish[0].toUpperCase() + s.dish.slice(1), `To ${o.h.where}` + plus(add), 2.4);
   };
   G.price = (o, food, combo) => { const f = clamp(o.left / o.T, 0, 1), base = o.shop.base + o.d * .4, speed = Math.round(base * 2 * f); return { f, base: Math.round(base), speed, mult: 1 + combo * .5, total: Math.round((base + speed) * (.4 + .6 * food) * (1 + combo * .5)) }; };
   const drop = () => {
@@ -88,7 +90,7 @@
     say(`${top ? '¡Al toque!' : f >= .2 || S.free ? 'Delivered' : 'Just in time'} +${p.total}`, `${pick(QUOTE[S.food < .45 ? 'bad' : top ? 'fast' : f >= .2 ? 'ok' : 'slow'])}` + (S.free ? '' : `  +${add} s`), 3, top ? 'top' : '');
   };
   const over = () => {
-    S.mode = 'over'; document.body.dataset.mode = 'over'; const nb = !S.free && S.score > S.best; $('o-best').hidden = S.free; $('again').textContent = S.free ? 'Keep exploring' : 'Ride again'; if (nb) { S.best = S.score; try { localStorage.setItem('altoque-best', S.best); } catch {} } S.free ? G.audio.pickup() : G.audio.fail();
+    S.mode = 'over'; document.body.dataset.mode = 'over'; const nb = !S.free && S.score > S.best; $('o-best').hidden = S.free; $('again').textContent = S.free ? 'Keep exploring' : 'Ride again'; if (nb) { S.best = S.score; try { localStorage.setItem(LV.best, S.best); } catch {} } S.free ? G.audio.pickup() : G.audio.fail();
     const rank = [[9000, 'Legend of the malecón'], [5500, 'King of the Costa Verde'], [3000, 'Five-star motorizado'], [1200, 'Knows a shortcut'], [300, 'Learning the streets'], [0, 'Hungry customers everywhere']].find(r => S.score >= r[0])[1];
     $('o-rank').textContent = S.free ? 'Nice ride' : rank; $('o-score').textContent = S.score.toLocaleString(); $('o-best').textContent = nb ? 'New best!' : 'Best ' + S.best.toLocaleString(); $('o-done').textContent = S.done; $('o-fast').textContent = S.fast; $('o-st').textContent = S.stunts.toLocaleString(); setTimeout(() => $('again').focus(), 50);
   };
@@ -109,7 +111,7 @@
     let nx = P.x + P.vx * dt, nz = P.z + P.vz * dt; const hit = v => { if (Math.abs(v) > 5 && P.inv <= 0) hurt(Math.abs(v)); };
     if (G.ground(nx, P.z, P.y) > P.y + .75) { hit(P.vx); P.vx *= -.25; nx = P.x; } if (G.ground(nx, nz, P.y) > P.y + .75) { hit(P.vz); P.vz *= -.25; nz = P.z; }
     const push = (px, pz, d, vx = 0, vz = 0) => { nx += px * d; nz += pz * d; const v = (P.vx - vx) * px + (P.vz - vz) * pz; if (v < 0) { if (P.inv <= 0 && v < -4.5) hurt(-v); P.vx -= px * v * 1.25; P.vz -= pz * v * 1.25; } };
-    for (const b of G.solidsAt(nx, nz)) { if (P.y + .4 < b.y0 || P.y + .1 > b.y1) continue; const cx = clamp(nx, b.x0, b.x1), cz = clamp(nz, b.z0, b.z1), dx = nx - cx, dz = nz - cz, d = Math.hypot(dx, dz); if (d >= .55) continue; if (d > .001) push(dx / d, dz / d, .55 - d); else { const e = [nx - b.x0, b.x1 - nx, nz - b.z0, b.z1 - nz], k = e.indexOf(Math.min(...e)); push(k === 0 ? -1 : k === 1 ? 1 : 0, k === 2 ? -1 : k === 3 ? 1 : 0, e[k] + .55); } }
+    for (const b of G.solidsAt(nx, nz)) { if (P.y + .4 < b.y0 || P.y + .1 > b.y1) continue; if (b.seg) { const sx = b.bx - b.ax, sz = b.bz - b.az, l2 = sx * sx + sz * sz, t = l2 ? clamp(((nx - b.ax) * sx + (nz - b.az) * sz) / l2, 0, 1) : 0, dx = nx - b.ax - sx * t, dz = nz - b.az - sz * t, d = Math.hypot(dx, dz) || .001, r = .55 + b.r; if (d < r) push(dx / d, dz / d, r - d); continue; } const cx = clamp(nx, b.x0, b.x1), cz = clamp(nz, b.z0, b.z1), dx = nx - cx, dz = nz - cz, d = Math.hypot(dx, dz); if (d >= .55) continue; if (d > .001) push(dx / d, dz / d, .55 - d); else { const e = [nx - b.x0, b.x1 - nx, nz - b.z0, b.z1 - nz], k = e.indexOf(Math.min(...e)); push(k === 0 ? -1 : k === 1 ? 1 : 0, k === 2 ? -1 : k === 3 ? 1 : 0, e[k] + .55); } }
     for (const v of G.life.v) { // traffic
       const ox = nx - v.x, oz = nz - v.z; if (ox * ox + oz * oz > 90 || Math.abs(P.y - v.y) > 1.7) { continue; } const s = Math.sin(v.h), c = -Math.cos(v.h), a = ox * s + oz * c, b = ox * -c + oz * s, hl = v.t.l / 2, hw = v.t.w / 2, qa = clamp(a, -hl, hl), qb = clamp(b, -hw, hw); let da = a - qa, db = b - qb, d = Math.hypot(da, db);
       if (d < .5) { if (d < .001) { da = 0; db = Math.sign(b) || 1; d = 1; const q = hw - Math.abs(b) + .5; v.jolt = .8; push(-c * db, s * db, q, s * v.v, c * v.v); } else { da /= d; db /= d; push(s * da - c * db, c * da + s * db, .5 - d, s * v.v, c * v.v); v.jolt = .6; } v.near = 2; }
@@ -150,7 +152,7 @@
     P.bob = lerp(P.bob, P.y, P.ground ? Math.min(1, dt * 16) : 1); const pit = P.ground ? Math.atan2(G.ground(P.x + Math.sin(P.h) * 1.4, P.z - Math.cos(P.h) * 1.4, P.y) - G.ground(P.x - Math.sin(P.h) * 1.4, P.z + Math.cos(P.h) * 1.4, P.y), 2.8) : clamp(P.vy * .02, -.3, .25); P.pitch = lerp(P.pitch, clamp(pit, -.35, .35) + (P.boost ? .035 : 0) - (I.brake && moving > 2 ? .03 : 0), Math.min(1, dt * 8));
     cam.position.set(P.x + sx, P.bob + 1.5 - kick * .4 + rough + sy, P.z); cam.rotation.set(P.pitch - .045, -P.h, -P.lean * .3); fov = lerp(fov, (cam.aspect < 1 ? 84 : 70) + clamp(moving, 0, 35) * .35 + (P.boost ? 8 : 0), Math.min(1, dt * 5)); cam.fov = fov; cam.updateProjectionMatrix();
     sky.position.copy(cam.position); sea.material.uniforms.t.value = S.t; const cx = Math.round((P.x + Math.sin(P.h) * 38) / 4) * 4, cz = Math.round((P.z - Math.cos(P.h) * 38) / 4) * 4; sun.target.position.set(cx, P.y < -5 ? -8 : 0, cz); sun.position.copy(sun.target.position).addScaledVector(SUN, 130);
-    const T = S.target, col = S.order ? TEAL : PINK; beam.visible = !!T && S.mode !== 'over'; if (T) { beam.position.set(T.x, T.y, T.z); beam.material.uniforms.c.value.copy(col).multiplyScalar(.8 + Math.sin(S.t * 5) * .25); } arrows.material.color.copy(col); drawArrows();
+    const T = S.target, col = S.order ? TEAL : PINK; beam.visible = !!T && S.mode === 'play'; if (T) { beam.position.set(T.x, T.y, T.z); beam.material.uniforms.c.value.copy(col).multiplyScalar(.8 + Math.sin(S.t * 5) * .25); } arrows.material.color.copy(col); drawArrows();
     let k = 0; if (!S.order && S.mode === 'play') for (const s of G.shops) if (s !== T && s !== S.lastShop && k < 9) { const b = others[k++]; b.visible = true; b.position.set(s.x, 0, s.z); b.material.uniforms.c.value.copy(PINK).multiplyScalar(.35); } for (; k < 9; k++) others[k].visible = false;
     if (T && S.mode !== 'over') { if (!T.who) G.fork(() => { T.who = { t: T.dish ? 'cook' : pick(['man', 'woman', 'senora', 'kid', 'woman']), look: G.palette() }; }); G.life.cust = { ...T.who, x: T.px, y: T.y + .15 + (T.y < -5 ? -.15 : 0) + Math.abs(Math.sin(S.t * 6)) * .1, z: T.pz, h: Math.atan2(P.x - T.px, T.pz - P.z) }; } else G.life.cust = null;
     if (frame % 12 === 1) G.cullDetail(P.x, P.z, [70, 105, 150][Q]);
@@ -167,6 +169,10 @@
     const o = S.order; $('order').hidden = !o; if (o) { const p = G.price(o, S.food, Math.max(0, S.combo - 1)); put('o-dish', o.shop.dish[0].toUpperCase() + o.shop.dish.slice(1)); put('o-to', o.to.where); put('o-left', S.free && o.left <= 0 ? 'No rush' : Math.max(0, o.left).toFixed(0) + ' s'); put('o-pay', '+' + p.total); $('o-time').style.transform = `scaleX(${p.f})`; $('o-time').style.background = p.f > .45 ? '#12c9a0' : p.f > .2 ? '#f7b52c' : '#ff4a3a'; $('o-food').style.transform = `scaleX(${S.food})`; }
     $('load').style.transform = `scaleX(${S.load})`; $('loadb').hidden = S.load <= 0;
   };
+
+  // ---------- districts ----------
+  for (const l of G.LEVELS) { let best = 0; try { best = +localStorage.getItem(l.best) || 0; } catch {} const b = document.createElement('button'), n = document.createElement('b'), t = document.createElement('span'); n.textContent = l.name; t.textContent = l.tag + (best ? ` · best ${best.toLocaleString()}` : ''); b.append(n, t); b.id = 'lv-' + l.id; b.className = l.id; b.setAttribute('aria-pressed', l === LV); b.onclick = () => { if (l === LV) return; document.body.classList.remove('ready'); $('loading').textContent = `Riding to ${l.name}…`; setTimeout(() => G.goLevel(l.id), 60); }; $('levels').append(b); }
+  $('blurb').textContent = LV.name;
 
   // ---------- input ----------
   const KEY = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake', ShiftLeft: 'turbo', ShiftRight: 'turbo', Space: 'slide', KeyH: 'horn' }; let paused = false;

@@ -1,6 +1,6 @@
 # ¡Al Toque!
 
-A first-person arcade delivery game set in Barranco, Lima. Pick up food, ride your Chaski 110 through traffic, and deliver it while it's hot. The faster you arrive, the more you score.
+A first-person arcade delivery game set in Lima, with two districts: Barranco at sunset and Miraflores on a busy morning. Pick up food, ride your Chaski 110 through traffic, and deliver it while it's hot. The faster you arrive, the more you score.
 
 ## Play
 
@@ -17,6 +17,15 @@ Open `index.html` in a browser. There is nothing to install or build.
 | Pause / sound | P / M | | Pause button |
 
 On iPhone, open the game in Safari over https and allow motion when asked. The way you hold the phone when a shift starts, or when you resume from pause, counts as straight ahead. Pause to change tilt sensitivity or switch to drag steering.
+
+## Districts
+
+| District | Light | Traffic |
+| --- | --- | --- |
+| Barranco | Sunset | Steady |
+| Miraflores | Bright morning | Heavy, with traffic lights and a roundabout |
+
+Each keeps its own best score. Only the chosen district is built, and switching reloads the page, so more districts don't use more memory.
 
 ## Modes
 
@@ -35,7 +44,10 @@ On iPhone, open the game in Safari over https and allow motion when asked. The w
 
 - `js/core.js`: helpers and the geometry builder
 - `js/textures.js`: painted facades, murals and signs
-- `js/city.js`: street layout, terrain, buildings, restaurants and customers
+- `js/levels.js`: the list of districts with their light, traffic and music
+- `js/miraflores.js`: Miraflores street plan
+- `js/district.js`: builds a district from a street plan with any angles
+- `js/city.js`: Barranco street layout, terrain, buildings, restaurants and customers
 - `js/cockpit.js`: motorcycle, gloves, gauge, mirrors, phone map
 - `js/people.js`: characters and their walk
 - `js/detail.js`: street detail, food carts, birds, paragliders
@@ -46,4 +58,4 @@ On iPhone, open the game in Safari over https and allow motion when asked. The w
 
 Handy tuning spots in `js/game.js`: `clock: 75` (starting time), `vmax` (top speed), `G.price` (pay), `tight` (how fast the shift gets harder).
 
-The street names and landmarks are inspired by Barranco, with distances compressed. The restaurants, delivery app and motorcycle are invented. Rendering uses [three.js](https://threejs.org) (MIT, in `vendor/`).
+Street names, avenue angles and landmark positions are based on data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), with layouts simplified and distances compressed. The restaurants, delivery app and motorcycle are invented. Rendering uses [three.js](https://threejs.org) (MIT, in `vendor/`).

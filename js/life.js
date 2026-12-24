@@ -14,32 +14,36 @@
     { n: 'bus', l: 10.5, w: 2.4, vmax: 10, c: ['#e9e4da', '#c9d8dc'], count: 5, f: b => { b.add('box', 0, 1.65, 0, 2.4, 2.5, 10.4, '#ffffff'); b.add('box', 0, 2.05, .1, 2.43, .9, 9.6, '#1c2830'); b.add('box', 0, 1.9, -5.2, 2.1, 1.4, .08, '#1c2830'); b.add('box', 0, 1.2, 0, 2.44, .28, 10.42, '#7a2f8a'); b.add('box', 0, 2.72, -5.22, 1.6, .22, .06, '#f7b52c'); for (const x of [-.9, .9]) { b.add('box', x, .75, -5.23, .35, .25, .06, '#fff6cf'); b.add('box', x, .8, 5.23, .3, .35, .06, '#d3201c'); } wheels(b, 1.1, [-3.4, 3.2], .45); } }
   ];
   const W = { v: [], peds: [], junk: [] }; G.life = W;
-  const lane = e => Math.min(e.w / 4 + .1, 3.6);
+  for (const t of TYPES) { t.count = G.level.traffic[t.n] ?? t.count; t.vmax *= G.level.pace; }
+  const lane = e => e.lane ?? (e.one ? 0 : Math.min(e.w / 4 + .1, 3.6));
   const pos = v => {
     if (v.turn) { const t = v.turn, u = clamp(v.s / t.len, 0, 1), i = 1 - u; v.x = i * i * t.a[0] + 2 * i * u * t.b[0] + u * u * t.c[0]; v.z = i * i * t.a[1] + 2 * i * u * t.b[1] + u * u * t.c[1]; v.h = Math.atan2(i * (t.b[0] - t.a[0]) + u * (t.c[0] - t.b[0]), -(i * (t.b[1] - t.a[1]) + u * (t.c[1] - t.b[1]))); return; }
     const q = at(v.e, v.d, v.s); v.x = q[0]; v.z = q[1]; v.h = Math.atan2(v.e.dx * v.d, -v.e.dz * v.d);
   };
   const at = (e, d, s) => { const A = G.nodes[d > 0 ? e.a : e.b], dx = e.dx * d, dz = e.dz * d, o = lane(e); return [A.x + dx * s - dz * o, A.z + dz * s + dx * o]; };
-  const inset = n => n.w / 2 + 2.5;
+  const inset = (n, e) => e.ins ? e.ins[n.id === e.a ? 0 : 1] + (n.through || e.ring ? .5 : 2.2) : n.w / 2 + 2.5, way = e => e.one ? 1 : rnd() < .5 ? 1 : -1;
+  // where two lanes cross, for turning smoothly between streets at any angle
+  const corner = (a, c, dx, dz, ex, ez) => { const cr = dx * ez - dz * ex, mid = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2]; if (Math.abs(cr) < .15) return mid; const u = ((c[0] - a[0]) * ez - (c[1] - a[1]) * ex) / cr, v = ((c[0] - a[0]) * dz - (c[1] - a[1]) * dx) / cr; return u > 0 && v < 0 && u < 40 ? [a[0] + dx * u, a[1] + dz * u] : mid; };
 
   G.initLife = scene => {
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true }); mat.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <color_vertex>', 'vColor=color*mix(vec3(1.),instanceColor,step(.5,uv.x));'); }; // only painted panels take the car's colour
-    const roads = G.edges.filter(e => !e.ped);
+    const roads = G.edges.filter(e => !e.ped && !e.ring), town = roads.filter(e => !e.ramp && !e.ravine);
     const inst = (g, n) => { const m = new THREE.InstancedMesh(g, mat, n); m.castShadow = true; m.frustumCulled = false; scene.add(m); return m; };
-    for (const t of TYPES) {
+    for (const t of TYPES) if (t.count) {
       const g = mk(t.f); t.mesh = inst(g, t.count);
       for (let i = 0; i < t.count; i++) {
-        let e, s, d, n = 0; do { e = t.n === 'bus' ? pick(roads.filter(e => e.w > 13)) : pick(roads); d = rnd() < .5 ? 1 : -1; s = rand(20, e.len - 20); } while (n++ < 60 && W.v.some(v => v.e === e && v.d === d && Math.abs(v.s - s) < 16));
+        let e, s, d, n = 0; do { e = t.n === 'bus' ? pick(roads.filter(e => e.w > 13)) : pick(roads); d = rnd() < .5 ? 1 : -1; s = rand(20, e.len - 20); } while (n++ < 60 && (Math.hypot(e.dx * s + G.nodes[e.a].x - G.level.start[0], e.dz * s + G.nodes[e.a].z - G.level.start[1]) < (G.level.id === 'barranco' ? 0 : 16)) || n < 60 && W.v.some(v => v.e === e && v.d === d && Math.abs(v.s - s) < 16));
         const v = { t, i, e, d, s, v: 6, turn: null, jolt: 0, wait: 0, honk: 0 }; pos(v); W.v.push(v); t.mesh.setColorAt(i, col(pick(t.c)));
       }
     }
+    for (const w of G.walks) if (w.path) { w.len = 0; w.seg = w.path.map((a, i) => { const b = w.path[(i + 1) % w.path.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), s = w.len; w.len += l; return { a, dx: (b[0] - a[0]) / l, dz: (b[1] - a[1]) / l, l, s }; }); }
     G.crowd.init(scene); G.initSky(scene);
-    for (let i = 0; i < 470; i++) { const w = i < 60 ? G.walks[i % 3 === 2 ? 2 : i % 3] : pick(G.walks), dog = i % 13 === 5, t = dog ? 'dog' : w.x1 < -190 && rnd() < .28 ? 'surfer' : pick(['man', 'man', 'woman', 'woman', 'woman', 'kid', 'senora']); W.peds.push({ t, w, look: dog ? { top: '#ffffff', skin: '#ffffff', low: '#ffffff', hair: '#ffffff' } : G.palette(), s: rnd() * 2 * (w.x1 - w.x0 + w.z1 - w.z0), v: rand(.8, 1.5) * (rnd() < .5 ? 1 : -1), k: dog ? rand(.85, 1.15) : t === 'kid' ? rand(.72, .85) : rand(.93, 1.06), hop: 0, ox: 0, oz: 0 }); }
+    for (let i = 0; i < 470; i++) { const w = i < 60 ? pick(G.walks.filter(w => w.beach || (w.x1 ?? w.path[0][0]) < -190)) : pick(G.walks), dog = i % 13 === 5, L = w.path ? w.len : 2 * (w.x1 - w.x0 + w.z1 - w.z0), t = dog ? 'dog' : (w.x1 ?? w.path[0][0]) < -190 && rnd() < .28 ? 'surfer' : pick(['man', 'man', 'woman', 'woman', 'woman', 'kid', 'senora']); W.peds.push({ t, w, look: dog ? { top: '#ffffff', skin: '#ffffff', low: '#ffffff', hair: '#ffffff' } : G.palette(), s: rnd() * L, v: rand(.8, 1.5) * (rnd() < .5 ? 1 : -1), k: dog ? rand(.85, 1.15) : t === 'kid' ? rand(.72, .85) : rand(.93, 1.06), hop: 0, ox: 0, oz: 0 }); }
 
     const JT = [['cone', mk(b => { b.add('box', 0, .04, 0, .5, .08, .5, '#e8601c'); b.add('cone', 0, .42, 0, .36, .75, .36, '#e8601c'); b.add('cyl', 0, .4, 0, .24, .12, .24, '#ffffff'); }), 44], ['crate', mk(b => { b.add('box', 0, .3, 0, .7, .55, .5, '#b5803f'); for (let i = 0; i < 6; i++) b.add('ball', (i % 3 - 1) * .2, .62, (i > 2 ? .1 : -.1), .22, .22, .22, i % 2 ? '#e8601c' : '#7fae3a'); }), 40], ['bin', mk(b => { b.add('cyl', 0, .5, 0, .6, 1, .6, '#1f7a5a'); b.add('cyl', 0, 1.02, 0, .66, .08, .66, '#17171a'); }), 30]];
     const plain = new THREE.MeshLambertMaterial({ vertexColors: true }); // no per-instance tint, so it can't share the tinted material
     for (const [n, g, c] of JT) { const m = inst(g, c); m.material = plain; m.instanceColor = null; for (let i = 0; i < c; i++) {
-      let x, z; if (n === 'cone') { const e = pick(roads.filter(e => !e.low)), s = rand(20, e.len - 20), A = G.nodes[e.a], o = pick([-1, 1]) * (e.w / 2 - rand(.5, 2.4)); x = A.x + e.dx * s - e.dz * o; z = A.z + e.dz * s + e.dx * o; } else { const w = pick(G.walks), a = rnd() < .5; x = a ? rand(w.x0, w.x1) : pick([w.x0, w.x1]); z = a ? pick([w.z0, w.z1]) : rand(w.z0, w.z1); }
+      let x, z; if (n === 'cone') { const e = pick(town.filter(e => !e.low && !e.median)), s = rand(20, e.len - 20), A = G.nodes[e.a], o = pick([-1, 1]) * (e.w / 2 - rand(.5, 2.4)); x = A.x + e.dx * s - e.dz * o; z = A.z + e.dz * s + e.dx * o; } else { const w = pick(G.walks.filter(w => !w.beach)); if (w.path) { const q = pick(w.seg), t = rnd() * q.l; x = q.a[0] + q.dx * t; z = q.a[1] + q.dz * t; } else { const a = rnd() < .5; x = a ? rand(w.x0, w.x1) : pick([w.x0, w.x1]); z = a ? pick([w.z0, w.z1]) : rand(w.z0, w.z1); } }
       if (x < G.CLIFF) x = -190; W.junk.push({ m, i, x, y: G.ground(x, z), z, hx: x, hz: z, r: rnd() * 6, vx: 0, vy: 0, vz: 0, a: 0, va: 0, t: 0 });
     } }
     W.junk.forEach(putJunk);
@@ -58,30 +62,31 @@
       if (horn && gy && f < 0 && f > -30 && l < 2.4 && !v.turn) want = v.t.vmax * 1.7; // hurry up when honked at
       if (v.jolt > 0) { v.jolt -= dt; want = 0; }
       if (!v.turn) {
-        const nid = v.d > 0 ? v.e.b : v.e.a, n = G.nodes[nid], end = v.e.len - inset(n), left = end - v.s;
-        if (left < 16) want = Math.min(want, 2.5 + Math.max(0, left) * .5);
+        const nid = v.d > 0 ? v.e.b : v.e.a, n = G.nodes[nid], end = v.e.len - inset(n, v.e), left = end - v.s, go = n.through || !G.green || G.green(n, v.e);
+        if (left < 16 && !n.through) want = Math.min(want, 2.5 + Math.max(0, left) * .5);
         if (left < .4) {
-          if (!v.next) { const o = n.e.filter(e => e !== v.e && !e.ped && (v.t.n !== 'bus' || e.w > 10)); v.next = o.length ? pick(o) : v.e; }
+          if (!v.next) { const o = n.e.filter(e => e !== v.e && !e.ped && !(e.one && e.a !== nid) && (v.t.n !== 'bus' || e.w > 10)); v.next = o.length ? pick(o) : v.e; }
           const e = v.next, d = e.a === nid ? 1 : -1; v.wait += dt;
-          const clear = !W.v.some(o => o !== v && !o.turn && o.e === e && o.d === d && o.s < inset(n) + o.t.l / 2 + v.t.l / 2 + 3);
-          if ((!n.busy || v.wait > 12) && clear) {
-            n.busy = v; v.wait = 0; const a = at(v.e, v.d, v.s), c = at(e, d, inset(n)), dx = v.e.dx * v.d, dz = v.e.dz * v.d, ex = e.dx * d, ez = e.dz * d;
-            const st = dx * ex + dz * ez > .5, k = (c[0] - a[0]) * dx + (c[1] - a[1]) * dz, b = st ? [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2] : [a[0] + dx * k, a[1] + dz * k];
-            v.turn = { a, b, c, len: Math.max(4, Math.hypot(b[0] - a[0], b[1] - a[1]) + Math.hypot(c[0] - b[0], c[1] - b[1])) * (st ? 1 : .85), e, d, n }; v.s = 0; v.next = null;
+          const clear = !W.v.some(o => o !== v && !o.turn && o.e === e && o.d === d && o.s < inset(n, e) + o.t.l / 2 + v.t.l / 2 + 3);
+          if ((n.through || ((!n.busy || v.wait > 12) && (go || v.wait > 20))) && clear) {
+            if (!n.through) n.busy = v; v.wait = 0; const a = at(v.e, v.d, v.s), c = at(e, d, inset(n, e)), dx = v.e.dx * v.d, dz = v.e.dz * v.d, ex = e.dx * d, ez = e.dz * d;
+            const st = dx * ex + dz * ez > .5, b = corner(a, c, dx, dz, ex, ez);
+            v.turn = { a, b, c, len: Math.max(n.through ? 1.5 : 4, Math.hypot(b[0] - a[0], b[1] - a[1]) + Math.hypot(c[0] - b[0], c[1] - b[1])) * (st ? 1 : .85), e, d, n }; v.s = 0; v.next = null;
           } else want = 0;
         }
-      } else { want = Math.min(want, 7); if (v.s >= v.turn.len) { const t = v.turn; if (t.n.busy === v) t.n.busy = null; v.e = t.e; v.d = t.d; v.s = inset(t.n); v.turn = null; } }
+      } else { want = Math.min(want, 7); if (v.s >= v.turn.len) { const t = v.turn; if (t.n.busy === v) t.n.busy = null; v.e = t.e; v.d = t.d; v.s = inset(t.n, t.e); v.turn = null; } }
       v.v += clamp(want - v.v, -14 * dt, 5 * dt); if (v.v < 0) v.v = 0; v.s += v.v * dt; pos(v);
-      const r = v.t.l / 2 - .6, yy = v.x < G.CLIFF && v.x > -290 ? 0 : 0, a = G.ground(v.x + hx * r, v.z + hz * r, yy), b = G.ground(v.x - hx * r, v.z - hz * r, yy); v.y = (a + b) / 2; v.p = Math.atan2(a - b, 2 * r);
+      const r = v.t.l / 2 - .6, yy = v.y ?? (v.e.low ? G.LOW : 0), a = G.ground(v.x + hx * r, v.z + hz * r, yy), b = G.ground(v.x - hx * r, v.z - hz * r, yy); v.y = (a + b) / 2; v.p = Math.atan2(a - b, 2 * r);
       D.position.set(v.x, v.y, v.z); D.rotation.set(v.p, -v.h, v.jolt > 0 ? Math.sin(v.jolt * 40) * .04 : 0, 'YXZ'); D.scale.setScalar(1); D.updateMatrix(); v.t.mesh.setMatrixAt(v.i, D.matrix);
     }
-    for (const t of TYPES) t.mesh.instanceMatrix.needsUpdate = true;
+    for (const t of TYPES) if (t.mesh) t.mesh.instanceMatrix.needsUpdate = true;
+    G.stepLights?.(dt);
 
     G.stepSky(dt, G.S.t, P); G.crowd.begin();
     if (W.cust) { const c = W.cust; G.crowd.add(c.t, c.x, c.y, c.z, c.h, 0, c.look, G.S.t * 6, 0, 1, 1.06); }
     for (const p of W.peds) {
-      const w = p.w, a = w.x1 - w.x0, b = w.z1 - w.z0, L = 2 * (a + b); p.s = (p.s + p.v * dt * (p.hop > 0 ? 0 : 1) + L) % L;
-      let s = p.s, x, z, h; if (s < a) { x = w.x0 + s; z = w.z0; h = Math.PI / 2; } else if ((s -= a) < b) { x = w.x1; z = w.z0 + s; h = Math.PI; } else if ((s -= b) < a) { x = w.x1 - s; z = w.z1; h = -Math.PI / 2; } else { x = w.x0; z = w.z1 - (s - a); h = 0; } if (p.v < 0) h += Math.PI;
+      const w = p.w, a = w.x1 - w.x0, b = w.z1 - w.z0, L = w.path ? w.len : 2 * (a + b); p.s = (p.s + p.v * dt * (p.hop > 0 ? 0 : 1) + L) % L;
+      let s = p.s, x, z, h; if (w.path) { const q = w.seg.find(q => s < q.s + q.l) || w.seg[0]; x = q.a[0] + q.dx * (s - q.s); z = q.a[1] + q.dz * (s - q.s); h = Math.atan2(q.dx, -q.dz); } else if (s < a) { x = w.x0 + s; z = w.z0; h = Math.PI / 2; } else if ((s -= a) < b) { x = w.x1; z = w.z0 + s; h = Math.PI; } else if ((s -= b) < a) { x = w.x1 - s; z = w.z1; h = -Math.PI / 2; } else { x = w.x0; z = w.z1 - (s - a); h = 0; } if (p.v < 0) h += Math.PI;
       const rx = x + p.ox - P.x, rz = z + p.oz - P.z, d2 = rx * rx + rz * rz; if (d2 > 16900) continue; const by = w.y || .15;
       const f = rx * fx + rz * fz, l = rx * -fz + rz * fx, sp = Math.hypot(P.vx, P.vz);
       if (p.hop <= 0 && Math.abs(P.y - by) < 2 && sp > 3 && f > -1 && f < (horn ? 14 : 3 + sp * .35) && Math.abs(l) < 1.7) { p.hop = 1; const g = Math.sign(l) || 1; p.hx = -fz * g; p.hz = fx * g; if (d2 < 60) G.audio.yelp(); }

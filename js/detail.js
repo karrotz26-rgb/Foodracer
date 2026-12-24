@@ -72,7 +72,7 @@
 
     // grass, flowers, sand
     const grow = (n, x0, x1, z0, z1, y, tint = GR) => { for (let i = 0; i < n; i++) { const x = rand(x0, x1), z = rand(z0, z1), s = rand(.3, .62); D.add('tuft', x, y, z, s, s * .5, s, pick(tint), rnd() * 6); if (rnd() < .18) D.add('orb', x, y + s * .42, z, .14, .12, .14, pick(FL)); } };
-    for (const [a, b, c, e] of [[-94, -66, 2, 17], [-54, -12, 2, 17], [-54, -12, -51, -30], [-94, -66, -51, -40]]) grow((b - a) * (e - c) * .5, a, b, c, e, .34);
+    for (const [a, b, c, e] of [[-94, -66, 5, 17], [-54, -12, 2, 17], [-54, -12, -51, -30]]) grow((b - a) * (e - c) * .5, a, b, c, e, .34);
     for (const [a, b] of [[-322, 22], [38, 292]]) for (let q = a + 8; q < b - 4; q += 15) if (!G.kick.some(k => k.x === -203 && Math.abs(k.z - q) < 7)) grow(34, -207, -201, q - 4.5, q + 4.5, .34);
     grow(900, -288, G.CLIFF - 3, -318, 285, G.LOW, ['#8a8a4a', '#7d8a4d', '#a08f56', '#6d7f42']);
     for (let i = 0; i < 26; i++) { const x = rand(-332, -313), z = rand(-300, 280); D.add('box', x, G.LOW + .03, z, 1, .03, 1.9, pick(FL)); if (rnd() < .7) G.placePerson(D, x, G.LOW - .42, z, rand(-2.2, -1), pick(['woman', 'man', 'kid']), true); }
@@ -90,7 +90,7 @@
     const b = new G.Builder(null, 0); b.add('orb', 0, .13, 0, .15, .15, .32, '#8a8f9c'); b.add('orb', 0, .25, -.14, .1, .1, .11, '#5f6b78'); b.add('pyr', 0, .24, -.21, .025, .025, .06, '#e0a040'); b.add('box', 0, .14, .2, .09, .02, .13, '#5a606c'); for (const s of [-1, 1]) { b.add('box', s * .09, .15, .02, .05, .1, .24, '#737a88'); b.add('box', s * .03, .03, 0, .012, .07, .012, '#c8553c'); } const g = b.single();
     const w = new G.Builder(null, 0); w.add('orb', 0, 0, 0, .22, .2, .6, '#f4f2ec'); w.add('pyr', 0, 0, -.35, .05, .05, .16, '#f0b429', 0, -1.57); for (const s of [-1, 1]) { w.add('box', s * .4, .05, 0, .7, .025, .2, '#eceae4', 0, 0, s * .18); w.add('box', s * .95, .06, .05, .5, .02, .14, '#7f858c', s * -.25, 0, -s * .14); } 
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true }); bm = [new THREE.InstancedMesh(g, mat, 72), new THREE.InstancedMesh(w.single(), mat, 12)]; bm.forEach(m => { m.frustumCulled = false; scene.add(m); });
-    G.fork(() => { [[-40, -20], [-70, -30], [-24, -6], [-105, 10], [-200, -100], [-200, 100], [-200, -240], [4, -50], [-60, -58]].forEach(([x, z], f) => { for (let i = 0; i < 8; i++) birds.push({ f, x: x + rand(-3, 3), z: z + rand(-3, 3), h: rnd() * 6, t: 0, p: rnd() * 6 }); });
+    G.fork(() => { G.level.flocks.forEach(([x, z], f) => { for (let i = 0; i < 8; i++) birds.push({ f, x: x + rand(-3, 3), z: z + rand(-3, 3), h: rnd() * 6, t: 0, p: rnd() * 6 }); });
       for (let i = 0; i < 4; i++) { const q = new G.Builder(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 0), c = [['#d3202c', '#ffffff'], ['#f7b52c', '#e0336c'], ['#1f9aa0', '#f4e3c1'], ['#8a4fc0', '#f7b52c']][i]; for (let k = -6; k <= 6; k++) { const a = k * .13; q.add('box', Math.sin(a) * 6.4, Math.cos(a) * 6.4, 0, .9, .22, 2.1 - Math.abs(k) * .11, c[(k + 6) % 2], 0, 0, -a); if (k % 2 === 0) q.add('box', Math.sin(a) * 3.3, Math.cos(a) * 3.3 + .3, 0, .02, 5.6, .02, '#4a4440', 0, 0, -a * .96); } G.placePerson(q, 0, -.9, .1, 0, 'man', true); const m = new THREE.Group(); q.build(m, false, false); m.children[0].matrixAutoUpdate = false; m.scale.setScalar(1.15); scene.add(m); fly.push({ m, p: rnd() * 6, z: -210 + i * 140, y: rand(13, 24) }); } });
   };
   G.stepSky = (dt, t, P) => {

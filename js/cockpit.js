@@ -3,7 +3,7 @@
   G.makeCockpit = renderer => {
     const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(70, 1, .03, 10);
     // a small painted sunset for the paint and chrome to reflect
-    { const c = G.canvas(256, 128), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 128); [[0, '#4f6a9c'], [.3, '#c9909a'], [.46, '#ffd9a8'], [.5, '#fff0cc'], [.53, '#7a5648'], [1, '#2c2226']].forEach(q => g.addColorStop(...q)); x.fillStyle = g; x.fillRect(0, 0, 256, 128); x.fillStyle = '#40303a'; for (let i = 0; i < 256; i += 14) if (i < 50 || i > 110) x.fillRect(i, 48 - (i * 7 % 17), 13, 22 + (i * 7 % 17)); const r = x.createRadialGradient(80, 42, 1, 80, 42, 26); r.addColorStop(0, '#ffffff'); r.addColorStop(.3, '#ffe9b8'); r.addColorStop(1, 'rgba(255,210,150,0)'); x.fillStyle = r; x.fillRect(50, 12, 60, 60);
+    { const c = G.canvas(256, 128), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 128); [0, .3, .46, .5, .53, 1].map((t, i) => [t, G.level.env[i]]).forEach(q => g.addColorStop(...q)); x.fillStyle = g; x.fillRect(0, 0, 256, 128); x.fillStyle = '#40303a'; for (let i = 0; i < 256; i += 14) if (i < 50 || i > 110) x.fillRect(i, 48 - (i * 7 % 17), 13, 22 + (i * 7 % 17)); const r = x.createRadialGradient(80, 42, 1, 80, 42, 26); r.addColorStop(0, '#ffffff'); r.addColorStop(.3, '#ffe9b8'); r.addColorStop(1, 'rgba(255,210,150,0)'); x.fillStyle = r; x.fillRect(50, 12, 60, 60);
       const t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping; t.encoding = THREE.sRGBEncoding; const p = new THREE.PMREMGenerator(renderer); scene.environment = p.fromEquirectangular(t).texture; p.dispose(); t.dispose(); }
     const sun = new THREE.DirectionalLight(0xffd9a0, 1.5); scene.add(sun, new THREE.HemisphereLight(0xffe9cf, 0x4a3a44, .25));
     const pivot = new THREE.Group(), bars = new THREE.Group(), body = new THREE.Group();
@@ -61,7 +61,7 @@
     add(cyl(.011, .011, .05), DARKMET, 0, -.1, -.022, phone, .5); add(orb(.015), RUB, 0, -.075, -.025, phone);
 
     // ---------- mirrors ----------
-    const rt = new THREE.WebGLRenderTarget(384, 240, { encoding: THREE.sRGBEncoding }), mm = new THREE.MeshBasicMaterial({ map: rt.texture }), sky = (() => { const c = G.canvas(64, 64), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 64); [[0, '#7f86b4'], [.35, '#e0a08e'], [.56, '#f6cf9c'], [.58, '#8d7468'], [1, '#5d5458']].forEach(q => g.addColorStop(...q)); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return canvasMat(c); })(), glass = [];
+    const rt = new THREE.WebGLRenderTarget(384, 240, { encoding: THREE.sRGBEncoding }), mm = new THREE.MeshBasicMaterial({ map: rt.texture }), sky = (() => { const c = G.canvas(64, 64), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 64); (G.level.id === 'barranco' ? [[0, '#7f86b4'], [.35, '#e0a08e'], [.56, '#f6cf9c'], [.58, '#8d7468'], [1, '#5d5458']] : [[0, '#6aa6d8'], [.35, '#b4d6ea'], [.56, '#e8f0f0'], [.58, '#85888a'], [1, '#5a5d60']]).forEach(q => g.addColorStop(...q)); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return canvasMat(c); })(), glass = [];
     for (const s of [-1, 1]) {
       tube([[s * .27, .045, 0], [s * .31, .13, -.03], [s * .35, .2, -.05]], .0058, MET); add(cyl(.011, .013, .024, 6), MET, s * .272, .05, -.001, bars, 0, 0, -s * .4); add(orb(.01), BLK, s * .352, .202, -.055);
       const m = new THREE.Group(); m.position.set(s * .375, .235, -.05); m.rotation.y = -s * .22; bars.add(m); const shell = add(orb(.071, 36, 20), RED, 0, 0, -.012, m); shell.scale.set(1.12, .74, .3); const r = add(new THREE.TorusGeometry(.0655, .0032, 8, 48), MET, 0, 0, .004, m); r.scale.set(1.12, .74, 1);
@@ -96,7 +96,7 @@
   G.drawPhone = (c, s) => { // s: {P, route, target, shops, order, frac, color, label}
     const W = 300, H = 480, k = 1.15, P = s.P; c.save();
     c.fillStyle = '#efe6d6'; c.fillRect(0, 0, W, H); c.translate(W / 2, 330); c.rotate(-P.h); c.scale(k, k); c.translate(-P.x, -P.z);
-    c.fillStyle = '#7cc4cf'; c.fillRect(-900, -900, 560, 1800); c.fillStyle = '#ecd6a4'; c.fillRect(-342, -900, 34, 1800); c.fillStyle = '#a9c98a'; c.fillRect(-97, -55, 88, 72); c.fillRect(-212, -322, 17, 344); c.fillRect(-212, 38, 17, 254);
+    G.mapBack(c);
     c.lineCap = 'round'; for (const pass of [0, 1]) for (const e of G.edges) { const A = G.nodes[e.a], B = G.nodes[e.b]; c.strokeStyle = pass ? (e.ped ? '#f7dcae' : '#fff') : '#c9bba4'; c.lineWidth = (e.ped ? 8 : 13) + (pass ? 0 : 3); c.beginPath(); c.moveTo(A.x, A.z); c.lineTo(B.x, B.z); c.stroke(); }
     if (s.route && s.route.length > 1) { c.strokeStyle = s.color; c.lineWidth = 7; c.lineJoin = 'round'; c.beginPath(); s.route.forEach((p, i) => i ? c.lineTo(p.x, p.z) : c.moveTo(p.x, p.z)); c.stroke(); }
     const pin = (x, z, col, r) => { c.save(); c.translate(x, z); c.rotate(P.h); c.fillStyle = col; c.beginPath(); c.arc(0, -r * 1.7, r, 0, 7); c.fill(); c.beginPath(); c.moveTo(-r * .85, -r * 1.2); c.lineTo(0, 0); c.lineTo(r * .85, -r * 1.2); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(0, -r * 1.7, r * .42, 0, 7); c.fill(); c.restore(); };

@@ -87,8 +87,27 @@
     for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const a = x * 64, b = y * 64; R(p[(x + y * 2) % 6], a, b, 64, 64); poly(p[(x + y * 2 + 3) % 6], [a + 32, b + 4], [a + 60, b + 32], [a + 32, b + 60], [a + 4, b + 32]); R(p[(x * 2 + y + 1) % 6], a + 22, b + 22, 20, 20); }
   });
 
-  // [height in metres, painter, side wall colour, trim colour]
-  G.facades = [
+  // Miraflores: 0-7 repeat upwards as four-storey modules, 8-11 are ground floors, 12-15 are whole houses
+  const glass = (x, y, w, h, a = '#7fb3cc', b = '#2f5a72') => { const g = d.createLinearGradient(x, y, x + w * .4, y + h); g.addColorStop(0, a); g.addColorStop(1, b); d.fillStyle = g; d.fillRect(x, y, w, h); d.fillStyle = 'rgba(255,255,255,.2)'; d.beginPath(); d.moveTo(x + w * .2, y); d.lineTo(x + w * .5, y); d.lineTo(x + w * .25, y + h); d.lineTo(x, y + h); d.lineTo(x, y + h * .6); d.fill(); glow(x, y, w, h); };
+  const floors = f => () => { for (let i = 0; i < 4; i++) f(i * 128, i); };
+  const balconies = (wall, band) => floors(y => { R(wall, 0, y, 512, 128); for (let i = 0; i < 2; i++) { const x = 22 + i * 246; glass(x, y + 18, 150, 100); R('#e8ecec', x + 73, y + 18, 5, 100); glass(x + 166, y + 34, 52, 60); R('rgba(0,0,0,.16)', x, y + 18, 218, 9); } R(band, 0, y, 512, 9); });
+  const curtain = (a, b, mull) => floors(y => { for (let i = 0; i < 8; i++) { glass(i * 64, y, 64, 128, a, b); R(mull, i * 64, y, 4, 128); } R(mull, 0, y, 512, 12); R('rgba(0,0,0,.18)', 0, y + 12, 512, 14); });
+  const punched = (wall, frame, n) => floors(y => { R(wall, 0, y, 512, 128); const w = 512 / n; for (let i = 0; i < n; i++) { R(frame, i * w + w * .2, y + 24, w * .6, 78); glass(i * w + w * .24, y + 29, w * .52, 68); R(frame, i * w + w * .48, y + 29, 4, 68); R('rgba(0,0,0,.2)', i * w + w * .2, y + 102, w * .6, 5); } });
+  const slats = floors(y => { R('#c9c6bf', 0, y, 512, 128); glass(30, y + 20, 200, 92); glass(300, y + 20, 80, 92); for (let k = 0; k < 13; k++) R(k % 2 ? '#8a5a34' : '#9c6a40', 396 + k * 8, y + 8, 5, 114); R('#efece4', 0, y, 512, 10); });
+  const lobby = () => { R('#3a3d42', 0, 0, 512, 512); for (let i = 0; i < 4; i++) glass(16 + i * 122, 70, 112, 420, '#a9cfdc', '#40606e'); R('#8a5a34', 200, 110, 112, 402); R('#e8d8a8', 294, 290, 6, 70); R('#d9d6ce', 0, 0, 512, 54); };
+  const shops = (a, b) => () => { R('#2b2d31', 0, 0, 512, 512); [a, b].forEach((c, i) => { const x = 14 + i * 250; R(c, x, 22, 234, 84); R('rgba(255,255,255,.85)', x + 40, 52, 154, 22); glass(x, 120, 150, 372, '#f4e2b8', '#c99a5a'); for (let k = 0; k < 5; k++) R(G.pick(['#c2413a', '#2c7a6b', '#f0e4c4', '#d58b2c', '#2f5f9e']), x + 10 + k * 27, 340 + G.rand(0, 40), 20, 90); glass(x + 160, 120, 74, 392); }); };
+  const cafe = () => { R('#6b4a34', 0, 0, 512, 512); for (let i = 0; i < 9; i++) R(i % 2 ? '#f7f2e4' : '#2c7a5b', i * 57, 60, 57, 60); glass(24, 134, 300, 330, '#f8dca0', '#b87a3c'); for (let i = 0; i < 4; i++) { disc('#ffe9b0', 60 + i * 74, 190, 13); R('#2a1d14', 58 + i * 74, 134, 3, 44); } glass(352, 134, 130, 378, '#f4d8a0', '#8a5a34'); R('#3a281c', 24, 380, 300, 14); };
+  const garage = () => { R('#e6e2d8', 0, 0, 512, 512); R('#5a5e63', 24, 130, 230, 382); for (let i = 0; i < 12; i++) R('rgba(0,0,0,.18)', 24, 130 + i * 32, 230, 5); glass(296, 100, 90, 412); R('#8a5a34', 400, 100, 86, 412); R('#c9c4b6', 0, 0, 512, 40); };
+  const modern = () => { R('#f4f2ec', 0, 0, 512, 512); R('#d9d5ca', 0, 236, 512, 26); glass(40, 60, 250, 150); R('#8a5a34', 320, 40, 160, 190); for (let k = 0; k < 16; k++) R('rgba(0,0,0,.13)', 320 + k * 10, 40, 3, 190); R('#5a5e63', 40, 310, 220, 202); for (let i = 0; i < 6; i++) R('rgba(0,0,0,.2)', 40, 310 + i * 34, 220, 4); R('#6b4226', 300, 300, 80, 212); glass(400, 300, 80, 130); };
+  const colonial = () => { R('#f2e2b8', 0, 0, 512, 512); stain(6); cornice('#fffaf0', 0, 28); for (const x of [26, 356]) { R('#5a341e', x, 80, 130, 170); for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) R(j < 2 ? '#2f4650' : '#6e4428', x + 6 + i * 25, 90 + j * 40, 19, 32); } win(216, 96, 80, 130, '#fffaf0', { arch: 1 }); win(52, 336, 78, 104, '#fffaf0', { bars: 1 }); win(382, 336, 78, 104, '#fffaf0', { bars: 1 }); plinth('#c9b48a'); door(200, 306, 112, 206, '#5a341e', '#fffaf0'); };
+  const MIRA = [
+    [13, balconies('#f1eee6', '#ffffff'), '#dcd8ce', '#ffffff', 1], [13, punched('#b5785a', '#f1e6d4', 5), '#a06a4e', '#e8dcc8'], [13, curtain('#9fd0e6', '#2c6488', '#dfe8ea'), '#9fb4c0', '#dfe8ea'], [13, slats, '#bdbab3', '#efece4'],
+    [13, balconies('#e8d6b4', '#a8483a'), '#d6c4a2', '#a8483a', 1], [13, curtain('#5f7f94', '#182c3a', '#2a2f35'), '#4a525a', '#2a2f35'], [13, punched('#e4e6e4', '#8a9298', 6), '#cfd2d0', '#aab0b4'], [13, punched('#d9a67c', '#ffffff', 4), '#c4926a', '#ffffff'],
+    [4.6, lobby, '#3a3d42', '#d9d6ce'], [4.6, shops('#c8243c', '#1f7a7a'), '#2b2d31', '#d9d6ce'], [4.6, cafe, '#6b4a34', '#f7f2e4'], [4.6, garage, '#e6e2d8', '#c9c4b6'],
+    [7.6, modern, '#e4e1d8', '#ffffff'], [8.2, colonial, '#dccb9e', '#fffaf0'], [8, dos('#f7f4ec', '#4a5a66', '#2c4a5e', '#5a7a8a'), '#e2dfd6', '#4a5a66'], [8.4, dos('#e6b8a0', '#fffaf2', '#6b3a28', 'arch'), '#d0a38c', '#fffaf2']];
+
+  // [height in metres, painter, side wall colour, trim colour, 3D balconies]
+  G.facades = (G.level.id === 'miraflores' ? MIRA : [
     [5.4, casona('#d9506c', '#fbeedd', '#4b2a1f', 1), '#b8425a', '#fbeedd'],
     [5.4, casona('#4f9fc4', '#fff6e6', '#1f3f58', 1), '#4188aa', '#fff6e6'],
     [5.6, casona('#e8b13e', '#fff3d6', '#7a2f22', 1), '#c99632', '#fff3d6'],
@@ -105,16 +124,16 @@
     [7, hummingbird, '#12707a', '#f4e3c1'],
     [7, waves, '#0f6a86', '#f4e3c1'],
     [7, textile, '#5b2a6e', '#f7b52c']
-  ].map(([h, paint, side, trim], i) => {
+  ]).map(([h, paint, side, trim, slabs], i) => {
     const x = i % 4 * 512, y = (i >> 2) * 512;
     for (const c of [d, l]) { c.save(); c.translate(x, y); c.beginPath(); c.rect(0, 0, 512, 512); c.clip(); }
-    paint(); G.fork(() => { // age and light: speckle, grime at the foot, streaks, shade under the cornice
+    paint(); if (G.level.id === 'barranco' || i > 11) G.fork(() => { // age and light: speckle, grime at the foot, streaks, shade under the cornice
       let g = d.createLinearGradient(0, 330, 0, 512); g.addColorStop(0, 'rgba(50,34,26,0)'); g.addColorStop(1, 'rgba(50,34,26,.34)'); d.fillStyle = g; d.fillRect(0, 330, 512, 182); g = d.createLinearGradient(0, 30, 0, 130); g.addColorStop(0, 'rgba(40,20,30,.22)'); g.addColorStop(1, 'rgba(40,20,30,0)'); d.fillStyle = g; d.fillRect(0, 30, 512, 100);
       for (let k = 0; k < 900; k++) { d.fillStyle = G.rnd() < .5 ? 'rgba(255,248,230,.08)' : 'rgba(40,26,20,.08)'; d.fillRect(G.rand(0, 512), G.rand(0, 512), G.rand(1, 5), G.rand(1, 4)); } for (let k = 0; k < 14; k++) { const a = G.rand(0, 505), b = G.rand(30, 260), q = G.rand(40, 150); g = d.createLinearGradient(0, b, 0, b + q); g.addColorStop(0, 'rgba(60,44,34,.2)'); g.addColorStop(1, 'rgba(60,44,34,0)'); d.fillStyle = g; d.fillRect(a, b, G.rand(2, 7), q); }
       if (i < 9) { const a = G.pick([18, 330]), b = G.rand(330, 400); d.fillStyle = 'rgba(214,190,160,.55)'; d.beginPath(); for (let k = 0; k < 9; k++) d.lineTo(a + 22 + Math.cos(k * .7) * G.rand(12, 30), b + 20 + Math.sin(k * .7) * G.rand(10, 26)); d.fill(); d.fillStyle = 'rgba(150,72,46,.55)'; for (let k = 0; k < 6; k++) d.fillRect(a + 8 + (k % 2) * 15 + (k >> 1) % 2 * 5, b + 10 + (k >> 1) * 8, 13, 6); }
     }); d.restore(); l.restore();
     const e = 2 / 2048;
-    return { h, side, trim, mural: i > 12, uv: [x / 2048 + e, 1 - (y + 512) / 2048 + e, (x + 512) / 2048 - e, 1 - y / 2048 - e] };
+    return { h, side, trim, slabs, mural: G.level.id === 'barranco' && i > 12, uv: [x / 2048 + e, 1 - (y + 512) / 2048 + e, (x + 512) / 2048 - e, 1 - y / 2048 - e] };
   });
   G.facadeTex = tex(day); G.facadeLit = tex(lit);
 

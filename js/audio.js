@@ -11,7 +11,7 @@
       eng = ac.createOscillator(); eng.type = 'sawtooth'; eng2 = ac.createOscillator(); eng2.type = 'square'; ef = ac.createBiquadFilter(); ef.type = 'lowpass'; eg = ac.createGain(); eg.gain.value = 0; eng.connect(ef); eng2.connect(ef); ef.connect(eg).connect(out); eng.start(); eng2.start();
       const loop = (f, q) => { const s = ac.createBufferSource(); s.buffer = b; s.loop = true; const k = ac.createBiquadFilter(); k.type = 'bandpass'; k.frequency.value = f; k.Q.value = q; const g = ac.createGain(); g.gain.value = 0; s.connect(k).connect(g).connect(out); s.start(); return g; };
       skid = loop(1500, 5); wind = loop(500, .5);
-      let step = 0, next = ac.currentTime + .1; timer = setInterval(() => { if (ac.currentTime - next > 1) next = ac.currentTime + .05; while (next < ac.currentTime + .15) { beat(step++, next); next += 60 / 104 / 4; } }, 40);
+      let step = 0, next = ac.currentTime + .1; timer = setInterval(() => { if (ac.currentTime - next > 1) next = ac.currentTime + .05; while (next < ac.currentTime + .15) { beat(step++, next); next += 60 / G.level.bpm / 4; } }, 40);
     },
     set(speed, gas, drift, on) { if (!ac) return; const t = ac.currentTime, f = 38 + Math.min(speed, 34) * 3.6 + gas * 14; eng.frequency.setTargetAtTime(f, t, .06); eng2.frequency.setTargetAtTime(f * .503, t, .06); ef.frequency.setTargetAtTime(260 + speed * 22 + gas * 500, t, .08); eg.gain.setTargetAtTime(on ? .07 + gas * .05 : 0, t, .08); skid.gain.setTargetAtTime(on && drift ? .16 : 0, t, .05); wind.gain.setTargetAtTime(on ? speed * speed * .00018 : 0, t, .1); },
     mute() { muted = !muted; if (out) out.gain.value = muted ? 0 : .7; return muted; },
@@ -31,8 +31,8 @@
   const env = (g, t, v, d) => { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0008, t + d); };
   const tone = (f, d, type, v, w = 0, to, dest) => { if (!ac) return; const t = Math.max(w > 1 ? w : ac.currentTime + w, ac.currentTime), o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); env(g, t, v, d); o.connect(g).connect(dest || out); o.start(t); o.stop(t + d + .02); };
   const hiss = (d, f, v, w = 0, dest) => { if (!ac) return; const t = Math.max(w > 1 ? w : ac.currentTime + w, ac.currentTime), s = ac.createBufferSource(), k = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; k.type = 'bandpass'; k.frequency.value = f; env(g, t, v, d); s.connect(k).connect(g).connect(dest || out); s.start(t, Math.random() * .5); s.stop(t + d + .02); };
-  // Original tune: i - VI - III - VII in A minor, lead generated from phrases that repeat AABA.
-  const CH = [[45, 57, 60, 64], [41, 57, 60, 65], [48, 55, 60, 64], [43, 55, 59, 62]], SC = [69, 72, 74, 76, 79, 81, 84];
+  // Original tunes: each district has its own key, chords and speed; the lead is generated from phrases that repeat AABA.
+  const CH = G.level.chords, SC = G.level.scale;
   const PH = [0, 1].map(() => { let n = 3; return Array.from({ length: 32 }, (_, i) => { if (G.rnd() < (i % 4 === 0 ? .25 : i % 2 ? .7 : .4)) return -1; n = G.clamp(n + G.pick([-2, -1, -1, 1, 1, 2]), 0, 6); return n; }); });
   const hz = m => 440 * 2 ** ((m - 69) / 12);
   const beat = (n, t) => {
