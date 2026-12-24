@@ -77,7 +77,7 @@
   };
 
   // ---------- scoring ----------
-  const say = (a, b = '', t = 1.8, cls = '') => { const m = $('msg'); m.className = ''; void m.offsetWidth; $('msg-a').textContent = a; $('msg-b').textContent = b; m.className = 'on ' + cls; say.t = t; };
+  const say = (a, b = '', t = 1.8, cls = '', art = '') => { const m = $('msg'); $('msg-i').hidden = !art; if (art) $('msg-i').src = art; m.className = ''; void m.offsetWidth; $('msg-a').textContent = a; $('msg-b').textContent = b; m.className = 'on ' + cls; say.t = t; };
   const stunt = (n, pts) => { if (S.mode !== 'play') return; S.streak = S.streakT > 0 ? Math.min(9, S.streak + 1) : 1; S.streakT = 3; const v = pts * S.streak; S.score += v; S.stunts += v; P.turbo = Math.min(1, P.turbo + .13); const e = document.createElement('div'); e.textContent = `${n} +${v}` + (S.streak > 1 ? `  x${S.streak}` : ''); $('stunts').prepend(e); setTimeout(() => e.remove(), 1500); while ($('stunts').children.length > 4) $('stunts').lastChild.remove(); G.audio.blip(); };
   const hurt = v => { P.inv = .7; shake = Math.min(1, .25 + v * .035); G.audio.crash(v); S.streakT = 0; if (S.order) { S.food = Math.max(0, S.food - clamp(v * .014, .04, .3)); } if (navigator.vibrate && TOUCH) try { navigator.vibrate(60); } catch {} };
   G.onJunk = s => { G.audio.knock(); shake = Math.max(shake, .16); P.vx *= .95; P.vz *= .95; stunt('Smash', 5); };
@@ -85,7 +85,7 @@
   const plus = n => S.free ? '' : ` · +${n} s on the clock`; const tight = () => Math.max(.5, 1 - S.done * .03) * LV.time; // bonuses shrink as the shift goes on
   const take = s => {
     const far = 150 + Math.min(S.done, 8) * 28; const c = G.homes.map(h => ({ h, d: plan(s.x, s.z, 0, P.h, h).len })).filter(o => o.d > 110), w = c.filter(o => o.d > far * .75 && o.d < far * 2.1), o = pick(w.length ? w : c);
-    const T = (o.d / 10.5 + 9) * LV.time; S.order = { shop: s, to: o.h, d: o.d, T, left: T }; S.food = 1; S.lastShop = s; const add = Math.round((o.d / 22 + 4) * tight()); S.clock += add; S.clockUp = 1; aim(); G.audio.pickup(); say(s.dish[0].toUpperCase() + s.dish.slice(1), `To ${o.h.where}` + plus(add), 2.4);
+    const T = (o.d / 10.5 + 9) * LV.time; S.order = { shop: s, to: o.h, d: o.d, T, left: T }; S.food = 1; S.lastShop = s; const add = Math.round((o.d / 22 + 4) * tight()); S.clock += add; S.clockUp = 1; aim(); G.audio.pickup(); $('o-img').src = G.dishArt(s.dish); say(s.dish[0].toUpperCase() + s.dish.slice(1), `To ${o.h.where}` + plus(add), 3, 'food', G.dishArt(s.dish));
   };
   G.price = (o, food, combo) => { const f = clamp(o.left / o.T, 0, 1), base = o.shop.base + o.d * .4, speed = Math.round(base * 2 * f); return { f, base: Math.round(base), speed, mult: 1 + combo * .5, total: Math.round((base + speed) * (.4 + .6 * food) * (1 + combo * .5)) }; };
   const drop = () => {

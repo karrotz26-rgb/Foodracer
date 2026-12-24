@@ -58,7 +58,9 @@ Each keeps its own best score. Only the chosen district is built, and switching 
 - `js/people.js`: characters and their walk
 - `js/detail.js`: street detail, food carts, birds, paragliders
 - `js/life.js`: traffic, pedestrians, breakables
-- `js/audio.js`: engine, effects and music, all synthesised
+- `js/audio.js`: engine and effects, all synthesised
+- `js/music.js`: the band: festejo, salsa, cumbia, merengue and cha-cha-cha, all original
+- `js/dishes.js`: a painting of every dish
 - `js/tilt.js`: tilt steering and motion permission
 - `js/game.js`: riding physics, orders, scoring, HUD, input
 

@@ -75,3 +75,8 @@ dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100
 @media(max-height:500px){#title h1{font-size:0;height:0;margin:0}#levels{margin:0 0 -4px}#levels button{min-height:52px}#title small{margin-top:6px}}
 @media(max-height:500px){[data-mode=title] #title{width:min(760px,calc(100vw - 36px))!important}#levels{grid-template-columns:repeat(4,minmax(0,1fr))}#levels button{padding:6px 10px}#levels b{font-size:16px}#levels span{font-size:13px}}
 @media(max-height:500px){#levels{grid-template-columns:repeat(5,minmax(0,1fr))}#levels button{padding:6px 8px}#levels b{font-size:14px}}@media(max-aspect-ratio:3/4){#levels{gap:8px}#levels button{min-height:54px;padding:5px 10px}#levels b{font-size:16px}#levels span{font-size:14px}#title p{margin:22px 0 14px;padding:10px 14px;font-size:17px;line-height:1.3}.tkeys{margin-top:10px}}
+#msg-i{display:block;margin:0 auto 4px;width:clamp(110px,24vh,210px);height:auto;filter:drop-shadow(0 6px 8px rgba(35,16,31,.55))}#msg.food{top:34%}#msg.food.on #msg-i{animation:dish .5s cubic-bezier(.2,1.7,.4,1)}@keyframes dish{from{transform:rotate(-50deg) scale(.2)}}
+#o-img{width:46px;height:46px;flex:none;margin:-4px 0}#o-dish{flex:1;line-height:1.1}
+@media(max-height:500px){#msg.food{top:45%}#msg-i{width:92px}#o-img{width:38px;height:38px}}
+@media(prefers-reduced-motion:reduce){#msg.food.on #msg-i{animation:none}}
+@media(max-aspect-ratio:3/4){#msg.food{top:47%}#msg-i{width:150px}}
