@@ -106,8 +106,21 @@
     [4.6, lobby, '#3a3d42', '#d9d6ce'], [4.6, shops('#c8243c', '#1f7a7a'), '#2b2d31', '#d9d6ce'], [4.6, cafe, '#6b4a34', '#f7f2e4'], [4.6, garage, '#e6e2d8', '#c9c4b6'],
     [7.6, modern, '#e4e1d8', '#ffffff'], [8.2, colonial, '#dccb9e', '#fffaf0'], [8, dos('#f7f4ec', '#4a5a66', '#2c4a5e', '#5a7a8a'), '#e2dfd6', '#4a5a66'], [8.4, dos('#e6b8a0', '#fffaf2', '#6b3a28', 'arch'), '#d0a38c', '#fffaf2']];
 
-  // [height in metres, painter, side wall colour, trim colour, 3D balconies]
-  G.facades = (G.level.id === 'miraflores' ? MIRA : [
+  // Central Lima: 0-3 office modules, 4-7 ground floors, 8-15 old houses with boxed wooden balconies
+  const deco = (wall, trim) => floors((y, f) => { R(wall, 0, y, 512, 128); for (let i = 0; i < 6; i++) { glass(i * 85 + 16, y + 26, 54, 74); R(trim, i * 85 + 41, y + 26, 4, 74); R(trim, i * 85 + 12, y + 100, 62, 7); } R(trim, 0, y, 512, 8); for (let i = 0; i < 7; i++) R('rgba(0,0,0,.14)', i * 85 - 3, y, 6, 128); });
+  const arcade = (wall, c) => () => { R(wall, 0, 0, 512, 512); for (let i = 0; i < 3; i++) { const x = 28 + i * 164; R('#241a16', x, 190, 128, 322); disc('#241a16', x + 64, 190, 64); R('#f0c884', x + 14, 220, 100, 230); l.fillStyle = '#c88a40'; l.fillRect(x + 14, 220, 100, 230); for (let k = 0; k < 4; k++) R(G.pick(['#c2413a', '#2c7a6b', '#f0e4c4', '#d58b2c']), x + 18 + k * 24, 340 + G.rand(0, 30), 18, 90); R(c, x, 200, 128, 26); } R('#fbeedd', 0, 0, 512, 34); };
+  const rolled = (a, b) => () => { R('#54504c', 0, 0, 512, 512); [a, b].forEach((c, i) => { const x = 14 + i * 250; R(c, x, 24, 234, 78); R('rgba(255,255,255,.85)', x + 34, 52, 166, 20); R('#8d9296', x, 120, 234, 392); for (let k = 0; k < 20; k++) R('rgba(0,0,0,.2)', x, 120 + k * 20, 234, 5); d.strokeStyle = G.pick(['#c8243c', '#1f7a7a', '#5b2a6e']); d.lineWidth = 9; d.beginPath(); for (let k = 0; k < 9; k++) d.lineTo(x + 30 + k * 21, 330 + Math.sin(k * 1.9) * 44); d.stroke(); }); };
+  const casonaLima = (wall, trim, twin) => () => { R(wall, 0, 0, 512, 512); stain(12); cornice(trim, 0, 34); R(trim, 0, 262, 512, 14); if (!twin) { win(26, 96, 62, 140, trim, { bars: 1 }); win(424, 96, 62, 140, trim, { bars: 1 }); } else win(226, 90, 60, 146, trim, { arch: 1 }); win(44, 330, 76, 110, trim, { bars: 1 }); win(392, 330, 76, 110, trim, { bars: 1 }); plinth('#8a7a68'); door(192, 304, 128, 208, '#4a2816', trim); };
+  const LIMA = [[13, deco('#cfc4ae', '#a89a80'), '#b5aa94', '#e0d6c0'], [13, deco('#b9b4ac', '#8a867e'), '#a09b93', '#d0ccc4'], [13, punched('#d8c49a', '#8f6a4a', 5), '#bfab82', '#e8dcc0'], [13, curtain('#6a86a0', '#22303e', '#8a8f94'), '#5a626a', '#8a8f94'],
+    [4.6, arcade('#cdbb98', '#8a2f2a'), '#b5a482', '#fbeedd'], [4.6, shops('#c8243c', '#e0a02c'), '#2b2d31', '#d9d6ce'], [4.6, rolled('#1f5f9e', '#c8243c'), '#54504c', '#c9c4ba'], [4.6, cafe, '#6b4a34', '#f7f2e4'],
+    ...[['#c98a2c', '#fbeedd', '#4a2c18', 0], ['#a83a34', '#f7ecd8', '#3a2414', 1], ['#5f8fae', '#fff6e8', '#4a2c18', 0], ['#d8cdb4', '#8a5a3a', '#2f4a3a', 1], ['#7a9a74', '#fbf2dc', '#4a2c18', 1], ['#c77a5a', '#fbeedd', '#3a2414', 0], ['#e0c27a', '#fff8e6', '#5a341e', 1], ['#8a6a8e', '#f7ecdc', '#3a2414', 0]].map(([w, t, b, tw], i) => [9.4 + i % 3 * .5, casonaLima(w, t, tw), w, t, 0, b, tw])];
+  { // soft round light, and neon words
+    const c = cv(128, 128), x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgb(150,150,150)'); g.addColorStop(.35, 'rgb(74,74,74)'); g.addColorStop(.7, 'rgb(18,18,18)'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); G.glowTex = tex(c);
+    if (G.level.night) { const n = cv(2048, 512), q = n.getContext('2d'); q.fillStyle = '#0b0a10'; q.fillRect(0, 0, 2048, 512); [['HOTEL', '#ff3a6a'], ['CHIFA', '#3ad0ff'], ['CINE', '#ffb03a'], ['FARMACIA', '#6aff9a'], ['BAR', '#ff5a3a'], ['LIBROS', '#b06aff'], ['TEATRO', '#ffe05a'], ['CAFÉ', '#3a8aff']].forEach(([w, c], i) => { q.save(); q.translate(i * 256 + 128, 256); q.strokeStyle = c; q.shadowColor = c; q.shadowBlur = 22; q.lineWidth = 7; q.strokeRect(-104, -236, 208, 472); q.rotate(Math.PI / 2); let f = 130; do q.font = `900 ${f}px "Arial Black",Impact,sans-serif`; while (q.measureText(w).width > 410 && (f -= 4)); q.textAlign = 'center'; q.textBaseline = 'middle'; q.lineWidth = 5; for (let k = 0; k < 2; k++) q.strokeText(w, 0, 6); q.fillStyle = '#fff'; q.globalAlpha = .75; q.fillText(w, 0, 6); q.restore(); }); G.neonTex = tex(n); }
+  }
+
+  // [height in metres, painter, side wall colour, trim colour, 3D balconies, boxed balcony colour, two of them]
+  G.facades = ({ miraflores: MIRA, lima: LIMA }[G.level.id] || [
     [5.4, casona('#d9506c', '#fbeedd', '#4b2a1f', 1), '#b8425a', '#fbeedd'],
     [5.4, casona('#4f9fc4', '#fff6e6', '#1f3f58', 1), '#4188aa', '#fff6e6'],
     [5.6, casona('#e8b13e', '#fff3d6', '#7a2f22', 1), '#c99632', '#fff3d6'],
@@ -124,16 +137,16 @@
     [7, hummingbird, '#12707a', '#f4e3c1'],
     [7, waves, '#0f6a86', '#f4e3c1'],
     [7, textile, '#5b2a6e', '#f7b52c']
-  ]).map(([h, paint, side, trim, slabs], i) => {
+  ]).map(([h, paint, side, trim, slabs, cajon, twin], i) => {
     const x = i % 4 * 512, y = (i >> 2) * 512;
     for (const c of [d, l]) { c.save(); c.translate(x, y); c.beginPath(); c.rect(0, 0, 512, 512); c.clip(); }
-    paint(); if (G.level.id === 'barranco' || i > 11) G.fork(() => { // age and light: speckle, grime at the foot, streaks, shade under the cornice
+    paint(); if (G.level.id === 'barranco' || i > (G.level.id === 'lima' ? 7 : 11)) G.fork(() => { // age and light: speckle, grime at the foot, streaks, shade under the cornice
       let g = d.createLinearGradient(0, 330, 0, 512); g.addColorStop(0, 'rgba(50,34,26,0)'); g.addColorStop(1, 'rgba(50,34,26,.34)'); d.fillStyle = g; d.fillRect(0, 330, 512, 182); g = d.createLinearGradient(0, 30, 0, 130); g.addColorStop(0, 'rgba(40,20,30,.22)'); g.addColorStop(1, 'rgba(40,20,30,0)'); d.fillStyle = g; d.fillRect(0, 30, 512, 100);
       for (let k = 0; k < 900; k++) { d.fillStyle = G.rnd() < .5 ? 'rgba(255,248,230,.08)' : 'rgba(40,26,20,.08)'; d.fillRect(G.rand(0, 512), G.rand(0, 512), G.rand(1, 5), G.rand(1, 4)); } for (let k = 0; k < 14; k++) { const a = G.rand(0, 505), b = G.rand(30, 260), q = G.rand(40, 150); g = d.createLinearGradient(0, b, 0, b + q); g.addColorStop(0, 'rgba(60,44,34,.2)'); g.addColorStop(1, 'rgba(60,44,34,0)'); d.fillStyle = g; d.fillRect(a, b, G.rand(2, 7), q); }
       if (i < 9) { const a = G.pick([18, 330]), b = G.rand(330, 400); d.fillStyle = 'rgba(214,190,160,.55)'; d.beginPath(); for (let k = 0; k < 9; k++) d.lineTo(a + 22 + Math.cos(k * .7) * G.rand(12, 30), b + 20 + Math.sin(k * .7) * G.rand(10, 26)); d.fill(); d.fillStyle = 'rgba(150,72,46,.55)'; for (let k = 0; k < 6; k++) d.fillRect(a + 8 + (k % 2) * 15 + (k >> 1) % 2 * 5, b + 10 + (k >> 1) * 8, 13, 6); }
     }); d.restore(); l.restore();
     const e = 2 / 2048;
-    return { h, side, trim, slabs, mural: G.level.id === 'barranco' && i > 12, uv: [x / 2048 + e, 1 - (y + 512) / 2048 + e, (x + 512) / 2048 - e, 1 - y / 2048 - e] };
+    return { h, side, trim, slabs, cajon, twin, mural: G.level.id === 'barranco' && i > 12, uv: [x / 2048 + e, 1 - (y + 512) / 2048 + e, (x + 512) / 2048 - e, 1 - y / 2048 - e] };
   });
   G.facadeTex = tex(day); G.facadeLit = tex(lit);
 

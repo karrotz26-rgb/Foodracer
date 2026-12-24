@@ -5,7 +5,7 @@
     // a small painted sunset for the paint and chrome to reflect
     { const c = G.canvas(256, 128), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 128); [0, .3, .46, .5, .53, 1].map((t, i) => [t, G.level.env[i]]).forEach(q => g.addColorStop(...q)); x.fillStyle = g; x.fillRect(0, 0, 256, 128); x.fillStyle = '#40303a'; for (let i = 0; i < 256; i += 14) if (i < 50 || i > 110) x.fillRect(i, 48 - (i * 7 % 17), 13, 22 + (i * 7 % 17)); const r = x.createRadialGradient(80, 42, 1, 80, 42, 26); r.addColorStop(0, '#ffffff'); r.addColorStop(.3, '#ffe9b8'); r.addColorStop(1, 'rgba(255,210,150,0)'); x.fillStyle = r; x.fillRect(50, 12, 60, 60);
       const t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping; t.encoding = THREE.sRGBEncoding; const p = new THREE.PMREMGenerator(renderer); scene.environment = p.fromEquirectangular(t).texture; p.dispose(); t.dispose(); }
-    const sun = new THREE.DirectionalLight(0xffd9a0, 1.5); scene.add(sun, new THREE.HemisphereLight(0xffe9cf, 0x4a3a44, .25));
+    const sun = new THREE.DirectionalLight(G.level.night ? 0xffb070 : 0xffd9a0, 1.5 * (G.level.cock ?? 1)); scene.add(sun, new THREE.HemisphereLight(0xffe9cf, 0x4a3a44, .25));
     const pivot = new THREE.Group(), bars = new THREE.Group(), body = new THREE.Group();
     pivot.position.set(0, -.36, -.66); scene.add(pivot); pivot.add(body, bars);
     const std = (c, roughness, metalness = 0, o = {}) => new THREE.MeshStandardMaterial({ color: G.col(c), roughness, metalness, ...o });
@@ -47,7 +47,7 @@
     dx.fillStyle = '#17181b'; dx.fillRect(88, 184, 80, 20); dx.font = '700 15px monospace'; for (let i = 0; i < 6; i++) { dx.fillStyle = i === 5 ? '#f1dfbd' : '#26272b'; dx.fillRect(90 + i * 13, 186, 11.5, 16); dx.fillStyle = i === 5 ? '#8a0614' : '#f1dfbd'; dx.fillText('018703'[i], 96 + i * 13, 195); }
     dx.fillStyle = '#1b1c20'; dx.font = '700 11px Arial'; dx.fillText('E', 98, 236); dx.fillText('F', 158, 236); dx.lineWidth = 2; dx.strokeStyle = '#1b1c20'; dx.beginPath(); dx.arc(128, 246, 26, Math.PI * 1.15, Math.PI * 1.85); dx.stroke(); dx.strokeStyle = '#c01424'; dx.beginPath(); dx.moveTo(128, 240); dx.lineTo(143, 222); dx.stroke();
     const pod = new THREE.Group(); pod.position.set(-.075, .085, -.06); pod.rotation.x = -.42; bars.add(pod);
-    add(cyl(.08, .06, .07, 40), RED, 0, 0, -.038, pod, 1.57); add(new THREE.TorusGeometry(.0745, .0065, 12, 56), MET, 0, 0, 0, pod); add(new THREE.CircleGeometry(.072, 48), canvasMat(dial), 0, 0, .001, pod);
+    add(cyl(.08, .06, .07, 40), RED, 0, 0, -.038, pod, 1.57); add(new THREE.TorusGeometry(.0745, .0065, 12, 56), MET, 0, 0, 0, pod); add(new THREE.CircleGeometry(.072, 48), canvasMat(dial, G.level.night ? { color: 0xb8a890 } : {}), 0, 0, .001, pod);
     const lamp = c => new THREE.MeshBasicMaterial({ color: G.col(c) }), turboLamp = lamp('#3a1015');
     add(new THREE.CircleGeometry(.0045, 16), lamp('#1fae5a'), -.026, .01, .0014, pod); add(new THREE.CircleGeometry(.0045, 16), turboLamp, .026, .01, .0014, pod);
     const needle = new THREE.Group(); needle.position.z = .006; pod.add(needle); add(box(.058, .0036, .002), new THREE.MeshBasicMaterial({ color: G.col('#c01424') }), .02, 0, 0, needle); add(cyl(.0095, .0095, .006, 24), BLK, 0, 0, 0, needle, 1.57); add(cyl(.005, .005, .008, 16), MET, 0, 0, 0, needle, 1.57);
@@ -61,7 +61,7 @@
     add(cyl(.011, .011, .05), DARKMET, 0, -.1, -.022, phone, .5); add(orb(.015), RUB, 0, -.075, -.025, phone);
 
     // ---------- mirrors ----------
-    const rt = new THREE.WebGLRenderTarget(384, 240, { encoding: THREE.sRGBEncoding }), mm = new THREE.MeshBasicMaterial({ map: rt.texture }), sky = (() => { const c = G.canvas(64, 64), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 64); (G.level.id === 'barranco' ? [[0, '#7f86b4'], [.35, '#e0a08e'], [.56, '#f6cf9c'], [.58, '#8d7468'], [1, '#5d5458']] : [[0, '#6aa6d8'], [.35, '#b4d6ea'], [.56, '#e8f0f0'], [.58, '#85888a'], [1, '#5a5d60']]).forEach(q => g.addColorStop(...q)); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return canvasMat(c); })(), glass = [];
+    const rt = new THREE.WebGLRenderTarget(384, 240, { encoding: THREE.sRGBEncoding }), mm = new THREE.MeshBasicMaterial({ map: rt.texture }), sky = (() => { const c = G.canvas(64, 64), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 64); (G.level.mirror ? G.level.mirror.map((c, i) => [[0, .35, .56, .58, 1][i], c]) : G.level.id === 'barranco' ? [[0, '#7f86b4'], [.35, '#e0a08e'], [.56, '#f6cf9c'], [.58, '#8d7468'], [1, '#5d5458']] : [[0, '#6aa6d8'], [.35, '#b4d6ea'], [.56, '#e8f0f0'], [.58, '#85888a'], [1, '#5a5d60']]).forEach(q => g.addColorStop(...q)); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return canvasMat(c); })(), glass = [];
     for (const s of [-1, 1]) {
       tube([[s * .27, .045, 0], [s * .31, .13, -.03], [s * .35, .2, -.05]], .0058, MET); add(cyl(.011, .013, .024, 6), MET, s * .272, .05, -.001, bars, 0, 0, -s * .4); add(orb(.01), BLK, s * .352, .202, -.055);
       const m = new THREE.Group(); m.position.set(s * .375, .235, -.05); m.rotation.y = -s * .22; bars.add(m); const shell = add(orb(.071, 36, 20), RED, 0, 0, -.012, m); shell.scale.set(1.12, .74, .3); const r = add(new THREE.TorusGeometry(.0655, .0032, 8, 48), MET, 0, 0, .004, m); r.scale.set(1.12, .74, 1);

@@ -19,6 +19,8 @@ window.G = {};
   G.lerp = (a, b, t) => a + (b - a) * t;
   G.wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
+  // at night, lamps and floodlights are amber: strong in red, weak in blue
+  const amber = (c, k, cool) => k === 1 ? c : cool ? { r: c.r * k, g: c.g * k, b: c.b * k } : { r: c.r * k * 1.2, g: c.g * k * .74, b: c.b * k * .34 }, COOL = new Set(['#f4f7f8', '#c8161c', '#ff4a2a', '#ffffff', '#5fc4d8', '#bfe8f4', '#d3202c']);
   const cache = {};
   G.col = hex => cache[hex] || (cache[hex] = new THREE.Color(hex).convertSRGBToLinear());
 
@@ -72,9 +74,10 @@ window.G = {};
     room(c, v, i) { c.p.room(v * 3); c.c.room(v * 3); c.n.room(v * 4); if (this.uv) c.u.room(v * 2); c.i.room(i); }
     // prim name, centre, size, colour, rotation
     add(kind, x, y, z, w, h, d, hex, ry = 0, rx = 0, rz = 0) {
+      const gl = G.glow[hex] || this.gain || 1; // gain: floodlit
       if (kind === 'ball' && LEAFY.has(hex)) { kind = 'leaf'; w *= 1.12; h *= 1.12; d *= 1.12; if (!ry) ry = x * 3 + z * 5; }
       if (this.material && (kind === 'orb' || kind === 'cap')) kind += 'L';
-      const g = G.prim[kind], c = this.bin(x, z), col = G.col(hex);
+      const g = G.prim[kind], c = this.bin(x, z), col = amber(G.col(hex), gl, COOL.has(hex));
       M.compose(V.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz, 'YXZ')), S.set(w, h, d)); N3.getNormalMatrix(M);
       const p = g.attributes.position, n = g.attributes.normal, lf = tint.has(kind), sl = this.auto ? (hex === '#ffffff' ? 1 : 0) : this.slot || 0, lb = this.limb || 0, ix = g.index, m = ix ? ix.count : p.count, base = c.v;
       this.room(c, p.count, m); for (let i = 0; i < m; i++) c.i.a[c.i.n++] = base + (ix ? ix.getX(i) : i);
@@ -85,7 +88,7 @@ window.G = {};
     }
     // four corners, counter-clockwise from the visible side; uv = [u0,v0,u1,v1]
     quad(a, b, c, d, hex, uv) {
-      const ch = this.bin((a[0] + c[0]) / 2, (a[2] + c[2]) / 2), col = G.col(hex), k = ch.v;
+      const ch = this.bin((a[0] + c[0]) / 2, (a[2] + c[2]) / 2), gn = this.gain || 1, col = amber(G.col(hex), gn, this.cool || COOL.has(hex)), k = ch.v;
       const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
       V.set(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx).normalize(); this.room(ch, 4, 6);
       [a, b, c, d].forEach((q, i) => this.vert(ch, q[0], q[1], q[2], V.x, V.y, V.z, col.r, col.g, col.b, uv ? uv[i === 1 || i === 2 ? 2 : 0] : q[0] / 7, uv ? uv[i > 1 ? 3 : 1] : q[2] / 7));

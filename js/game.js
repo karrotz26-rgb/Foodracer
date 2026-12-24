@@ -21,13 +21,14 @@
     #include <tonemapping_fragment>
     #include <encodings_fragment>
     }` })); sky.frustumCulled = false; scene.add(sky);
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(1500, 2600).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, s: { value: SUN }, f: { value: G.col(LV.fog[0]) }, w0: { value: V3(LV.sea[0]) }, w1: { value: V3(LV.sea[1]) }, w2: { value: V3(LV.sea[2]) } }, vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-    fragmentShader: `varying vec3 w;uniform float t;uniform vec3 s,f,w0,w1,w2;void main(){vec2 p=w.xz;vec3 n=normalize(vec3(sin(p.x*.35+t*1.3)*.09+sin(p.x*.9+p.y*.6-t*2.)*.07,1.,sin(p.y*.5+t)*.07+sin(p.y*1.3-p.x*.4+t*1.7)*.06));vec3 v=normalize(cameraPosition-w);float fr=pow(1.-max(dot(v,n),0.),3.);vec3 c=mix(w0,w1,fr);c+=w2*pow(max(dot(reflect(-v,n),s),0.),60.)*1.4;
-    float e=p.x+346.+sin(p.y*.08+t*.5)*3.;float b=smoothstep(3.5,0.,abs(mod(-e+t*3.,24.)-3.))*smoothstep(-75.,-5.,e);c=mix(c,vec3(.95,.9,.84),b*.75);c=mix(c,f,smoothstep(200.,900.,length(cameraPosition-w)));gl_FragColor=vec4(c,1.);
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(1500, 2600).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, s: { value: SUN }, f: { value: G.col(LV.fog[0]) }, w0: { value: V3(LV.sea[0]) }, w1: { value: V3(LV.sea[1]) }, w2: { value: V3(LV.sea[2]) }, foam: { value: LV.river ? 0 : .75 } }, vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+    fragmentShader: `varying vec3 w;uniform float t;uniform vec3 s,f,w0,w1,w2;uniform float foam;void main(){vec2 p=w.xz;vec3 n=normalize(vec3(sin(p.x*.35+t*1.3)*.09+sin(p.x*.9+p.y*.6-t*2.)*.07,1.,sin(p.y*.5+t)*.07+sin(p.y*1.3-p.x*.4+t*1.7)*.06));vec3 v=normalize(cameraPosition-w);float fr=pow(1.-max(dot(v,n),0.),3.);vec3 c=mix(w0,w1,fr);c+=w2*pow(max(dot(reflect(-v,n),s),0.),60.)*1.4;
+    float e=p.x+346.+sin(p.y*.08+t*.5)*3.;float b=smoothstep(3.5,0.,abs(mod(-e+t*3.,24.)-3.))*smoothstep(-75.,-5.,e);c=mix(c,vec3(.95,.9,.84),b*foam);c=mix(c,f,smoothstep(200.,900.,length(cameraPosition-w)));gl_FragColor=vec4(c,1.);
     #include <tonemapping_fragment>
     #include <encodings_fragment>
     }` })); sea.position.set(-1090, G.LOW - .55, 0); scene.add(sea);
   G.buildCity(scene); G.initLife(scene);
+  const head = LV.night && new THREE.SpotLight(G.col('#ffe6bc'), 3.4, 62, .5, .75, 1.1); if (head) scene.add(head, head.target); // our own headlamp
 
   // target marker and the arrows painted along the route
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 34, 32, 1, true).translate(0, 17, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { c: { value: new THREE.Color() } }, vertexShader: 'varying float y;void main(){y=position.y/34.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float y;uniform vec3 c;void main(){gl_FragColor=vec4(c,pow(1.-y,2.2)*.75);}' }));
@@ -121,7 +122,7 @@
     const g0 = G.ground(P.x, P.z, P.y), g1 = G.ground(nx, nz, P.y); P.x = nx; P.z = nz; P.inv -= dt;
     if (P.ground) { if (g1 < P.y - .02 && P.vy > -1.2 + Math.min(0, (g1 - g0) / dt) * .02 && (g1 - P.y) / dt < P.vy - 4) { P.ground = false; P.air = 0; } else { P.vy = clamp((g1 - g0) / dt, -9, 9); P.y = g1; } }
     if (!P.ground) { P.vy -= 17 * dt; P.y += P.vy * dt; P.air += dt; if (P.y <= g1) { P.y = g1; P.ground = true; kick = Math.min(.5, -P.vy * .035); if (P.vy < -5) { G.audio.knock(); shake = Math.max(shake, .2); } if (P.air > .55) stunt(P.air > 1.3 ? 'Cliff jump' : 'Air', P.air > 1.3 ? 150 : Math.round(P.air * 60)); P.vy = 0; } }
-    if (P.x < -345) { G.audio.splash(); say('¡Al agua!', 'The Pacific is not a shortcut', 2.2, 'bad'); hurt(12); const z = clamp(P.z, -300, 280); Object.assign(P, { x: G.BEACH + 2, y: G.LOW, z, vx: 0, vz: 0, vy: 0, h: Math.PI / 2, ground: true }); }
+    if (P.x < -345) { G.audio.splash(); say(...(LV.splash || ['¡Al agua!', 'The Pacific is not a shortcut']), 2.2, 'bad'); hurt(12); const z = clamp(P.z, -300, 280); Object.assign(P, { x: G.BEACH + 2, y: G.LOW, z, vx: 0, vz: 0, vy: 0, h: Math.PI / 2, ground: true }); }
     P.speed = f; P.slip = l;
   };
 
@@ -151,6 +152,7 @@
     frame++; const moving = P.speed || 0, rough = P.ground ? Math.sin(S.t * 31) * .004 * Math.min(1, moving / 15) : 0, sx = (Math.random() - .5) * shake * .12, sy = (Math.random() - .5) * shake * .12;
     P.bob = lerp(P.bob, P.y, P.ground ? Math.min(1, dt * 16) : 1); const pit = P.ground ? Math.atan2(G.ground(P.x + Math.sin(P.h) * 1.4, P.z - Math.cos(P.h) * 1.4, P.y) - G.ground(P.x - Math.sin(P.h) * 1.4, P.z + Math.cos(P.h) * 1.4, P.y), 2.8) : clamp(P.vy * .02, -.3, .25); P.pitch = lerp(P.pitch, clamp(pit, -.35, .35) + (P.boost ? .035 : 0) - (I.brake && moving > 2 ? .03 : 0), Math.min(1, dt * 8));
     cam.position.set(P.x + sx, P.bob + 1.5 - kick * .4 + rough + sy, P.z); cam.rotation.set(P.pitch - .045, -P.h, -P.lean * .3); fov = lerp(fov, (cam.aspect < 1 ? 84 : 70) + clamp(moving, 0, 35) * .35 + (P.boost ? 8 : 0), Math.min(1, dt * 5)); cam.fov = fov; cam.updateProjectionMatrix();
+    if (head) { const s = Math.sin(P.h), c = -Math.cos(P.h); head.position.set(P.x + s * .8, P.bob + 1.1, P.z + c * .8); head.target.position.set(P.x + s * 14, P.bob + .2 + P.pitch * 12, P.z + c * 14); }
     sky.position.copy(cam.position); sea.material.uniforms.t.value = S.t; const cx = Math.round((P.x + Math.sin(P.h) * 38) / 4) * 4, cz = Math.round((P.z - Math.cos(P.h) * 38) / 4) * 4; sun.target.position.set(cx, P.y < -5 ? -8 : 0, cz); sun.position.copy(sun.target.position).addScaledVector(SUN, 130);
     const T = S.target, col = S.order ? TEAL : PINK; beam.visible = !!T && S.mode === 'play'; if (T) { beam.position.set(T.x, T.y, T.z); beam.material.uniforms.c.value.copy(col).multiplyScalar(.8 + Math.sin(S.t * 5) * .25); } arrows.material.color.copy(col); drawArrows();
     let k = 0; if (!S.order && S.mode === 'play') for (const s of G.shops) if (s !== T && s !== S.lastShop && k < 9) { const b = others[k++]; b.visible = true; b.position.set(s.x, 0, s.z); b.material.uniforms.c.value.copy(PINK).multiplyScalar(.35); } for (; k < 9; k++) others[k].visible = false;

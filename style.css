@@ -67,9 +67,9 @@ dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100
 .free #clock{font-size:34px;line-height:1.2;-webkit-text-stroke-width:6px}
 @media(max-height:500px){#title .starts{display:inline-flex}.free #clock{font-size:26px}}
 .free #clock{white-space:nowrap}@media(max-width:700px){.free #clock{font-size:24px}}
-#levels{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 -14px}
+#levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:20px 0 -14px}
 #levels button{display:grid;gap:3px;align-content:center;min-height:62px;padding:8px 14px;text-align:left;line-height:1.15;border:4px solid transparent;color:#fff}
 #levels b{font:400 19px/1.1 Chango,Impact,sans-serif}#levels span{font-weight:700;font-size:15px}
-#levels .barranco{background:#a8344a}#levels .miraflores{background:#1b6796}#levels [aria-pressed=true]{border-color:var(--yel)}
+#levels .barranco{background:#a8344a}#levels .miraflores{background:#1b6796}#levels .lima{background:#2c2350}#levels [aria-pressed=true]{border-color:var(--yel)}
 #title small{display:block;margin-top:12px;font-size:13px;text-shadow:0 1px 3px var(--ink),0 0 2px var(--ink)}#title a{color:inherit}
 @media(max-height:500px){#title h1{font-size:0;height:0;margin:0}#levels{margin:0 0 -4px}#levels button{min-height:52px}#title small{margin-top:6px}}

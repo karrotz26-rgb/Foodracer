@@ -46,8 +46,11 @@
       let x, z; if (n === 'cone') { const e = pick(town.filter(e => !e.low && !e.median)), s = rand(20, e.len - 20), A = G.nodes[e.a], o = pick([-1, 1]) * (e.w / 2 - rand(.5, 2.4)); x = A.x + e.dx * s - e.dz * o; z = A.z + e.dz * s + e.dx * o; } else { const w = pick(G.walks.filter(w => !w.beach)); if (w.path) { const q = pick(w.seg), t = rnd() * q.l; x = q.a[0] + q.dx * t; z = q.a[1] + q.dz * t; } else { const a = rnd() < .5; x = a ? rand(w.x0, w.x1) : pick([w.x0, w.x1]); z = a ? pick([w.z0, w.z1]) : rand(w.z0, w.z1); } }
       if (x < G.CLIFF) x = -190; W.junk.push({ m, i, x, y: G.ground(x, z), z, hx: x, hz: z, r: rnd() * 6, vx: 0, vy: 0, vz: 0, a: 0, va: 0, t: 0 });
     } }
-    W.junk.forEach(putJunk);
+    W.junk.forEach(putJunk); if (G.level.night) G.initBeams(scene);
   };
+  // after dark every vehicle throws light on the road
+  let beams; G.initBeams = scene => { const g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2); beams = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ map: G.glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -8 }), W.v.length * 2); beams.frustumCulled = false; W.v.forEach((v, i) => { beams.setColorAt(i * 2, col('#ffe2b0')); beams.setColorAt(i * 2 + 1, col('#ff2a1a')); }); scene.add(beams); };
+  const beam = (k, v, i) => { const f = k ? -v.t.l / 2 - 1 : v.t.l / 2 + 4.4; D.position.set(v.x + Math.sin(v.h) * f, v.y + .1 + Math.sin(v.p) * f, v.z - Math.cos(v.h) * f); D.rotation.set(v.p, -v.h, 0, 'YXZ'); D.scale.set(k ? 3 : 4.6, 1, k ? 3 : 10); D.updateMatrix(); beams.setMatrixAt(i * 2 + k, D.matrix); };
   const putJunk = j => { D.position.set(j.x, j.y, j.z); D.rotation.set(j.a, j.r, j.a * .6); D.scale.setScalar(1); D.updateMatrix(); j.m.setMatrixAt(j.i, D.matrix); j.m.instanceMatrix.needsUpdate = true; };
 
   G.stepLife = (dt, P, horn) => {
@@ -80,6 +83,7 @@
       D.position.set(v.x, v.y, v.z); D.rotation.set(v.p, -v.h, v.jolt > 0 ? Math.sin(v.jolt * 40) * .04 : 0, 'YXZ'); D.scale.setScalar(1); D.updateMatrix(); v.t.mesh.setMatrixAt(v.i, D.matrix);
     }
     for (const t of TYPES) if (t.mesh) t.mesh.instanceMatrix.needsUpdate = true;
+    if (beams) { W.v.forEach((v, i) => { beam(0, v, i); beam(1, v, i); }); beams.instanceMatrix.needsUpdate = true; }
     G.stepLights?.(dt);
 
     G.stepSky(dt, G.S.t, P); G.crowd.begin();
