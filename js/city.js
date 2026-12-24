@@ -74,6 +74,7 @@
   };
   G.solidsAt = (x, z) => hash.get(Math.floor(x / CELL) * 1000 + Math.floor(z / CELL)) || [];
 
+  G.movers = null;
   G.refY = (x, z, dx) => x < CLIFF ? 0 : Math.abs(x + 105) < 4 && dx === 0 ? 0 : z > 22 && z < 38 && x < -30 ? -20 : 0; // which level a route runs on
   G.mapBack = c => { c.fillStyle = '#7cc4cf'; c.fillRect(-900, -900, 560, 1800); c.fillStyle = '#ecd6a4'; c.fillRect(-342, -900, 34, 1800); c.fillStyle = '#a9c98a'; c.fillRect(-97, -55, 88, 72); c.fillRect(-212, -322, 17, 344); c.fillRect(-212, 38, 17, 254); };
 

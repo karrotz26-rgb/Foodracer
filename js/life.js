@@ -84,7 +84,7 @@
     }
     for (const t of TYPES) if (t.mesh) t.mesh.instanceMatrix.needsUpdate = true;
     if (beams) { W.v.forEach((v, i) => { beam(0, v, i); beam(1, v, i); }); beams.instanceMatrix.needsUpdate = true; }
-    G.stepLights?.(dt);
+    G.stepLights?.(dt); if (G.movers) for (const m of G.movers) m(dt);
 
     G.stepSky(dt, G.S.t, P); G.crowd.begin();
     if (W.cust) { const c = W.cust; G.crowd.add(c.t, c.x, c.y, c.z, c.h, 0, c.look, G.S.t * 6, 0, 1, 1.06); }

@@ -16,7 +16,12 @@
       sun: [-.5, .62, .42], sunCol: '#8fa4e0', sunI: .3, hemi: ['#6a6fa8', '#5c4448', .52], exposure: 1.25, fog: ['#2a2036', 50, 460],
       sky: [[.52, .32, .3], [.26, .19, .32], [.05, .06, .15], [.45, .31, .36], [.35, .4, .6]], sea: [[.01, .02, .04], [.12, .09, .14], [.5, .55, .8]],
       env: ['#0c1024', '#2a2440', '#6a4048', '#ffc070', '#1c181e', '#0a090c'], lit: 1.15, cock: .3, mirror: ['#12142a', '#3a2c48', '#c07a4a', '#2a2428', '#141216'], pace: .85, time: 1.25, traffic: { car: 34, taxi: 32, combi: 24, mototaxi: 5, moto: 17, bus: 12 }, bpm: 96, chords: [[45, 57, 60, 64], [50, 57, 62, 65], [40, 56, 59, 64], [45, 57, 60, 64]], scale: [69, 71, 72, 74, 76, 77, 80],
-      flocks: [[10, -20], [0, -28], [22, -8], [250, -20], [246, -34], [250, -185]] }
+      flocks: [[10, -20], [0, -28], [22, -8], [250, -20], [246, -34], [250, -185]] },
+    { id: 'surco', name: 'Surco', tag: 'Misty noon, fast roads', best: 'altoque-best-surco', start: [0, 0, 0], river: true, dry: true, drizzle: true, disc: 0,
+      sun: [.25, .9, .3], sunCol: '#eef0f0', sunI: .42, hemi: ['#e8edf0', '#9a978c', 1.12], exposure: .98, fog: ['#c5cbcd', 18, 285],
+      sky: [[.77, .8, .81], [.75, .78, .8], [.66, .7, .73], [.84, .86, .87], [.12, .12, .12]], sea: [[.3, .3, .3], [.6, .6, .6], [0, 0, 0]],
+      env: ['#aab2b8', '#c2c9cc', '#dde1e2', '#eef0f0', '#7d7f7e', '#3a3c3e'], lit: .3, mirror: ['#b4bcc0', '#c8ced0', '#d8dcdc', '#7f8282', '#5d6062'], pace: 1.38, time: .95, traffic: { car: 42, taxi: 14, combi: 10, mototaxi: 3, moto: 15, bus: 7 }, bpm: 122, chords: [[48, 55, 60, 64], [43, 55, 59, 62], [45, 57, 60, 64], [41, 57, 60, 65]], scale: [67, 69, 72, 74, 76, 79, 81],
+      flocks: [[-148, -262], [-140, -300], [258, -160], [-204, 90], [-204, -40], [-204, 220]] }
   ];
   let id = location.hash.slice(1); if (!G.LEVELS.some(l => l.id === id)) try { id = localStorage.getItem('altoque-level'); } catch {}
   G.level = G.LEVELS.find(l => l.id === id) || G.LEVELS[0];

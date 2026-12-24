@@ -1,6 +1,6 @@
 # ¡Al Toque!
 
-A first-person arcade delivery game set in Lima, with three districts: Barranco at sunset, Miraflores on a busy morning and central Lima at night. Pick up food, ride your Chaski 110 through traffic, and deliver it while it's hot. The faster you arrive, the more you score.
+A first-person arcade delivery game set in Lima, with four districts: Barranco at sunset, Miraflores on a busy morning, central Lima at night and Surco in the noon mist. Pick up food, ride your Chaski 110 through traffic, and deliver it while it's hot. The faster you arrive, the more you score.
 
 ## Play
 
@@ -25,6 +25,7 @@ On iPhone, open the game in Safari over https and allow motion when asked. The w
 | Barranco | Sunset | Steady |
 | Miraflores | Bright morning | Heavy, with traffic lights and a roundabout |
 | Central Lima | Night | Gridlock |
+| Surco | Misty noon, drizzle | Fast avenues and a highway |
 
 Each keeps its own best score. Only the chosen district is built, and switching reloads the page, so more districts don't use more memory.
 
@@ -48,6 +49,7 @@ Each keeps its own best score. Only the chosen district is built, and switching 
 - `js/levels.js`: the list of districts with their light, traffic and music
 - `js/miraflores.js`: Miraflores street plan
 - `js/lima.js`: central Lima street plan and landmarks
+- `js/surco.js`: Surco street plan, landmarks, metro and park train
 - `js/district.js`: builds a district from a street plan with any angles
 - `js/city.js`: Barranco street layout, terrain, buildings, restaurants and customers
 - `js/cockpit.js`: motorcycle, gloves, gauge, mirrors, phone map

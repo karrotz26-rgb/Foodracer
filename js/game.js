@@ -14,10 +14,10 @@
   scene.add(new THREE.HemisphereLight(G.col(LV.hemi[0]), G.col(LV.hemi[1]), LV.hemi[2]));
   const sun = new THREE.DirectionalLight(G.col(LV.sunCol), LV.sunI), SUN = V3(LV.sun).normalize();
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -75, right: 75, top: 75, bottom: -75, near: 10, far: 260 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .06; scene.add(sun, sun.target);
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(1300, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { s: { value: SUN }, c0: { value: V3(LV.sky[0]) }, c1: { value: V3(LV.sky[1]) }, c2: { value: V3(LV.sky[2]) }, c3: { value: V3(LV.sky[3]) }, c4: { value: V3(LV.sky[4]) } }, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec3 d;uniform vec3 s,c0,c1,c2,c3,c4;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(1300, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { s: { value: SUN }, disc: { value: LV.disc ?? 1 }, c0: { value: V3(LV.sky[0]) }, c1: { value: V3(LV.sky[1]) }, c2: { value: V3(LV.sky[2]) }, c3: { value: V3(LV.sky[3]) }, c4: { value: V3(LV.sky[4]) } }, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `varying vec3 d;uniform vec3 s,c0,c1,c2,c3,c4;uniform float disc;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
     void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(c0,c1,smoothstep(0.,.16,y));c=mix(c,c2,smoothstep(.1,.62,y));float a=max(dot(v,s),0.);
-    vec2 q=v.xz/(y+.18)*2.;float k=n(q)*.55+n(q*2.3)*.3+n(q*5.)*.15;c=mix(c,c3,smoothstep(.5,.8,k)*.6*smoothstep(.02,.2,y));c+=c4*pow(a,18.)*.45+vec3(1.,.9,.7)*smoothstep(.9988,.9993,a);gl_FragColor=vec4(pow(c,vec3(2.2)),1.);
+    vec2 q=v.xz/(y+.18)*2.;float k=n(q)*.55+n(q*2.3)*.3+n(q*5.)*.15;c=mix(c,c3,smoothstep(.5,.8,k)*.6*smoothstep(.02,.2,y));c+=c4*pow(a,18.)*.45+vec3(1.,.9,.7)*smoothstep(.9988,.9993,a)*disc;gl_FragColor=vec4(pow(c,vec3(2.2)),1.);
     #include <tonemapping_fragment>
     #include <encodings_fragment>
     }` })); sky.frustumCulled = false; scene.add(sky);
@@ -26,7 +26,10 @@
     float e=p.x+346.+sin(p.y*.08+t*.5)*3.;float b=smoothstep(3.5,0.,abs(mod(-e+t*3.,24.)-3.))*smoothstep(-75.,-5.,e);c=mix(c,vec3(.95,.9,.84),b*foam);c=mix(c,f,smoothstep(200.,900.,length(cameraPosition-w)));gl_FragColor=vec4(c,1.);
     #include <tonemapping_fragment>
     #include <encodings_fragment>
-    }` })); sea.position.set(-1090, G.LOW - .55, 0); scene.add(sea);
+    }` })); sea.position.set(-1090, G.LOW - .55, 0); scene.add(sea); sea.visible = !LV.dry;
+  // garua: Lima's fine drizzle, a box of short streaks that follows the rider
+  const RAIN = 420, rain = LV.drizzle && new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(RAIN * 6), 3)), new THREE.LineBasicMaterial({ color: G.col('#e4eaec'), transparent: true, opacity: .32, fog: false })), drops = rain && Array.from({ length: RAIN }, () => [Math.random() * 24, Math.random() * 11, Math.random() * 24]); if (rain) { rain.frustumCulled = false; scene.add(rain); }
+  const stepRain = dt => { const a = rain.geometry.attributes.position, m = (v, n) => ((v % n) + n) % n, x0 = cam.position.x - 12, y0 = cam.position.y - 3, z0 = cam.position.z - 12; drops.forEach((d, i) => { d[1] -= dt * 5; const x = x0 + m(d[0] - x0, 24), y = y0 + m(d[1] - y0, 11), z = z0 + m(d[2] - z0, 24), k = .012; a.setXYZ(i * 2, x, y, z); a.setXYZ(i * 2 + 1, x + P.vx * k + .02, y + .13, z + P.vz * k); }); a.needsUpdate = true; };
   G.buildCity(scene); G.initLife(scene);
   const head = LV.night && new THREE.SpotLight(G.col('#ffe6bc'), 3.4, 62, .5, .75, 1.1); if (head) scene.add(head, head.target); // our own headlamp
 
@@ -153,6 +156,7 @@
     P.bob = lerp(P.bob, P.y, P.ground ? Math.min(1, dt * 16) : 1); const pit = P.ground ? Math.atan2(G.ground(P.x + Math.sin(P.h) * 1.4, P.z - Math.cos(P.h) * 1.4, P.y) - G.ground(P.x - Math.sin(P.h) * 1.4, P.z + Math.cos(P.h) * 1.4, P.y), 2.8) : clamp(P.vy * .02, -.3, .25); P.pitch = lerp(P.pitch, clamp(pit, -.35, .35) + (P.boost ? .035 : 0) - (I.brake && moving > 2 ? .03 : 0), Math.min(1, dt * 8));
     cam.position.set(P.x + sx, P.bob + 1.5 - kick * .4 + rough + sy, P.z); cam.rotation.set(P.pitch - .045, -P.h, -P.lean * .3); fov = lerp(fov, (cam.aspect < 1 ? 84 : 70) + clamp(moving, 0, 35) * .35 + (P.boost ? 8 : 0), Math.min(1, dt * 5)); cam.fov = fov; cam.updateProjectionMatrix();
     if (head) { const s = Math.sin(P.h), c = -Math.cos(P.h); head.position.set(P.x + s * .8, P.bob + 1.1, P.z + c * .8); head.target.position.set(P.x + s * 14, P.bob + .2 + P.pitch * 12, P.z + c * 14); }
+    if (rain) stepRain(dt);
     sky.position.copy(cam.position); sea.material.uniforms.t.value = S.t; const cx = Math.round((P.x + Math.sin(P.h) * 38) / 4) * 4, cz = Math.round((P.z - Math.cos(P.h) * 38) / 4) * 4; sun.target.position.set(cx, P.y < -5 ? -8 : 0, cz); sun.position.copy(sun.target.position).addScaledVector(SUN, 130);
     const T = S.target, col = S.order ? TEAL : PINK; beam.visible = !!T && S.mode === 'play'; if (T) { beam.position.set(T.x, T.y, T.z); beam.material.uniforms.c.value.copy(col).multiplyScalar(.8 + Math.sin(S.t * 5) * .25); } arrows.material.color.copy(col); drawArrows();
     let k = 0; if (!S.order && S.mode === 'play') for (const s of G.shops) if (s !== T && s !== S.lastShop && k < 9) { const b = others[k++]; b.visible = true; b.position.set(s.x, 0, s.z); b.material.uniforms.c.value.copy(PINK).multiplyScalar(.35); } for (; k < 9; k++) others[k].visible = false;
