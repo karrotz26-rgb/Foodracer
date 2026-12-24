@@ -21,7 +21,12 @@
       sun: [.25, .9, .3], sunCol: '#eef0f0', sunI: .42, hemi: ['#e8edf0', '#9a978c', 1.12], exposure: .98, fog: ['#c5cbcd', 18, 285],
       sky: [[.77, .8, .81], [.75, .78, .8], [.66, .7, .73], [.84, .86, .87], [.12, .12, .12]], sea: [[.3, .3, .3], [.6, .6, .6], [0, 0, 0]],
       env: ['#aab2b8', '#c2c9cc', '#dde1e2', '#eef0f0', '#7d7f7e', '#3a3c3e'], lit: .3, mirror: ['#b4bcc0', '#c8ced0', '#d8dcdc', '#7f8282', '#5d6062'], pace: 1.38, time: .95, traffic: { car: 42, taxi: 14, combi: 10, mototaxi: 3, moto: 15, bus: 7 }, bpm: 122, chords: [[48, 55, 60, 64], [43, 55, 59, 62], [45, 57, 60, 64], [41, 57, 60, 65]], scale: [67, 69, 72, 74, 76, 79, 81],
-      flocks: [[-148, -262], [-140, -300], [258, -160], [-204, 90], [-204, -40], [-204, 220]] }
+      flocks: [[-148, -262], [-140, -300], [258, -160], [-204, 90], [-204, -40], [-204, 220]] },
+    { id: 'sanisidro', name: 'San Isidro', tag: 'Blue hour, rush hour', best: 'altoque-best-sanisidro', start: [0, 0, 0], night: true, river: true, dry: true, disc: 0,
+      sun: [.55, .5, .5], sunCol: '#ffb48a', sunI: .34, hemi: ['#8f9fd8', '#6a5a6a', .92], exposure: 1.14, fog: ['#6a6a98', 70, 560],
+      sky: [[.95, .62, .48], [.56, .42, .62], [.1, .16, .4], [.8, .52, .56], [.7, .35, .25]], sea: [[.1, .1, .2], [.3, .3, .4], [0, 0, 0]],
+      env: ['#1f2f66', '#5a5a96', '#f0a080', '#ffd9a8', '#3a3444', '#17161c'], lit: .85, cock: .55, mirror: ['#26356e', '#7a6a9c', '#f0a07a', '#4a4456', '#2a2832'], pace: 1.05, time: 1.12, traffic: { car: 50, taxi: 15, combi: 7, mototaxi: 0, moto: 17, bus: 10 }, bpm: 106, chords: [[48, 59, 64, 67], [45, 60, 64, 71], [50, 60, 65, 69], [43, 59, 64, 69]], scale: [67, 69, 71, 72, 74, 76, 79],
+      flocks: [[40, -106], [84, -100], [100, -60], [20, -70], [200, -160], [240, -60], [-204, 80]] }
   ];
   let id = location.hash.slice(1); if (!G.LEVELS.some(l => l.id === id)) try { id = localStorage.getItem('altoque-level'); } catch {}
   G.level = G.LEVELS.find(l => l.id === id) || G.LEVELS[0];
