@@ -35,6 +35,10 @@ Each keeps its own best score. Only the chosen district is built, and switching 
 - **Shift:** race the clock. Deliveries add time.
 - **Free ride:** no clock and no cancelled orders. Explore, or deliver at your own pace. End it from the pause menu. It doesn't change your best shift score.
 
+## Look
+
+The game is drawn as a printed comic: ink lines, halftone dots and misaligned colour plates. Switch to the classic look from the pause menu. The filter is in `js/comic.js`.
+
 ## Scoring
 
 - Every order has a base price that grows with distance, plus a speed bonus of up to twice the base price. The bonus shrinks every second.

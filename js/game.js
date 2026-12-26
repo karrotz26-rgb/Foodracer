@@ -78,9 +78,11 @@
 
   // ---------- scoring ----------
   const say = (a, b = '', t = 1.8, cls = '', art = '') => { const m = $('msg'); $('msg-i').hidden = !art; if (art) $('msg-i').src = art; m.className = ''; void m.offsetWidth; $('msg-a').textContent = a; $('msg-b').textContent = b; m.className = 'on ' + cls; say.t = t; };
+  // comic sound effects
+  let zapT = 0; const zap = (words, big) => { if (S.mode !== 'play' || !inkOn || S.t < zapT) return; zapT = S.t + .5; const e = document.createElement('div'), b = document.createElement('b'); b.textContent = pick(words); e.append(b); e.className = big ? 'zap big' : 'zap'; e.style.left = 50 + (Math.random() < .5 ? -1 : 1) * (14 + Math.random() * 12) + '%'; e.style.top = 30 + Math.random() * 16 + '%'; e.style.setProperty('--r', (Math.random() * 30 - 15) + 'deg'); $('zaps').append(e); setTimeout(() => e.remove(), 750); };
   const stunt = (n, pts) => { if (S.mode !== 'play') return; S.streak = S.streakT > 0 ? Math.min(9, S.streak + 1) : 1; S.streakT = 3; const v = pts * S.streak; S.score += v; S.stunts += v; P.turbo = Math.min(1, P.turbo + .13); const e = document.createElement('div'); e.textContent = `${n} +${v}` + (S.streak > 1 ? `  x${S.streak}` : ''); $('stunts').prepend(e); setTimeout(() => e.remove(), 1500); while ($('stunts').children.length > 4) $('stunts').lastChild.remove(); G.audio.blip(); };
-  const hurt = v => { P.inv = .7; shake = Math.min(1, .25 + v * .035); G.audio.crash(v); S.streakT = 0; if (S.order) { S.food = Math.max(0, S.food - clamp(v * .014, .04, .3)); } if (navigator.vibrate && TOUCH) try { navigator.vibrate(60); } catch {} };
-  G.onJunk = s => { G.audio.knock(); shake = Math.max(shake, .16); P.vx *= .95; P.vz *= .95; stunt('Smash', 5); };
+  const hurt = v => { P.inv = .7; shake = Math.min(1, .25 + v * .035); G.audio.crash(v); zap(['¡PUM!', '¡CRASH!', '¡ZAS!'], v > 9); S.streakT = 0; if (S.order) { S.food = Math.max(0, S.food - clamp(v * .014, .04, .3)); } if (navigator.vibrate && TOUCH) try { navigator.vibrate(60); } catch {} };
+  G.onJunk = s => { G.audio.knock(); shake = Math.max(shake, .16); P.vx *= .95; P.vz *= .95; zap(['¡PAF!', '¡TOC!', '¡CRAC!']); stunt('Smash', 5); };
   const QUOTE = { fast: ['"Still sizzling! You flew here!"', '"That was faster than my microwave."', '"¡Qué bestia! Five stars."'], ok: ['"Nice and warm, gracias."', '"Right on time, causa."', '"¡Provecho to me!"'], slow: ['"I almost ate the napkins."', '"It is... room temperature."', '"Traffic, eh?"'], bad: ['"Why is it upside down?"', '"Is this soup now?"'] };
   const plus = n => S.free ? '' : ` · +${n} s on the clock`; const tight = () => Math.max(.5, 1 - S.done * .03) * LV.time; // bonuses shrink as the shift goes on
   const take = s => {
@@ -119,12 +121,12 @@
     for (const v of G.life.v) { // traffic
       const ox = nx - v.x, oz = nz - v.z; if (ox * ox + oz * oz > 90 || Math.abs(P.y - v.y) > 1.7) { continue; } const s = Math.sin(v.h), c = -Math.cos(v.h), a = ox * s + oz * c, b = ox * -c + oz * s, hl = v.t.l / 2, hw = v.t.w / 2, qa = clamp(a, -hl, hl), qb = clamp(b, -hw, hw); let da = a - qa, db = b - qb, d = Math.hypot(da, db);
       if (d < .5) { if (d < .001) { da = 0; db = Math.sign(b) || 1; d = 1; const q = hw - Math.abs(b) + .5; v.jolt = .8; push(-c * db, s * db, q, s * v.v, c * v.v); } else { da /= d; db /= d; push(s * da - c * db, c * da + s * db, .5 - d, s * v.v, c * v.v); v.jolt = .6; } v.near = 2; }
-      else if (Math.abs(a) < hl && d < 1.35 && sp > 11 && !(v.near > 0)) { v.near = 3; stunt('Near miss', 15); } }
+      else if (Math.abs(a) < hl && d < 1.35 && sp > 11 && !(v.near > 0)) { v.near = 3; zap(['¡FIUU!', '¡UFF!', '¡ASU!']); stunt('Near miss', 15); } }
     for (const v of G.life.v) if (v.near > 0) v.near -= dt;
     // vertical
     const g0 = G.ground(P.x, P.z, P.y), g1 = G.ground(nx, nz, P.y); P.x = nx; P.z = nz; P.inv -= dt;
     if (P.ground) { if (g1 < P.y - .02 && P.vy > -1.2 + Math.min(0, (g1 - g0) / dt) * .02 && (g1 - P.y) / dt < P.vy - 4) { P.ground = false; P.air = 0; } else { P.vy = clamp((g1 - g0) / dt, -9, 9); P.y = g1; } }
-    if (!P.ground) { P.vy -= 17 * dt; P.y += P.vy * dt; P.air += dt; if (P.y <= g1) { P.y = g1; P.ground = true; kick = Math.min(.5, -P.vy * .035); if (P.vy < -5) { G.audio.knock(); shake = Math.max(shake, .2); } if (P.air > .55) stunt(P.air > 1.3 ? 'Cliff jump' : 'Air', P.air > 1.3 ? 150 : Math.round(P.air * 60)); P.vy = 0; } }
+    if (!P.ground) { P.vy -= 17 * dt; P.y += P.vy * dt; P.air += dt; if (P.y <= g1) { P.y = g1; P.ground = true; kick = Math.min(.5, -P.vy * .035); if (P.vy < -5) { G.audio.knock(); shake = Math.max(shake, .2); } if (P.air > .55) zap(P.air > 1.3 ? ['¡BUUUM!'] : ['¡TUM!', '¡POM!'], P.air > 1.3); if (P.air > .55) stunt(P.air > 1.3 ? 'Cliff jump' : 'Air', P.air > 1.3 ? 150 : Math.round(P.air * 60)); P.vy = 0; } }
     if (P.x < -345) { G.audio.splash(); say(...(LV.splash || ['¡Al agua!', 'The Pacific is not a shortcut']), 2.2, 'bad'); hurt(12); const z = clamp(P.z, -300, 280); Object.assign(P, { x: G.BEACH + 2, y: G.LOW, z, vx: 0, vz: 0, vy: 0, h: Math.PI / 2, ground: true }); }
     P.speed = f; P.slip = l;
   };
@@ -149,8 +151,10 @@
   };
 
   // ---------- drawing ----------
+  const INK = G.makeComic(R); let inkOn = !!INK, inkChosen = false, rush = 0; try { const v = localStorage.getItem('altoque-look'); if (v && INK) { inkOn = v === 'comic'; inkChosen = true; } } catch {}
   let Q = TOUCH ? 1 : 2, frame = 0, slow = 0; const PINK = G.col('#ff2f78'), TEAL = G.col('#12c9a0'), LAMP0 = G.col('#3a1015'), LAMP1 = G.col('#ff3020');
-  const size = () => { const w = innerWidth, h = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio, Q > 1 ? 2 : Q ? 1.4 : 1)); R.setSize(w, h, false); cam.aspect = C.cam.aspect = w / h; C.pivot.scale.setScalar(clamp(w / h / 1.45, .42, 1)); C.cam.fov = 70; C.cam.updateProjectionMatrix(); C.mirrors(Q > 1); size.dirty = true; }; addEventListener('resize', size); size();
+  const size = () => { const w = innerWidth, h = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio, Q > 1 ? 2 : Q ? 1.4 : 1)); R.setSize(w, h, false); cam.aspect = C.cam.aspect = w / h; C.pivot.scale.setScalar(clamp(w / h / 1.45, .42, 1)); C.cam.fov = 70; C.cam.updateProjectionMatrix(); C.mirrors(Q > 1); size.dirty = true; if (inkOn) INK.resize(Q ? 4 : 0); };
+  const setLook = (on, save) => { inkOn = on && !!INK; if (save) { inkChosen = true; try { localStorage.setItem('altoque-look', inkOn ? 'comic' : 'classic'); } catch {} } document.body.classList.toggle('comic', inkOn); $('look').textContent = inkOn ? 'Look: comic' : 'Look: classic'; $('look').hidden = !INK; C.shine.material.opacity = inkOn ? .012 : .1; size(); }; addEventListener('resize', size); size();
   G.draw = dt => {
     frame++; const moving = P.speed || 0, rough = P.ground ? Math.sin(S.t * 31) * .004 * Math.min(1, moving / 15) : 0, sx = (Math.random() - .5) * shake * .12, sy = (Math.random() - .5) * shake * .12;
     P.bob = lerp(P.bob, P.y, P.ground ? Math.min(1, dt * 16) : 1); const pit = P.ground ? Math.atan2(G.ground(P.x + Math.sin(P.h) * 1.4, P.z - Math.cos(P.h) * 1.4, P.y) - G.ground(P.x - Math.sin(P.h) * 1.4, P.z + Math.cos(P.h) * 1.4, P.y), 2.8) : clamp(P.vy * .02, -.3, .25); P.pitch = lerp(P.pitch, clamp(pit, -.35, .35) + (P.boost ? .035 : 0) - (I.brake && moving > 2 ? .03 : 0), Math.min(1, dt * 8));
@@ -167,7 +171,8 @@
     phoneT -= dt; if (phoneT <= 0 && T) { phoneT = .1; const o = S.order; G.drawPhone(C.screen, { P, route, target: T, shops: G.shops, order: o, frac: o ? o.left / o.T : 1, color: o ? '#0fa384' : '#e0336c', label: o ? T.where : T.name, dist: Math.round(routeLen / 10) * 10 + ' m' }); C.pt.needsUpdate = true; }
     if (Q > 1 && frame % 2 === 0) { rear.position.copy(cam.position); rear.rotation.set(-.03, -P.h + Math.PI, 0); R.shadowMap.autoUpdate = false; R.setRenderTarget(C.rt); R.clear(); R.render(scene, rear); R.setRenderTarget(null); R.shadowMap.autoUpdate = true; }
     if (Q < 2) { R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = frame % 2 === 0 || frame < 3; } // phones refresh shadows every other frame
-    R.clear(); R.render(scene, cam); R.clearDepth(); R.render(C.scene, C.cam); hud(dt);
+    rush = lerp(rush, P.boost ? 1 : 0, Math.min(1, dt * 7));
+    if (inkOn) INK.draw(scene, cam, C.scene, C.cam, { t: S.t, rush, hit: shake }); else { R.clear(); R.render(scene, cam); R.clearDepth(); R.render(C.scene, C.cam); } hud(dt);
   };
   const put = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; };
   const hud = dt => {
@@ -201,8 +206,9 @@
   let padOn = false; const pad = () => { const g = [...(navigator.getGamepads?.() || [])].find(Boolean); if (!g || S.mode !== 'play') return; const b = i => g.buttons[i]?.value || 0, x = Math.abs(g.axes[0]) > .12 ? g.axes[0] : 0, any = x || b(7) || b(6) || b(0) || b(2) || b(3); if (any || padOn) { padOn = !!any; I.ax = x; I.gas = b(7); I.brake = b(6) > .1 ? 1 : 0; I.turbo = b(0); I.slide = b(2); I.horn = b(3); } };
 
   reset(); S.clock = 0; S.lastShop = null; for (let i = 0; i < 90; i++) G.tick(1 / 60);
+  setLook(inkOn); $('look').onclick = () => setLook(!inkOn, true);
   let last = 0, acc = 0; const loop = t => {
     requestAnimationFrame(loop); if (G.manual) return; const dt = Math.min(.06, (t - last) / 1000 || 0); last = t; if (paused) { if (size.dirty) { size.dirty = false; G.draw(0); } return; } size.dirty = false; pad(); touchGas(); acc += dt; while (acc >= 1 / 60) { G.tick(1 / 60); acc -= 1 / 60; } G.audio.set(Math.abs(P.speed), I.gas, P.drift, S.mode === 'play'); G.draw(dt);
-    if (dt > .03) slow++; else slow = Math.max(0, slow - .5); if (slow > 70 && Q > 0) { Q--; slow = 0; if (!Q) { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; } size(); }
+    if (dt > .03) slow++; else slow = Math.max(0, slow - .5); if (slow > 90 && !Q && inkOn && !inkChosen) { slow = 0; setLook(false); } if (slow > 70 && Q > 0) { Q--; slow = 0; if (!Q) { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; } size(); }
   }; requestAnimationFrame(loop); document.body.classList.add('ready');
 }

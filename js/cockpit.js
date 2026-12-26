@@ -89,7 +89,7 @@
     // ---------- tank ----------
     const tank = add(orb(.17, 48, 28), RED, 0, -.2, .22, body); tank.scale.set(.95, .6, 1.3); for (const s of [-1, 1]) { const l = add(new THREE.TorusGeometry(.17, .0045, 8, 60, Math.PI), CREAM, s * .055, -.2, .22, body, 0, Math.PI / 2); l.scale.set(1.262, .578, .95); }
     add(cyl(.031, .034, .012, 32), MET, 0, -.095, .19, body); add(cyl(.02, .02, .014, 6), DARKMET, 0, -.094, .19, body); add(box(.003, .003, .013), BLK, 0, -.086, .19, body);
-    return { scene, cam, pivot, bars, body, needle, charm, turboLamp, screen: screen.getContext('2d'), pt, rt, sun, mirrors(on) { glass.forEach(g => g.material = on ? mm : sky); } };
+    return { scene, cam, pivot, bars, body, needle, charm, shine, turboLamp, screen: screen.getContext('2d'), pt, rt, sun, mirrors(on) { glass.forEach(g => g.material = on ? mm : sky); } };
   };
 
   // the delivery app on the handlebar phone
