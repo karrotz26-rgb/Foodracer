@@ -114,3 +114,8 @@ dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100
 #msg.badge #msg-a{display:none}#msg.badge #msg-i{width:clamp(170px,42vh,340px);margin-bottom:-4px}#msg.badge{top:43%}
 @media(max-height:500px){#msg.badge #msg-i{width:176px}#msg.badge{top:56%}}
 @media(max-aspect-ratio:3/4){#msg.badge #msg-i{width:230px}#msg.badge{top:49%}}
+/* start picture: the title is in the drawing, so the buttons go under it on the left */
+.art #cover{background-color:#150a26;background-position:50% 27%}.art[data-screen=start] #start{align-items:flex-start;padding-left:max(4vw,env(safe-area-inset-left))}.art #start .starts{flex-wrap:nowrap;gap:12px}
+.art #start .big{min-width:clamp(140px,18vw,250px);padding-left:12px;padding-right:12px}
+@media(max-aspect-ratio:16/10){.art #cover{background-size:100% auto;background-position:center}}
+@media(max-aspect-ratio:1/1){.art #cover{background-position:top}.art[data-screen=start] #start{align-items:center;padding-left:5vmin;padding-bottom:max(7vmin,env(safe-area-inset-bottom),calc(100vh - 156vw - 80px))}}
