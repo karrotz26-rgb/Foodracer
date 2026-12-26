@@ -187,7 +187,7 @@ body::after{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;disp
 #msg span,.comic #msg span{border:3px solid #0d0912;border-radius:0;background:#fff4dc;color:#0d0912;box-shadow:4px 4px 0 #ff2f78;transform:rotate(-.8deg)}#msg span:empty{display:none}
 .zap b{-webkit-text-stroke-width:6px}
 /* badges: quick and out of the way */
-#msg.badge,#msg.food{top:38%}#msg.badge #msg-i,#msg.food #msg-i{width:clamp(104px,27cqh,220px)}#msg.badge span,#msg.food span{font-size:16px;margin-top:4px}
-@container (max-height:500px){#tl>b{font-size:34px;-webkit-text-stroke-width:8px}#tl span{font-size:14px}#clock{font-size:48px;-webkit-text-stroke-width:10px}.free #clock{font-size:27px;-webkit-text-stroke-width:8px}#nav{font-size:17px;padding:4px 12px}#order{width:206px;padding:7px 10px;gap:5px}#msg b{-webkit-text-stroke-width:9px}#msg span{font-size:16px}.touch #pause{top:max(82px,calc(var(--st) + 70px));min-height:40px}#msg.badge,#msg.food{top:47%}#msg.badge #msg-i,#msg.food #msg-i{width:112px}}
+#msg.badge,#msg.food{top:38%}#msg.badge #msg-i,#msg.food #msg-i{width:clamp(130px,33cqh,270px)}#msg.badge span,#msg.food span{font-size:16px;margin-top:4px}
+@container (max-height:500px){#tl>b{font-size:34px;-webkit-text-stroke-width:8px}#tl span{font-size:14px}#clock{font-size:48px;-webkit-text-stroke-width:10px}.free #clock{font-size:27px;-webkit-text-stroke-width:8px}#nav{font-size:17px;padding:4px 12px}#order{width:206px;padding:7px 10px;gap:5px}#msg b{-webkit-text-stroke-width:9px}#msg span{font-size:16px}.touch #pause{top:max(82px,calc(var(--st) + 70px));min-height:40px}#msg.badge,#msg.food{top:51%}#msg.badge #msg-i,#msg.food #msg-i{width:140px}}
 .touch #combo{position:absolute;left:66px;top:50px;margin:0;white-space:nowrap;font-size:15px;padding:0 8px}
 @container (max-height:500px){.touch #combo{top:39px}}
