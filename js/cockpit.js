@@ -118,7 +118,7 @@
 
       g.add(turn); g.position.z = -D; C.scene.add(g); C.pivot.visible = false; C.artOn = true;
       C.pose = (lean, steer, rough, kick, sx, sy, aspect) => { const s = Math.min(.88 * view / 765, 1.1 * aspect * view / 1360); g.scale.setScalar(s); g.position.set(sx * .3, -view / 2 + 382 * s - .06 * view + rough * 1.2 + kick * .05 + sy * .3, -D); g.rotation.z = -lean * .085; turn.rotation.y = -steer * .2; turn.position.x = steer * 14; };
-    }; img.src = 'skins/bike.webp';
+    }; img.src = G.skin('skins/bike.webp');
   };
 
   // the delivery app on the handlebar phone

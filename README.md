@@ -75,3 +75,5 @@ The game is drawn as a printed comic: ink lines, halftone dots and misaligned co
 Handy tuning spots in `js/game.js`: `clock: 75` (starting time), `vmax` (top speed), `G.price` (pay), `tight` (how fast the shift gets harder).
 
 Street names, avenue angles and landmark positions are based on data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), with layouts simplified and distances compressed. The restaurants, delivery app and motorcycle are invented. Rendering uses [three.js](https://threejs.org) (MIT, in `vendor/`).
+
+After changing any file, run `python3 tools/stamp.py` before committing. It marks the links in `index.html` so browsers fetch the new version instead of a saved one.

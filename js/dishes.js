@@ -55,8 +55,12 @@
   G.dishNames = () => Object.keys(D);
   G.dishCanvas = name => { if (done[name]) return done[name]; const v = document.createElement('canvas'); v.width = v.height = 320; c = v.getContext('2d'); seed = 7 + [...name].reduce((s, k) => s * 31 + k.charCodeAt(0) & 0xffffff, 1); (D[name] || (() => { plate(); lettuce(160, 160, 9, 50); }))(); return done[name] = v; };
   // a picture in skins/dishes/ replaces the painting; its name is the dish without accents
+  // the fingerprint from tools/stamp.py, so an updated picture is never served from an old copy
+  G.art = document.documentElement.dataset.art; G.skin = path => path + (G.art ? '?v=' + G.art : '');
   const own = {}, pics = {}; G.dishPic = name => pics[name] || G.dishCanvas(name); G.dishFile = name => 'skins/dishes/' + name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.png';
-  G.loadDishes = names => names.forEach(n => { const i = new Image(); i.onload = () => { own[n] = i.src; if (location.protocol !== 'file:') { pics[n] = i; G.redrawAds?.(); } }; i.src = G.dishFile(n); });
+  // tries again after a dropped download; G.dishReady lets a badge that arrives late replace the drawing on screen
+  const get = (n, tries) => { const i = new Image(); i.onerror = () => { if (tries < 5) setTimeout(() => get(n, tries + 1), 1500 * 2 ** tries); }; i.onload = () => { own[n] = i.src; G.dishReady?.(n); if (location.protocol !== 'file:') { pics[n] = i; G.redrawAds?.(); } }; i.src = G.skin(G.dishFile(n)) + (tries && G.art ? '&try=' + tries : ''); };
+  G.loadDishes = names => names.forEach(n => get(n, 0));
   G.ownDish = name => !!own[name];
   G.dishArt = name => own[name] || (urls[name] ||= G.dishCanvas(name).toDataURL('image/png'));
 }
