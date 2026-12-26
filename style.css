@@ -110,3 +110,7 @@ dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100
 @media(max-height:500px){#card{padding:12px 14px;gap:5px;font-size:15px;line-height:1.25;box-shadow:6px 6px 0 var(--c)}#card::before{height:58px}#card h2{height:42px;margin:-7px 0 8px;font-size:26px}#card #back{top:5px;min-height:40px}#card .big{min-height:46px;font-size:21px}#card small{font-size:13px}[data-screen=map] #map{grid-template-columns:minmax(0,1fr) 316px}#start .big{min-height:56px;font-size:23px}.settings #settings,[data-screen=ready] #ready{padding:12px 18px;gap:8px}.set{grid-template-columns:repeat(3,1fr)}.settings #settings{width:min(620px,calc(100vw - 28px))}}
 @media(prefers-reduced-motion:reduce){.bike,.district>path{transition:none}.district.on{animation:none}}
 @media(max-height:500px),(max-width:700px){.mname{display:none}}
+/* a badge carries its own name, so it can be larger and the caption goes */
+#msg.badge #msg-a{display:none}#msg.badge #msg-i{width:clamp(170px,42vh,340px);margin-bottom:-4px}#msg.badge{top:43%}
+@media(max-height:500px){#msg.badge #msg-i{width:176px}#msg.badge{top:56%}}
+@media(max-aspect-ratio:3/4){#msg.badge #msg-i{width:230px}#msg.badge{top:49%}}

@@ -87,7 +87,7 @@
   const plus = n => S.free ? '' : ` · +${n} s on the clock`; const tight = () => Math.max(.5, 1 - S.done * .03) * LV.time; // bonuses shrink as the shift goes on
   const take = s => {
     const far = 150 + Math.min(S.done, 8) * 28; const c = G.homes.map(h => ({ h, d: plan(s.x, s.z, 0, P.h, h).len })).filter(o => o.d > 110), w = c.filter(o => o.d > far * .75 && o.d < far * 2.1), o = pick(w.length ? w : c);
-    const T = (o.d / 10.5 + 9) * LV.time; S.order = { shop: s, to: o.h, d: o.d, T, left: T }; S.food = 1; S.lastShop = s; const add = Math.round((o.d / 22 + 4) * tight()); S.clock += add; S.clockUp = 1; aim(); G.audio.pickup(); $('o-img').src = G.dishArt(s.dish); say(s.dish[0].toUpperCase() + s.dish.slice(1), `To ${o.h.where}` + plus(add), 3, 'food', G.dishArt(s.dish));
+    const T = (o.d / 10.5 + 9) * LV.time; S.order = { shop: s, to: o.h, d: o.d, T, left: T }; S.food = 1; S.lastShop = s; const add = Math.round((o.d / 22 + 4) * tight()); S.clock += add; S.clockUp = 1; aim(); G.audio.pickup(); $('o-img').src = G.dishArt(s.dish); say(s.dish[0].toUpperCase() + s.dish.slice(1), `To ${o.h.where}` + plus(add), 3, G.ownDish(s.dish) ? 'food badge' : 'food', G.dishArt(s.dish));
   };
   G.price = (o, food, combo) => { const f = clamp(o.left / o.T, 0, 1), base = o.shop.base + o.d * .4, speed = Math.round(base * 2 * f); return { f, base: Math.round(base), speed, mult: 1 + combo * .5, total: Math.round((base + speed) * (.4 + .6 * food) * (1 + combo * .5)) }; };
   const drop = () => {
@@ -207,6 +207,7 @@
   $('go').onclick = () => depart(false); $('free').onclick = () => depart(true); $('play').onclick = () => show('map'); $('back').onclick = () => show('start');
   $('menu').onclick = () => { clearI(); S.mode = 'title'; document.body.dataset.mode = 'title'; S.order = null; aim(); choose(chosen); show('map'); };
   let going = null; try { going = sessionStorage.getItem('altoque-go'); sessionStorage.removeItem('altoque-go'); } catch {} $('r-name').textContent = LV.name; $('ride').textContent = going === 'free' ? 'Start free ride' : 'Start shift'; $('ride').onclick = () => begin(going === 'free'); $('r-back').onclick = () => show('map');
+  G.loadDishes(G.shops.map(s => s.dish));
   choose(chosen); show(going ? 'ready' : 'start');
   { // the player's own start picture, if there is one in skins/
     const tall = innerHeight > innerWidth, tries = [...(tall ? ['start-tall.jpg', 'start-tall.png'] : []), 'start.jpg', 'start.png'], next = () => { const n = tries.shift(); if (!n) return; const i = new Image(); i.onload = () => { $('cover').style.backgroundImage = `url(skins/${n})`; document.body.classList.add('art'); if (document.body.dataset.screen === 'start') covered = true; }; i.onerror = next; i.src = 'skins/' + n; }; if (!going) next(); }

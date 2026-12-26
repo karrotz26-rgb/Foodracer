@@ -6,3 +6,9 @@ Drop images here and push. Use JPG or PNG.
 - `start-tall.jpg` (or `.png`): optional version for a phone held upright, about 1350 x 2400.
 
 When there is a start image, the game hides its own title, so put the title in your picture.
+
+## Dishes
+
+`dishes/<name>.png`, square with a transparent background, 640 x 640. The name is the dish in lower case without accents, for example `dishes/ceviche-mixto.png` or `dishes/causa-limena.png`. Dishes without a picture keep the painted one.
+
+If the background isn't transparent, `python3 tools/cutout.py picture.png skins/dishes/<name>.png` cuts out artwork that has a closed dark outline.
