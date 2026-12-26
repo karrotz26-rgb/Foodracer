@@ -4,7 +4,7 @@ A first-person arcade delivery game set in Lima, with five districts: Barranco a
 
 ## Play
 
-Open `index.html` in a browser. There is nothing to install or build.
+Open `index.html` in a browser. There is nothing to install or build. Opened straight from a folder, the game uses its built-in motorcycle and adverts; the pictures in `skins/` need a web server, such as GitHub Pages or `python3 -m http.server`.
 
 | Action | Keyboard | Gamepad | Touch |
 | --- | --- | --- | --- |

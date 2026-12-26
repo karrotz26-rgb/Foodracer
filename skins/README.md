@@ -12,3 +12,9 @@ When there is a start image, the game hides its own title, so put the title in y
 `dishes/<name>.png`, square with a transparent background, 640 x 640. The name is the dish in lower case without accents, for example `dishes/ceviche-mixto.png` or `dishes/causa-limena.png`. Dishes without a picture keep the painted one.
 
 If the background isn't transparent, `python3 tools/cutout.py picture.png skins/dishes/<name>.png` cuts out artwork that has a closed dark outline.
+
+`python3 tools/import_dishes.py <folder> skins/dishes` trims and resizes a folder of badges that are already transparent.
+
+## Motorcycle
+
+`bike.webp`: the handlebars seen by the rider, 2048 x 1152 with a transparent background and see-through mirror glass. The game adds the reflections, speedometer and phone at positions set in `js/cockpit.js` (`drawnBike`), so a new drawing should keep the same layout.

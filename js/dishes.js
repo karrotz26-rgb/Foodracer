@@ -55,8 +55,8 @@
   G.dishNames = () => Object.keys(D);
   G.dishCanvas = name => { if (done[name]) return done[name]; const v = document.createElement('canvas'); v.width = v.height = 320; c = v.getContext('2d'); seed = 7 + [...name].reduce((s, k) => s * 31 + k.charCodeAt(0) & 0xffffff, 1); (D[name] || (() => { plate(); lettuce(160, 160, 9, 50); }))(); return done[name] = v; };
   // a picture in skins/dishes/ replaces the painting; its name is the dish without accents
-  const own = {}; G.dishFile = name => 'skins/dishes/' + name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.png';
-  G.loadDishes = names => names.forEach(n => { const i = new Image(); i.onload = () => { own[n] = i.src; }; i.src = G.dishFile(n); });
+  const own = {}, pics = {}; G.dishPic = name => pics[name] || G.dishCanvas(name); G.dishFile = name => 'skins/dishes/' + name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.png';
+  G.loadDishes = names => names.forEach(n => { const i = new Image(); i.onload = () => { own[n] = i.src; if (location.protocol !== 'file:') { pics[n] = i; G.redrawAds?.(); } }; i.src = G.dishFile(n); });
   G.ownDish = name => !!own[name];
   G.dishArt = name => own[name] || (urls[name] ||= G.dishCanvas(name).toDataURL('image/png'));
 }

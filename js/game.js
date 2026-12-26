@@ -168,11 +168,12 @@
     if (frame % 12 === 1) G.cullDetail(P.x, P.z, [70, 105, 150][Q]);
     // cockpit
     C.bars.rotation.set(P.pitch * .15, -P.steer * .24, -P.lean * .08); C.pivot.position.set(sx * .3, -.36 + rough * 1.2 + kick * .06 + sy * .3, -.66); C.pivot.rotation.z = -P.lean * .1; C.needle.rotation.z = -(.75 + clamp(Math.abs(moving) * 3.6 / 120, 0, 1.03) * 1.5) * Math.PI + rough * 4; C.turboLamp.color.copy(P.boost ? LAMP1 : LAMP0); C.charm.rotation.z = lerp(C.charm.rotation.z, P.lean * .7 + Math.sin(S.t * 5) * .06 * Math.min(1, moving / 8), Math.min(1, dt * 6)); C.charm.rotation.x = lerp(C.charm.rotation.x, clamp(-moving * .012 + (I.brake && moving > 2 ? .5 : 0), -.5, .5) + rough * 12, Math.min(1, dt * 6)); C.sun.position.set(SUN.x * Math.cos(P.h) + SUN.z * Math.sin(P.h), SUN.y, -SUN.x * Math.sin(P.h) + SUN.z * Math.cos(P.h));
+    C.pose?.(P.lean, P.steer, rough, kick, sx, sy, cam.aspect);
     phoneT -= dt; if (phoneT <= 0 && T) { phoneT = .1; const o = S.order; G.drawPhone(C.screen, { P, route, target: T, shops: G.shops, order: o, frac: o ? o.left / o.T : 1, color: o ? '#0fa384' : '#e0336c', label: o ? T.where : T.name, dist: Math.round(routeLen / 10) * 10 + ' m' }); C.pt.needsUpdate = true; }
     if (Q > 1 && frame % 2 === 0) { rear.position.copy(cam.position); rear.rotation.set(-.03, -P.h + Math.PI, 0); R.shadowMap.autoUpdate = false; R.setRenderTarget(C.rt); R.clear(); R.render(scene, rear); R.setRenderTarget(null); R.shadowMap.autoUpdate = true; }
     if (Q < 2) { R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = frame % 2 === 0 || frame < 3; } // phones refresh shadows every other frame
     rush = lerp(rush, P.boost ? 1 : 0, Math.min(1, dt * 7));
-    if (inkOn) INK.draw(scene, cam, C.scene, C.cam, { t: S.t, rush, hit: shake }); else { R.clear(); R.render(scene, cam); R.clearDepth(); R.render(C.scene, C.cam); } hud(dt);
+    if (inkOn) INK.draw(scene, cam, C.scene, C.cam, { t: S.t, rush, hit: shake, art: C.artOn }); else { R.clear(); R.render(scene, cam); R.clearDepth(); R.render(C.scene, C.cam); } hud(dt);
   };
   const put = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; };
   const hud = dt => {
@@ -207,7 +208,7 @@
   $('go').onclick = () => depart(false); $('free').onclick = () => depart(true); $('play').onclick = () => show('map'); $('back').onclick = () => show('start');
   $('menu').onclick = () => { clearI(); S.mode = 'title'; document.body.dataset.mode = 'title'; S.order = null; aim(); choose(chosen); show('map'); };
   let going = null; try { going = sessionStorage.getItem('altoque-go'); sessionStorage.removeItem('altoque-go'); } catch {} $('r-name').textContent = LV.name; $('ride').textContent = going === 'free' ? 'Start free ride' : 'Start shift'; $('ride').onclick = () => begin(going === 'free'); $('r-back').onclick = () => show('map');
-  G.loadDishes(G.shops.map(s => s.dish));
+  G.loadDishes([...new Set([...G.shops.map(s => s.dish), ...(G.adDishes || [])])]);
   choose(chosen); show(going ? 'ready' : 'start');
   { // the player's own start picture, if there is one in skins/
     const tall = innerHeight > innerWidth, tries = [...(tall ? ['start-tall.jpg', 'start-tall.png'] : []), 'start.jpg', 'start.png'], next = () => { const n = tries.shift(); if (!n) return; const i = new Image(); i.onload = () => { $('cover').style.backgroundImage = `url(skins/${n})`; document.body.classList.add('art'); if (document.body.dataset.screen === 'start') covered = true; }; i.onerror = next; i.src = 'skins/' + n; }; if (!going) next(); }
