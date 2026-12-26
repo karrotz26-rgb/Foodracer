@@ -1,6 +1,16 @@
 // Shared helpers: seeded random, colours, and a geometry builder that merges
 // thousands of small pieces into a few meshes per map chunk.
 window.G = {};
+// A phone held upright gets the whole page drawn a quarter turn round, so the game is always
+// landscape, also with the phone's rotation lock on. G.view() is the size after turning.
+{
+  const root = document.documentElement, turn = () => {
+    const w = innerWidth, h = innerHeight; G.turned = matchMedia('(pointer:coarse)').matches && h > w && w < 600;
+    root.classList.toggle('turned', G.turned); root.style.setProperty('--w', h + 'px'); root.style.setProperty('--h', w + 'px');
+  };
+  G.view = () => G.turned ? { w: innerHeight, h: innerWidth } : { w: innerWidth, h: innerHeight };
+  addEventListener('resize', turn); turn();
+}
 {
   THREE.ColorManagement.enabled = false; // colours are converted by hand in G.col
 

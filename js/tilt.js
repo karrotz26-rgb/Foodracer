@@ -1,7 +1,7 @@
 // Steering by tilting the phone like a steering wheel. Works in portrait and landscape.
 {
   const T = G.tilt = { on: false, zero: 0, raw: null, sens: 1, last: 0 };
-  const LEVELS = [['Gentle', 34], ['Normal', 25], ['Quick', 17]], RAD = Math.PI / 180, angle = () => screen.orientation?.angle ?? window.orientation ?? 0;
+  const LEVELS = [['Gentle', 34], ['Normal', 25], ['Quick', 17]], RAD = Math.PI / 180, angle = () => G.turned ? 90 : screen.orientation?.angle ?? window.orientation ?? 0;
   try { const s = localStorage.getItem('altoque-tilt'); if (s !== null) T.sens = G.clamp(+s || 0, 0, 2); } catch {}
   let askedAngle = null, perms = null, hosted = !!window.claude?.use;
 

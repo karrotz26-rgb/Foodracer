@@ -1,12 +1,19 @@
 <!DOCTYPE html>
-<html lang="en" data-art="b099bb49">
+<html lang="en" data-art="79c0d20d">
 <head>
 <meta charset="utf-8">
 <title>¡Al Toque!</title>
 <meta name="claude:search" content="¡Al Toque! is a 3D arcade driving game. You ride a small motorcycle in first person through Barranco at sunset, Miraflores on a busy morning, central Lima at night, misty Surco, or San Isidro at dusk, picking up food and racing it to customers. Faster deliveries score more. Has a timed shift and a free ride with no clock, traffic, cliff jumps, a phone map on the handlebars, keyboard, tilt, touch and gamepad controls. Opens on a start screen, then a comic map of Lima to choose a district. Also: motorbike food delivery racing game, courier, moto.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Permanent+Marker&family=Barlow+Semi+Condensed:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=db65c06c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="¡Al Toque!">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#150a26">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="skins/icon.png?v=801f46f2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Barlow+Semi+Condensed:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css?v=7753732e">
 </head>
 <body data-mode="title">
 <canvas id="c" tabindex="-1" aria-label="View over the handlebars of a delivery motorcycle in Barranco"></canvas>
@@ -65,10 +72,10 @@
   <ul class="tkeys"><li id="steer-hint">Drag on the left to steer.</li><li>The throttle is automatic. Brake to stop inside the light.</li></ul>
   <button id="done" class="big">Done</button>
 </section>
-<div id="loading"><img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()">Warming up the engine…</div>
+<div id="loading"><img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()"><span id="loading-t">Warming up the engine…</span></div>
 
 <script src="vendor/three.min.js?v=a13f10ad"></script>
-<script src="js/core.js?v=29b729e2"></script>
+<script src="js/core.js?v=7fefde18"></script>
 <script src="js/levels.js?v=f7022e49"></script>
 <script src="js/miraflores.js?v=5685964f"></script>
 <script src="js/lima.js?v=df969104"></script>
@@ -86,9 +93,9 @@
 <script src="js/life.js?v=02e17478"></script>
 <script src="js/music.js?v=e2d87858"></script>
 <script src="js/audio.js?v=67637cd2"></script>
-<script src="js/tilt.js?v=75e68c9b"></script>
+<script src="js/tilt.js?v=e9e76ae0"></script>
 <script src="js/comic.js?v=042f5f68"></script>
 <script src="js/map.js?v=b1424232"></script>
-<script src="js/game.js?v=d46d93ac"></script>
+<script src="js/game.js?v=0a978de9"></script>
 </body>
 </html>

@@ -1,0 +1,12 @@
+{
+  "name": "¡Al Toque!",
+  "short_name": "¡Al Toque!",
+  "description": "A Lima delivery game",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#150a26",
+  "theme_color": "#150a26",
+  "icons": [{ "src": "skins/icon.png", "sizes": "512x512", "type": "image/png" }]
+}
