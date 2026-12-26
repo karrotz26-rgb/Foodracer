@@ -102,7 +102,7 @@
     const img = new Image(); img.onload = () => {
       const D = .7, view = 2 * Math.tan(35 * Math.PI / 180) * D, g = new THREE.Group(), turn = new THREE.Group(), at = (x, y) => [x - 680, 382 - y], shade = G.level.night ? (G.level.id === 'lima' ? '#8d86a8' : '#b9b2cc') : G.level.dry ? '#e4e8ea' : '#ffffff';
       const flat = (map, o = {}) => new THREE.MeshBasicMaterial({ map, toneMapped: false, color: G.col(shade), ...o }), tex = c => { const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; }, put = (geo, mat, x, y, z, p = turn) => { const m = new THREE.Mesh(geo, mat), [a, b] = at(x, y); m.position.set(a, b, z); p.add(m); return m; };
-      const bt = new THREE.Texture(img); bt.encoding = THREE.sRGBEncoding; bt.anisotropy = 4; bt.needsUpdate = true; const bike = put(new THREE.PlaneGeometry(1360, 765), flat(bt, { transparent: true, alphaTest: .4 }), 680, 382.5, 0); bike.renderOrder = 1;
+      const bt = new THREE.Texture(img); bt.encoding = THREE.sRGBEncoding; bt.anisotropy = 4; bt.needsUpdate = true; const bike = put(new THREE.PlaneGeometry(965 * img.width / img.height, 965), flat(bt, { transparent: true, alphaTest: .4 }), 680, 482.5, 0); bike.renderOrder = 1;
       // mirror glass sits behind the drawn frames
       const G6 = [[66, 280], [98, 243], [206, 238], [243, 260], [280, 299], [272, 332], [200, 365], [104, 341]], glass = []; for (const right of [0, 1]) { const p = G6.map(([x, y]) => at(right ? 1365 - x : x, y)), sh = new THREE.Shape(p.map(q => new THREE.Vector2(...q))), geo = new THREE.ShapeGeometry(sh), uv = geo.attributes.uv, xs = p.map(q => q[0]), ys = p.map(q => q[1]), x0 = Math.min(...xs), w = Math.max(...xs) - x0, y0 = Math.min(...ys), h = Math.max(...ys) - y0; for (let i = 0; i < uv.count; i++) { const u = (geo.attributes.position.getX(i) - x0) / w; uv.setXY(i, 1 - (right ? u * .6 : u * .6 + .4), .12 + (geo.attributes.position.getY(i) - y0) / h * .76); } const m = new THREE.Mesh(geo, sky); m.position.z = -4; turn.add(m); glass.push(m); }
       const live = new THREE.MeshBasicMaterial({ map: mm.map, color: 0xd8d8d8 }), old = C.mirrors; let on = glass[0].material !== sky; C.mirrors = v => { on = v; old.call(C, v); glass.forEach(m => m.material = v ? live : sky); }; C.mirrors(!!C.mirrorsOn);
@@ -117,7 +117,7 @@
         const px = 744, py = 418, w = 112, h = 196; put(new THREE.PlaneGeometry(w, h), flat(tex(c), { transparent: true, alphaTest: .4 }), px, py, 6); const k = w / 320; put(new THREE.PlaneGeometry(246 * k, 412 * k), new THREE.MeshBasicMaterial({ map: pt, toneMapped: false }), px, py - (280 - 238) * k, 7); }
 
       g.add(turn); g.position.z = -D; C.scene.add(g); C.pivot.visible = false; C.artOn = true;
-      C.pose = (lean, steer, rough, kick, sx, sy, aspect) => { const s = Math.min(.88 * view / 765, 1.1 * aspect * view / 1360); g.scale.setScalar(s); g.position.set(sx * .3, -view / 2 + 382 * s - .035 * view + rough * 1.2 + kick * .05 + sy * .3, -D); g.rotation.z = -lean * .085; turn.rotation.y = -steer * .2; turn.position.x = steer * 14; };
+      C.pose = (lean, steer, rough, kick, sx, sy, aspect) => { const s = Math.min(.88 * view / 765, 1.1 * aspect * view / 1360); g.scale.setScalar(s); g.position.set(sx * .3, -view / 2 + 382 * s - .06 * view + rough * 1.2 + kick * .05 + sy * .3, -D); g.rotation.z = -lean * .085; turn.rotation.y = -steer * .2; turn.position.x = steer * 14; };
     }; img.src = 'skins/bike.webp';
   };
 
