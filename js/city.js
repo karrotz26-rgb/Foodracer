@@ -97,6 +97,7 @@
     const L = new G.Builder(lam({ map: G.grainTex }));                     // land
     const K = new G.Builder(lam({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); // paint
     const S = new G.Builder(new THREE.MeshBasicMaterial({ map: G.signTex, vertexColors: true }));
+    const M = new G.Builder(lam({ map: G.paintMurals() })); let mural = 0;
     const lots = [], wires = [], posts = [], walks = [{ x0: CLIFF + 1.6, x1: -196.6, z0: -320, z1: 19 }, { x0: CLIFF + 1.6, x1: -196.6, z0: 41, z1: 290 }, { x0: -336, x1: -311, z0: -310, z1: 285, y: LOW, beach: true }];
     const ASPH = '#5b5a60', PAVE = '#b9aa95', SAND = '#d9bd8c';
 
@@ -136,8 +137,8 @@
       const f = G.facades[i], h = f.h * rand(.94, 1.1) * tall, cx = x - nx * dep / 2, cz = z - nz * dep / 2;
       const bw = nx ? dep : w, bd = nx ? w : dep;
       P.add('box', cx, h / 2, cz, bw - .1, h, bd - .1, f.side);
-      panel(F, x, .1, z, nx, nz, w - .08, h, f.uv, pick(['#ffffff', '#fff2e4', '#f2f2ea', '#ffe9dc']));
-      if (corner) { const sx = nz ? corner : 0, sz = nx ? corner : 0; panel(F, sx ? x + sx * w / 2 : cx, .1, sz ? z + sz * w / 2 : cz, sx, sz, dep - .08, h, f.uv); }
+      const tint = pick(['#ffffff', '#fff2e4', '#f2f2ea', '#ffe9dc']), [B, uv] = f.mural ? [M, G.muralUV(mural++)] : [F, f.uv]; panel(B, x, .1, z, nx, nz, w - .08, h, uv, f.mural ? '#ffffff' : tint);
+      if (corner) { const sx = nz ? corner : 0, sz = nx ? corner : 0; panel(B, sx ? x + sx * w / 2 : cx, .1, sz ? z + sz * w / 2 : cz, sx, sz, dep - .08, h, f.mural ? G.muralUV(mural++) : f.uv); }
       P.add('box', x + nx * .18, h + .1, z + nz * .18, nx ? .7 : w, .35, nx ? w : .7, f.trim);
       if (f.h > 8 && f.h < 10) { // balcony
         const y = h * .47, bx = x + nx * .6, bz = z + nz * .6, W = Math.min(w * .5, 5.5);
@@ -215,7 +216,9 @@
     for (let i = 0; i < 26; i++) { const z = 21.6 + (i + .5) * .646; P.add('box', BR.x, G.ground(BR.x, clamp(z, 22.01, 37.99), 0) - .12, z, BR.w, .2, .6, i % 2 ? '#8a5a34' : '#7a4d2b'); }
     for (const s of [-1, 1]) { const x = BR.x + s * BR.w / 2; for (let i = 0; i <= 10; i++) { const z = 22 + i * 1.6, y = .55 * Math.cos((z - 30) / 16 * Math.PI); P.add('box', x, y + .7, z, .14, 1.3, .14, '#5a3820'); if (i < 10) { P.add('box', x, y + 1.3, z + .8, .16, .12, 1.65, '#6b4226'); P.add('box', x, y + .7, z + .8, .06, .08, 1.9, '#6b4226', 0, .6); P.add('box', x, y + .7, z + .8, .06, .08, 1.9, '#6b4226', 0, -.6); } } P.add('box', x - s * .5, -.8, 30, .4, .7, 16, '#5a3820'); G.solid(x - .1, x + .1, 22, 38, -1, 1.6); lamp(x + s * .6, 20.8); lamp(x + s * .6, 39.2); }
     for (const z of [22.2, 37.8]) { wall(CLIFF, BR.x - 3.2, z, z); wall(BR.x + 3.2, RAV.x0, z, z); }
-    for (let i = 0; i < 46; i++) { const x = rand(CLIFF + 4, -46), s = rnd() < .5 ? 22.4 : 37.6, top = G.ground(x, 30, -20); if (Math.abs(x - BR.x) < 4) continue; for (let k = 0; k < 4; k++) P.add('ball', x + rand(-1.2, 1.2), rand(top + 1, -.2), s, rand(1, 2), rand(1, 1.8), .9, pick(['#4b7a35', '#5c8a3c', '#d61f7c', '#e23a92'])); }
+    for (let i = 0; i < 46; i++) { const x = rand(CLIFF + 4, -46), s = rnd() < .5 ? 22.4 : 37.6, top = G.ground(x, 30, -20); if (Math.abs(x - BR.x) < 4) continue; const over = [[-88, 1, 8.4], [-124, 0, 11], [-142, 1, 12.5], [-160, 0, 14], [-180, 1, 15], [-197, 0, 15.5]].some(m => (s < 30) === !!m[1] && Math.abs(x - m[0]) < m[2] / 2 + 1.6), put = over ? () => {} : (...a) => P.add(...a); /* keep the murals clear */ for (let k = 0; k < 4; k++) put('ball', x + rand(-1.2, 1.2), rand(top + 1, -.2), s, rand(1, 2), rand(1, 1.8), .9, pick(['#4b7a35', '#5c8a3c', '#d61f7c', '#e23a92'])); }
+    // big murals on the walls of the Bajada, clear of the bushes and the bridge
+    [[-88, 1, 8.4], [-124, 0, 11], [-142, 1, 12.5], [-160, 0, 14], [-180, 1, 15], [-197, 0, 15.5]].forEach(([x, north, w], i) => { const y = G.ground(x + w / 2, 30, -20) + .35, h = Math.min(w * .664, -y - .5); panel(M, x, y, north ? 22.62 : 37.38, 0, north ? 1 : -1, h / .664, h, G.muralUV([3, 0, 2, 4, 1, 5][i])); });
     for (let x = -50; x > CLIFF; x -= 22) lamp(x, x % 44 ? 23.4 : 36.6, G.ground(x, 30, -20));
 
     // ---------- malecon promenade ----------
@@ -290,7 +293,7 @@
     G.walks = walks;
     G.fork(() => row(10, -40.5, 10, 8, -1, 0, 13)); // houses where the church used to stand
     G.fork(() => G.decorate({ P, K, S, lots, blocks, panel, far, scene }));
-    P.build(scene); F.build(scene, false); L.build(scene, false); K.build(scene, false); S.build(scene, false, false);
+    P.build(scene); M.build(scene, false); F.build(scene, false); L.build(scene, false); K.build(scene, false); S.build(scene, false, false);
     G.signTex.needsUpdate = true;
   };
 

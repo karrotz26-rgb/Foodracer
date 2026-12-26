@@ -61,6 +61,7 @@ The game is drawn as a printed comic: ink lines, halftone dots and misaligned co
 - `js/cockpit.js`: motorcycle, gloves, gauge, mirrors, phone map
 - `js/people.js`: characters and their walk
 - `js/detail.js`: street detail, food carts, birds, paragliders
+- `js/murals.js`: six original murals for Barranco
 - `js/places.js`: billboards, the 28 de Julio crossings, the Jorge Chávez market
 - `js/life.js`: traffic, pedestrians, breakables
 - `js/audio.js`: engine and effects, all synthesised
