@@ -51,7 +51,8 @@
     'croissants': () => { board('#c9995a'); for (const [x, y, r, s] of [[116, 128, -.4, 1], [212, 142, .5, .95], [150, 216, .1, .95]]) { c.save(); c.translate(x, y); c.rotate(r); c.scale(s, s); for (let i = 0; i < 7; i++) { const a = Math.PI * (1.08 + i / 6 * .84), w = [13, 21, 27, 30, 27, 21, 13][i]; ell(Math.cos(a) * 52, Math.sin(a) * 52 + 34, 17, w, i % 2 ? '#d8902c' : '#e5a540', a + Math.PI / 2 + Math.PI / 2); } c.restore(); } spread(30, 118, (x, y) => ell(x, y, 4, 2, '#e8b04a', R(3), null)); },
     'steak tartare': () => { plate('#fbf7ee', '#33363d'); dot(150, 162, 63, '#a8242c'); spread(120, 58, (x, y) => ell(x, y, 6, 4, any(['#c8343c', '#8f1a24', '#d84a50']), R(3), null), 150, 162); dot(150, 158, 26, '#f7a81c', '#c87a10'); shine(141, 149, 8, 4, -.5, .8); spread(11, 54, (x, y) => dot(x, y, 5, '#5f7a3a'), 150, 162); for (let i = 0; i < 4; i++) rect(244 - i * 5, 106 + i * 35, 66, 25, '#d8a05a', .3, 6); spread(7, 88, (x, y) => leaf(x, y, .8)); }
   };
-  const done = {};
+  const done = {}, urls = {};
   G.dishNames = () => Object.keys(D);
-  G.dishArt = name => { if (done[name]) return done[name]; const v = document.createElement('canvas'); v.width = v.height = 320; c = v.getContext('2d'); seed = 7 + [...name].reduce((s, k) => s * 31 + k.charCodeAt(0) & 0xffffff, 1); (D[name] || (() => { plate(); lettuce(160, 160, 9, 50); }))(); return done[name] = v.toDataURL('image/png'); };
+  G.dishCanvas = name => { if (done[name]) return done[name]; const v = document.createElement('canvas'); v.width = v.height = 320; c = v.getContext('2d'); seed = 7 + [...name].reduce((s, k) => s * 31 + k.charCodeAt(0) & 0xffffff, 1); (D[name] || (() => { plate(); lettuce(160, 160, 9, 50); }))(); return done[name] = v; };
+  G.dishArt = name => (urls[name] ||= G.dishCanvas(name).toDataURL('image/png'));
 }

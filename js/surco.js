@@ -21,7 +21,7 @@ G.PLANS.surco = () => {
   return {
     nodes, edges, ring: { ...RING, order: ['rn', 'rb', 'rs'].reverse(), w: 13, n: 'Óvalo Higuereta', plain: true }, ramps: [-345, 318], coast: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5'], start: ['c4', 'c3', .25], river: true, dry: true,
     cells: { body: [0, 1, 2, 3], base: [4, 5, 6, 7], house: [8, 9, 10, 11, 12, 13, 14, 15] },
-    zones: [{ at: [-148, -285], kind: 'amistad' }, { at: [-48, -270], kind: 'loma' }, { at: [185, 245], kind: 'mall' }],
+    zones: [{ at: [-148, -285], kind: 'amistad' }, { at: [-48, -270], kind: 'loma' }, { at: [185, 245], kind: 'mall' }, { at: [196, -262], kind: 'mercado' }],
     kicks: [[-203, 255, -1, 0], [-203, 130, -1, 0], [-203, -10, -1, 0], [-203, -160, -1, 0], [-289, -200, 0, -1], [-311, 160, 0, 1], [-289, 60, 0, -1], [0, 0, 0, 0, 'm1', 'v1', .5], [0, 0, 0, 0, 'c3', 'a2', .5], [0, 0, 0, 0, 's2', 's3', .5], [0, 0, 0, 0, 'x', 'v1', .5], [0, 0, 0, 0, 'h1', 'a1', .5]],
     tall: (x, z) => z > 270 ? .7 : x > 215 ? .6 : Math.abs(z + 185) < 45 ? .42 : .1,
     low: [-270, -110, 40, 220], lowName: 'Panamericana Sur', lowOff: 11, prom: [[-285, 'Parque de la Amistad'], [-130], [10], [160], [255]],
@@ -74,6 +74,8 @@ G.buildSurco = c => {
   G.trench(c, { gantries: [-255, -70, 130], bridges: [], wall: '#a9a49a' });
   { const z = -232; P.add('box', CLIFF - 62, -.9, z, 125, 1.6, 15, '#b9bbb7'); L.flat(CLIFF - 124, CLIFF, z - 7, z + 7, -.06, '#5d5e64'); for (const s of [-1, 1]) P.add('box', CLIFF - 62, .5, z + s * 7.3, 125, 1.1, .3, '#cfd1cc'); for (const x of [-222, -281, -320]) P.add('box', x, LOW / 2 - 1, z, 2, -LOW, 11, '#a9aba8'); }
   L.flat(-1100, -326, -800, 800, LOW + 4, '#8f9478'); for (let i = 0; i < 150; i++) { const x = rand(-470, -336), z = rand(-380, 360), h = rand(5, 11); if (Math.abs(z + 232) < 12) continue; P.add('box', x, LOW + 4 + h / 2, z, rand(9, 15), h, rand(9, 15), pick(['#d8d2c4', '#c4a98c', '#b9b4a8', '#e2ddd0'])); if (i % 2) for (let k = 0; k < 3; k++) P.add('ball', x + rand(-9, 9), LOW + 7, z + rand(-9, 9), 4, 4, 4, pick(['#4b7a35', '#3f6b30'])); } for (const [x, z, w, h] of [[-640, -160, 460, 130], [-700, 200, 420, 170], [-600, 420, 300, 90]]) P.add('ball', x, LOW, z, w, h, 380, '#8a7f70');
+
+  G.buildMercado(c);
 
   // watchmen's booths with barriers, a Surco habit
   let n = 0; for (const l of lots) { if (n > 16 || rnd() > .06 || l.tower || G.shops.some(s => hyp(s.lot.x - l.x, s.lot.z - l.z) < 14) || G.homes.some(s => hyp(s.px - l.x, s.pz - l.z) < 7)) continue; n++; const x = l.x + l.nx * 1.2, z = l.z + l.nz * 1.2, h = -Math.atan2(l.nx, -l.nz); P.add('box', x, 1.35, z, 1.3, 2.4, 1.3, '#e9e6dc', h); P.add('box', x, 1.7, z, 1.36, .8, 1.36, '#2b3f4a', h); P.add('box', x, 2.65, z, 1.8, .16, 1.8, '#2f6b4a', h); G.solidSeg(x, z, x, z, .8, -1, 3); G.placePerson(D, x + l.nz * 1.5, .15, z - l.nx * 1.5, Math.atan2(l.nx, -l.nz), 'man'); }

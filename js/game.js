@@ -28,7 +28,7 @@
     #include <encodings_fragment>
     }` })); sea.position.set(-1090, G.LOW - .55, 0); scene.add(sea); sea.visible = !LV.dry;
   // garua: Lima's fine drizzle, a box of short streaks that follows the rider
-  const RAIN = 420, rain = LV.drizzle && new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(RAIN * 6), 3)), new THREE.LineBasicMaterial({ color: G.col('#e4eaec'), transparent: true, opacity: .32, fog: false })), drops = rain && Array.from({ length: RAIN }, () => [Math.random() * 24, Math.random() * 11, Math.random() * 24]); if (rain) { rain.frustumCulled = false; scene.add(rain); }
+  const RAIN = 420, rain = LV.drizzle && new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(RAIN * 6), 3)), new THREE.LineBasicMaterial({ color: G.col('#e4eaec'), transparent: true, opacity: .32, fog: false, depthWrite: false })), drops = rain && Array.from({ length: RAIN }, () => [Math.random() * 24, Math.random() * 11, Math.random() * 24]); if (rain) { rain.frustumCulled = false; scene.add(rain); }
   const stepRain = dt => { const a = rain.geometry.attributes.position, m = (v, n) => ((v % n) + n) % n, x0 = cam.position.x - 12, y0 = cam.position.y - 3, z0 = cam.position.z - 12; drops.forEach((d, i) => { d[1] -= dt * 5; const x = x0 + m(d[0] - x0, 24), y = y0 + m(d[1] - y0, 11), z = z0 + m(d[2] - z0, 24), k = .012; a.setXYZ(i * 2, x, y, z); a.setXYZ(i * 2 + 1, x + P.vx * k + .02, y + .13, z + P.vz * k); }); a.needsUpdate = true; };
   G.buildCity(scene); G.initLife(scene);
   const head = LV.night && new THREE.SpotLight(G.col('#ffe6bc'), 3.4, 62, .5, .75, 1.1); if (head) scene.add(head, head.target); // our own headlamp
