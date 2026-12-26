@@ -1,12 +1,12 @@
 // All sound is synthesised: engine, horns, crashes. The band is in music.js.
 {
-  let ac, out, music, eng, eng2, ef, eg, skid, wind, noise, timer, muted = false;
+  let ac, out, music, eng, eng2, ef, eg, skid, wind, noise, timer, muted = false, tuneOn = true;
   const A = G.audio = {
     start() {
       if (ac) { ac.resume(); return; }
       try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
       out = ac.createGain(); out.gain.value = muted ? 0 : .7; const cp = ac.createDynamicsCompressor(); out.connect(cp).connect(ac.destination);
-      music = ac.createGain(); music.gain.value = .5; music.connect(out);
+      music = ac.createGain(); music.gain.value = tuneOn ? .5 : 0; music.connect(out);
       const b = noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       eng = ac.createOscillator(); eng.type = 'sawtooth'; eng2 = ac.createOscillator(); eng2.type = 'square'; ef = ac.createBiquadFilter(); ef.type = 'lowpass'; eg = ac.createGain(); eg.gain.value = 0; eng.connect(ef); eng2.connect(ef); ef.connect(eg).connect(out); eng.start(); eng2.start();
       const loop = (f, q) => { const s = ac.createBufferSource(); s.buffer = b; s.loop = true; const k = ac.createBiquadFilter(); k.type = 'bandpass'; k.frequency.value = f; k.Q.value = q; const g = ac.createGain(); g.gain.value = 0; s.connect(k).connect(g).connect(out); s.start(); return g; };
@@ -15,6 +15,7 @@
     },
     set(speed, gas, drift, on) { if (!ac) return; const t = ac.currentTime, f = 38 + Math.min(speed, 34) * 3.6 + gas * 14; eng.frequency.setTargetAtTime(f, t, .06); eng2.frequency.setTargetAtTime(f * .503, t, .06); ef.frequency.setTargetAtTime(260 + speed * 22 + gas * 500, t, .08); eg.gain.setTargetAtTime(on ? .07 + gas * .05 : 0, t, .08); skid.gain.setTargetAtTime(on && drift ? .16 : 0, t, .05); wind.gain.setTargetAtTime(on ? speed * speed * .00018 : 0, t, .1); },
     mute() { muted = !muted; if (out) out.gain.value = muted ? 0 : .7; return muted; },
+    tune(on) { tuneOn = on; if (music) music.gain.value = on ? .5 : 0; },
     hush(on) { if (!ac) return; on ? ac.suspend() : ac.resume(); },
     horn() { tone(620, .22, 'square', .1); tone(780, .22, 'square', .08); },
     honk(d, big) { const v = .1 / (1 + d * .12); tone(big ? 210 : 380, .35, 'sawtooth', v * 1.5); tone(big ? 262 : 480, .35, 'sawtooth', v); },

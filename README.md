@@ -66,6 +66,8 @@ The game is drawn as a printed comic: ink lines, halftone dots and misaligned co
 - `js/audio.js`: engine and effects, all synthesised
 - `js/music.js`: the band: festejo, salsa, cumbia, merengue and cha-cha-cha, all original
 - `js/dishes.js`: a painting of every dish
+- `js/map.js`: the comic map for choosing a district
+- `skins/`: your own images, such as the start screen
 - `js/tilt.js`: tilt steering and motion permission
 - `js/game.js`: riding physics, orders, scoring, HUD, input
 

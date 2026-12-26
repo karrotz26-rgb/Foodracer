@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>¡Al Toque!</title>
-<meta name="claude:search" content="¡Al Toque! is a 3D arcade driving game. You ride a small motorcycle in first person through Barranco at sunset, Miraflores on a busy morning, central Lima at night, misty Surco, or San Isidro at dusk, picking up food and racing it to customers. Faster deliveries score more. Has a timed shift and a free ride with no clock, traffic, cliff jumps, a phone map on the handlebars, keyboard, tilt, touch and gamepad controls. Also: motorbike food delivery racing game, courier, moto.">
+<meta name="claude:search" content="¡Al Toque! is a 3D arcade driving game. You ride a small motorcycle in first person through Barranco at sunset, Miraflores on a busy morning, central Lima at night, misty Surco, or San Isidro at dusk, picking up food and racing it to customers. Faster deliveries score more. Has a timed shift and a free ride with no clock, traffic, cliff jumps, a phone map on the handlebars, keyboard, tilt, touch and gamepad controls. Opens on a start screen, then a comic map of Lima to choose a district. Also: motorbike food delivery racing game, courier, moto.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Barlow+Semi+Condensed:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -28,25 +28,41 @@
 </div>
 <div id="msg" role="status"><img id="msg-i" alt="" hidden><b id="msg-a"></b><span id="msg-b"></span></div>
 
-<main id="title">
+<main id="start">
+  <div id="cover" aria-hidden="true"></div>
   <h1>¡Al<br>Toque!</h1>
-  <div id="levels" role="group" aria-label="District"></div>
-  <p><span id="blurb">Barranco</span> is hungry. Grab the food, ride like you mean it, and deliver while it's hot. The faster you arrive, the more it pays. Or take a free ride with no clock.</p>
-  <button id="allow" hidden>Turn on tilt steering</button>
-  <div class="starts"><button id="go" class="big">Start your shift</button><button id="free" class="big alt">Free ride</button></div>
-  <ul class="keys"><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: ride</li><li><kbd>Shift</kbd> turbo</li><li><kbd>Space</kbd> slide</li><li><kbd>H</kbd> horn</li><li><kbd>P</kbd> pause</li><li><kbd>M</kbd> sound</li></ul>
-  <small>Street names and geography: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></small>
-  <ul class="tkeys"><li id="steer-hint">Drag on the left to steer.</li><li>The throttle is automatic. Brake to stop inside the light.</li></ul>
+  <div class="starts"><button id="play" class="big">Start</button><button id="opts" class="big alt">Settings</button></div>
 </main>
+
+<section id="map" aria-label="Choose a district">
+  <div id="mapbox"></div>
+  <div id="card">
+    <button id="back">Back</button>
+    <h2 id="d-name"></h2>
+    <p id="d-tag"></p><p id="d-text"></p><p id="d-best"></p>
+    <div class="starts"><button id="go" class="big">Shift</button><button id="free" class="big alt">Free ride</button></div>
+    <small>Shift: race the clock. Free ride: no clock.<br>Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></small>
+  </div>
+</section>
+
+<section id="ready"><h2 id="r-name"></h2><p id="r-hint"></p><button id="ride" class="big">Let's ride!</button><button id="r-back">Back to the map</button></section>
 
 <section id="over">
   <h2 id="o-rank"></h2>
   <div id="o-score">0</div><div id="o-best"></div>
   <dl><div><dt>Deliveries</dt><dd id="o-done">0</dd></div><div><dt>Al toque</dt><dd id="o-fast">0</dd></div><div><dt>Stunt points</dt><dd id="o-st">0</dd></div></dl>
-  <button id="again" class="big">Ride again</button><button id="menu">Main menu</button>
+  <button id="again" class="big">Ride again</button><button id="menu">Back to the map</button>
 </section>
 
-<section id="paused"><h2>Paused</h2><button id="resume" class="big">Keep riding</button><div class="opts"><button id="swap" hidden>Use tilt steering</button><button id="sens" hidden>Tilt: Normal</button><button id="mute">Sound off</button><button id="look">Look: comic</button><button id="end">End ride</button></div></section>
+<section id="paused"><h2>Paused</h2><button id="resume" class="big">Keep riding</button><div class="opts"><button id="opts2">Settings</button><button id="end">End ride</button></div></section>
+
+<section id="settings" role="dialog" aria-label="Settings">
+  <h2>Settings</h2>
+  <div class="set"><button id="mute">Sound: on</button><button id="tune">Music: on</button><button id="look">Look: comic</button><button id="swap" hidden>Steering: tilt</button><button id="sens" hidden>Tilt: Normal</button><button id="allow" hidden>Allow tilt steering</button></div>
+  <ul class="keys"><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: ride</li><li><kbd>Shift</kbd> turbo</li><li><kbd>Space</kbd> slide</li><li><kbd>H</kbd> horn</li><li><kbd>P</kbd> pause</li></ul>
+  <ul class="tkeys"><li id="steer-hint">Drag on the left to steer.</li><li>The throttle is automatic. Brake to stop inside the light.</li></ul>
+  <button id="done" class="big">Done</button>
+</section>
 <div id="loading">Warming up the engine…</div>
 
 <script src="vendor/three.min.js"></script>
@@ -69,6 +85,7 @@
 <script src="js/audio.js"></script>
 <script src="js/tilt.js"></script>
 <script src="js/comic.js"></script>
+<script src="js/map.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
