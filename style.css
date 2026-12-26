@@ -156,3 +156,11 @@ body::after{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;disp
 @media(max-width:480px){#over dl{gap:9px}#over dd{font-size:23px}#over dt{font-size:14px}#over h2{font-size:34px}}
 @media(max-width:360px){#over dl{gap:6px}#over dl div{padding:6px 1px}#over dt{font-size:12.5px}#over dd{font-size:18px}#over h2{font-size:28px}#o-score{font-size:64px}[data-mode=over] #over{padding:10px 12px 14px}}
 @media(max-height:360px){#over h2,#settings h2{font-size:27px}#o-score{font-size:46px}#over dl div{padding:4px}.set{gap:8px}.set button{min-height:44px}[data-mode=over] #over,.settings #settings{padding:2px 14px 8px;gap:5px}.big{min-height:46px}#settings .tkeys{gap:0 14px;font-size:15px}}
+/* the title drawing on the panels, where there is room for it */
+.logo{display:none;width:min(300px,64vw);height:auto;margin:0 auto}
+#loading{align-content:center;gap:22px;background:var(--dots),var(--night);color:#fff4dc;font:400 24px/1.2 var(--brush)}#loading .logo{display:block;width:min(560px,78vw,120vh)}
+#paused .logo{display:block;width:min(230px,50vw)}
+@media(min-height:380px) and (max-height:500px){#ready .logo{display:block;width:180px}#paused .logo{width:200px}}
+@media(max-height:379px){#paused .logo{width:140px}}
+@media(min-height:640px){.logo{display:block}}
+@media(min-height:640px) and (max-height:760px){#over .logo,#settings .logo{width:190px}}

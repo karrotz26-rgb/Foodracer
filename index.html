@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-art="24baf94f">
+<html lang="en" data-art="b099bb49">
 <head>
 <meta charset="utf-8">
 <title>¡Al Toque!</title>
 <meta name="claude:search" content="¡Al Toque! is a 3D arcade driving game. You ride a small motorcycle in first person through Barranco at sunset, Miraflores on a busy morning, central Lima at night, misty Surco, or San Isidro at dusk, picking up food and racing it to customers. Faster deliveries score more. Has a timed shift and a free ride with no clock, traffic, cliff jumps, a phone map on the handlebars, keyboard, tilt, touch and gamepad controls. Opens on a start screen, then a comic map of Lima to choose a district. Also: motorbike food delivery racing game, courier, moto.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Permanent+Marker&family=Barlow+Semi+Condensed:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=158d0270">
+<link rel="stylesheet" href="style.css?v=db65c06c">
 </head>
 <body data-mode="title">
 <canvas id="c" tabindex="-1" aria-label="View over the handlebars of a delivery motorcycle in Barranco"></canvas>
@@ -45,25 +45,27 @@
   </div>
 </section>
 
-<section id="ready"><h2 id="r-name"></h2><p id="r-hint"></p><button id="ride" class="big">Let's ride!</button><button id="r-back">Back to the map</button></section>
+<section id="ready"><img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()"><h2 id="r-name"></h2><p id="r-hint"></p><button id="ride" class="big">Let's ride!</button><button id="r-back">Back to the map</button></section>
 
 <section id="over">
+  <img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()">
   <h2 id="o-rank"></h2>
   <div id="o-score">0</div><div id="o-best"></div>
   <dl><div><dt>Deliveries</dt><dd id="o-done">0</dd></div><div><dt>Al toque</dt><dd id="o-fast">0</dd></div><div><dt>Stunt points</dt><dd id="o-st">0</dd></div></dl>
   <button id="again" class="big">Ride again</button><button id="menu">Back to the map</button>
 </section>
 
-<section id="paused"><h2>Paused</h2><button id="resume" class="big">Keep riding</button><div class="opts"><button id="opts2">Settings</button><button id="end">End ride</button></div></section>
+<section id="paused"><img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()"><h2>Paused</h2><button id="resume" class="big">Keep riding</button><div class="opts"><button id="opts2">Settings</button><button id="end">End ride</button></div></section>
 
 <section id="settings" role="dialog" aria-label="Settings">
+  <img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()">
   <h2>Settings</h2>
   <div class="set"><button id="mute">Sound: on</button><button id="tune">Music: on</button><button id="look">Look: comic</button><button id="swap" hidden>Steering: tilt</button><button id="sens" hidden>Tilt: Normal</button><button id="allow" hidden>Allow tilt steering</button></div>
   <ul class="keys"><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: ride</li><li><kbd>Shift</kbd> turbo</li><li><kbd>Space</kbd> slide</li><li><kbd>H</kbd> horn</li><li><kbd>P</kbd> pause</li></ul>
   <ul class="tkeys"><li id="steer-hint">Drag on the left to steer.</li><li>The throttle is automatic. Brake to stop inside the light.</li></ul>
   <button id="done" class="big">Done</button>
 </section>
-<div id="loading">Warming up the engine…</div>
+<div id="loading"><img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()">Warming up the engine…</div>
 
 <script src="vendor/three.min.js?v=a13f10ad"></script>
 <script src="js/core.js?v=29b729e2"></script>
@@ -76,7 +78,7 @@
 <script src="js/people.js?v=31f4bc4d"></script>
 <script src="js/detail.js?v=1ecdfd1b"></script>
 <script src="js/dishes.js?v=215acb40"></script>
-<script src="js/places.js?v=1f9d1607"></script>
+<script src="js/places.js?v=f368247e"></script>
 <script src="js/murals.js?v=d1351623"></script>
 <script src="js/city.js?v=18e048b2"></script>
 <script src="js/district.js?v=9494883a"></script>

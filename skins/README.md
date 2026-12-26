@@ -18,3 +18,7 @@ If the background isn't transparent, `python3 tools/cutout.py picture.png skins/
 ## Motorcycle
 
 `bike.webp`: the handlebars seen by the rider, with a transparent background and see-through mirror glass. The drawing is 16:9 and centred; below and beside it the picture continues (400/1530 more height, 520/2720 more width on each side) so that the arms always run off the screen. The game adds the reflections, speedometer and phone at positions set in `js/cockpit.js` (`drawnBike`), so a new drawing should keep the same layout.
+
+## Logo
+
+`logo.webp`: the title on a transparent background, 860 wide. Used on the loading, pause, score, settings and ready screens, and on a billboard.
