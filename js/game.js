@@ -51,7 +51,7 @@
 
   const reset = () => { Object.assign(P, { x: LV.start[0], y: 0, z: LV.start[1], bob: 0, vx: 0, vy: 0, vz: 0, h: LV.start[2], steer: 0, turbo: .4, air: 0, inv: 0 }); Object.assign(S, { score: 0, clock: 75, combo: 0, order: null, load: 0, food: 1, done: 0, fast: 0, stunts: 0, streak: 0, streakT: 0, lastShop: null }); aim(); };
   const aim = () => { S.target = S.order ? S.order.to : G.shops.filter(s => s !== S.lastShop).reduce((a, b) => { const d = q => Math.abs(q.x - P.x) + Math.abs(q.z - P.z) + Math.abs(P.y) * 6; return d(a) < d(b) ? a : b; }); navT = 0; };
-  G.newGame = (free = S.free) => { S.free = free; document.body.classList.toggle('free', free); reset(); S.mode = 'play'; document.body.dataset.mode = 'play'; G.audio.start(); G.audio.hush(false); free ? say('Free ride', 'No clock. Explore, or follow the arrows for an order', 3.5) : say('Pick up your first order', 'Follow the pink arrows and stop in the light', 3); $('c').focus(); };
+  G.newGame = (free = S.free) => { S.free = free; document.body.classList.toggle('free', free); reset(); S.mode = 'play'; document.body.dataset.mode = 'play'; G.audio.start(); G.audio.hush(false); free ? say('Paseo libre', 'No clock. Explore, or follow the arrows for an order', 3.5) : say('¡A trabajar!', 'Follow the pink arrows and stop in the light', 3); $('c').focus(); };
 
   // ---------- navigation ----------
   const plan = (x, z, y, h, T) => {
@@ -66,9 +66,9 @@
   const nav = () => {
     const T = S.target; if (!T) return; const r = plan(P.x, P.z, P.y, P.h, T); route = r.pts; routeLen = r.len;
     let i = 1; while (i < route.length - 1 && Math.hypot(route[i].x - P.x, route[i].z - P.z) < 6) i++; const a = route[i], h0 = Math.atan2(a.x - P.x, -(a.z - P.z)), off = wrap(h0 - P.h), dist = Math.hypot(a.x - P.x, a.z - P.z);
-    let ang = 0, txt = '', D = dist; if (Math.abs(off) > 2) { ang = 180; txt = 'Turn around'; D = 0; } else {
-      let j = i; while (j < route.length - 1) { const p = j === i ? P : route[j - 1], q = route[j], n = route[j + 1], w = wrap(Math.atan2(n.x - q.x, -(n.z - q.z)) - Math.atan2(q.x - p.x, -(q.z - p.z))); if (Math.abs(w) > .6 && Math.hypot(n.x - q.x, n.z - q.z) > 2) { ang = w > 0 ? 90 : -90; txt = w > 0 ? 'Turn right' : 'Turn left'; const e = G.edges.find(e => (e.a === q.n && e.b === n.n) || (e.b === q.n && e.a === n.n)) || T.e; txt += ' on ' + e.n; break; } D += Math.hypot(n.x - q.x, n.z - q.z); j++; }
-      if (!txt) { txt = S.order ? 'Customer ahead' : T.name; } }
+    let ang = 0, txt = '', D = dist; if (Math.abs(off) > 2) { ang = 180; txt = 'Da la vuelta'; D = 0; } else {
+      let j = i; while (j < route.length - 1) { const p = j === i ? P : route[j - 1], q = route[j], n = route[j + 1], w = wrap(Math.atan2(n.x - q.x, -(n.z - q.z)) - Math.atan2(q.x - p.x, -(q.z - p.z))); if (Math.abs(w) > .6 && Math.hypot(n.x - q.x, n.z - q.z) > 2) { ang = w > 0 ? 90 : -90; txt = w > 0 ? 'Derecha' : 'Izquierda'; const e = G.edges.find(e => (e.a === q.n && e.b === n.n) || (e.b === q.n && e.a === n.n)) || T.e; txt += ' en ' + e.n; break; } D += Math.hypot(n.x - q.x, n.z - q.z); j++; }
+      if (!txt) { txt = S.order ? 'Cliente adelante' : T.name; } }
     $('nav-t').textContent = txt; $('nav-d').textContent = D ? Math.round(D / 5) * 5 + ' m' : ''; $('nav-a').style.transform = `rotate(${ang}deg)`;
   };
   const drawArrows = () => {
@@ -82,23 +82,32 @@
   let zapT = 0; const zap = (words, big) => { if (S.mode !== 'play' || !inkOn || S.t < zapT) return; zapT = S.t + .5; const e = document.createElement('div'), b = document.createElement('b'); b.textContent = pick(words); e.append(b); e.className = big ? 'zap big' : 'zap'; e.style.left = 50 + (Math.random() < .5 ? -1 : 1) * (14 + Math.random() * 12) + '%'; e.style.top = 30 + Math.random() * 16 + '%'; e.style.setProperty('--r', (Math.random() * 30 - 15) + 'deg'); $('zaps').append(e); setTimeout(() => e.remove(), 750); };
   const stunt = (n, pts) => { if (S.mode !== 'play') return; S.streak = S.streakT > 0 ? Math.min(9, S.streak + 1) : 1; S.streakT = 3; const v = pts * S.streak; S.score += v; S.stunts += v; P.turbo = Math.min(1, P.turbo + .13); const e = document.createElement('div'); e.textContent = `${n} +${v}` + (S.streak > 1 ? `  x${S.streak}` : ''); $('stunts').prepend(e); setTimeout(() => e.remove(), 1500); while ($('stunts').children.length > 4) $('stunts').lastChild.remove(); G.audio.blip(); };
   const hurt = v => { P.inv = .7; shake = Math.min(1, .25 + v * .035); G.audio.crash(v); zap(['¡PUM!', '¡CRASH!', '¡ZAS!'], v > 9); S.streakT = 0; if (S.order) { S.food = Math.max(0, S.food - clamp(v * .014, .04, .3)); } if (navigator.vibrate && TOUCH) try { navigator.vibrate(60); } catch {} };
-  G.onJunk = s => { G.audio.knock(); shake = Math.max(shake, .16); P.vx *= .95; P.vz *= .95; zap(['¡PAF!', '¡TOC!', '¡CRAC!']); stunt('Smash', 5); };
-  const QUOTE = { fast: ['"Still sizzling! You flew here!"', '"That was faster than my microwave."', '"¡Qué bestia! Five stars."'], ok: ['"Nice and warm, gracias."', '"Right on time, causa."', '"¡Provecho to me!"'], slow: ['"I almost ate the napkins."', '"It is... room temperature."', '"Traffic, eh?"'], bad: ['"Why is it upside down?"', '"Is this soup now?"'] };
-  const plus = n => S.free ? '' : ` · +${n} s on the clock`; const tight = () => Math.max(.5, 1 - S.done * .03) * LV.time; // bonuses shrink as the shift goes on
+  G.onJunk = s => { G.audio.knock(); shake = Math.max(shake, .16); P.vx *= .95; P.vz *= .95; zap(['¡PAF!', '¡TOC!', '¡CRAC!']); stunt('¡Arrasando!', 5); };
+  // what customers say, by how the delivery went; none repeats until its list has been used up
+  const QUOTE = {
+    fast: ['¡Todavía echa humo!', 'Más rápido que mi microondas.', '¡Qué bestia! Cinco estrellas.', '¿Viniste en helicóptero?', '¡Asu mare, qué rapidez!', 'Ni terminé de pedir y ya llegó.', '¡Eres lo máximo, causa!', '¡Bacán! Te ganaste tu yapa.', '¡Llegaste volando!', 'Así da gusto pedir.'],
+    ok: ['Calientito todavía. ¡Gracias!', 'Justo a tiempo, causa.', '¡Buen provecho para mí!', 'Ya me sonaba la barriga.', 'Todo en orden. ¡Chévere!', '¡Qué rico huele!', 'Ya estaba poniendo la mesa.', 'Gracias, pe. ¡Maneja con cuidado!'],
+    slow: ['Casi me como las servilletas.', 'Está... a temperatura ambiente.', 'El tráfico, ¿no?', 'Ya iba a cocinar yo, ah.', '¿Viniste a pie?', 'Mi hambre ya cumplió años.', 'Pensé que era para la cena.', 'Bueno, más vale tarde...'],
+    bad: ['¿Por qué está de cabeza?', '¿Esto ahora es sopa?', '¿Lo trajiste bailando?', '¿Y la otra mitad?', 'Parece rompecabezas.', '¿Lo licuaste en el camino?', '¿Jugaste fútbol con mi comida?'] };
+  const said = {}, quote = k => { if (!said[k]?.length) said[k] = QUOTE[k].slice(); return '"' + said[k].splice(Math.floor(Math.random() * said[k].length), 1)[0] + '"'; };
+  // people who dive out of the way shout from where they are
+  const SHOUT = ['¡Oye!', '¡Fíjate, pe!', '¡Cuidado!', '¡Asu mare!', '¡Más despacio!', '¿Qué te pasa?', '¡Ay, Diosito!', '¡Mi abuela maneja mejor!', '¡La vereda es mía!', '¡Oe, tranquilo!']; let shoutT = 0;
+  G.onDive = (x, y, z) => { if (S.mode !== 'play' || S.t < shoutT) return; const v = new THREE.Vector3(x, y + 1.9, z).project(cam); if (v.z > 1) return; shoutT = S.t + 1.6; const e = document.createElement('div'); e.className = 'shout'; e.textContent = pick(SHOUT); e.style.left = clamp(50 + v.x * 50, 27, 60) + '%'; e.style.top = clamp(50 - v.y * 50, 36, 52) + '%'; $('zaps').append(e); setTimeout(() => e.remove(), 1300); };
+  const plus = n => S.free ? '' : ` · +${n} s`; const tight = () => Math.max(.5, 1 - S.done * .03) * LV.time; // bonuses shrink as the shift goes on
   const take = s => {
     const far = 150 + Math.min(S.done, 8) * 28; const c = G.homes.map(h => ({ h, d: plan(s.x, s.z, 0, P.h, h).len })).filter(o => o.d > 110), w = c.filter(o => o.d > far * .75 && o.d < far * 2.1), o = pick(w.length ? w : c);
-    const T = (o.d / 10.5 + 9) * LV.time; S.order = { shop: s, to: o.h, d: o.d, T, left: T }; S.food = 1; S.lastShop = s; const add = Math.round((o.d / 22 + 4) * tight()); S.clock += add; S.clockUp = 1; aim(); G.audio.pickup(); $('o-img').src = G.dishArt(s.dish); say(s.dish[0].toUpperCase() + s.dish.slice(1), `To ${o.h.where}` + plus(add), 1.6, G.ownDish(s.dish) ? 'food badge' : 'food', G.dishArt(s.dish));
+    const T = (o.d / 10.5 + 9) * LV.time; S.order = { shop: s, to: o.h, d: o.d, T, left: T }; S.food = 1; S.lastShop = s; const add = Math.round((o.d / 22 + 4) * tight()); S.clock += add; S.clockUp = 1; aim(); G.audio.pickup(); $('o-img').src = G.dishArt(s.dish); say(s.dish[0].toUpperCase() + s.dish.slice(1), `Para ${o.h.where}` + plus(add), 1.6, G.ownDish(s.dish) ? 'food badge' : 'food', G.dishArt(s.dish));
   };
   G.price = (o, food, combo) => { const f = clamp(o.left / o.T, 0, 1), base = o.shop.base + o.d * .4, speed = Math.round(base * 2 * f); return { f, base: Math.round(base), speed, mult: 1 + combo * .5, total: Math.round((base + speed) * (.4 + .6 * food) * (1 + combo * .5)) }; };
   const drop = () => {
     const o = S.order, f = o.left / o.T; if (f >= .45) S.combo = Math.min(6, S.combo + 1); else if (f < .2) S.combo = 0; const p = G.price(o, S.food, Math.max(0, S.combo - 1)); S.score += p.total; S.done++; const top = f >= .45; if (top) S.fast++;
     const add = Math.round((top ? 11 : f >= .2 ? 7 : 3) * tight()); S.clock += add; S.order = null; aim(); G.audio.paid(top ? 2 : 1); P.turbo = Math.min(1, P.turbo + (top ? .5 : .2));
-    say(`${top ? '¡Al toque!' : f >= .2 || S.free ? 'Delivered' : 'Just in time'} +${p.total}`, `${pick(QUOTE[S.food < .45 ? 'bad' : top ? 'fast' : f >= .2 ? 'ok' : 'slow'])}` + (S.free ? '' : `  +${add} s`), 3, top ? 'top' : '');
+    say(`${top ? '¡Al toque!' : f >= .2 || S.free ? '¡Entregado!' : '¡Por un pelito!'} +${p.total}`, quote(S.food < .45 ? 'bad' : top ? 'fast' : f >= .2 ? 'ok' : 'slow') + (S.free ? '' : `  +${add} s`), 3.2, top ? 'top' : '');
   };
   const over = () => {
-    S.mode = 'over'; document.body.dataset.mode = 'over'; const nb = !S.free && S.score > S.best; $('o-best').hidden = S.free; $('again').textContent = S.free ? 'Keep exploring' : 'Ride again'; if (nb) { S.best = S.score; try { localStorage.setItem(LV.best, S.best); } catch {} } S.free ? G.audio.pickup() : G.audio.fail();
-    const rank = [[9000, 'Legend of the malecón'], [5500, 'King of the Costa Verde'], [3000, 'Five-star motorizado'], [1200, 'Knows a shortcut'], [300, 'Learning the streets'], [0, 'Hungry customers everywhere']].find(r => S.score >= r[0])[1];
-    $('o-rank').textContent = S.free ? 'Nice ride' : rank; $('o-score').textContent = S.score.toLocaleString(); $('o-best').textContent = nb ? 'New best!' : 'Best ' + S.best.toLocaleString(); $('o-done').textContent = S.done; $('o-fast').textContent = S.fast; $('o-st').textContent = S.stunts.toLocaleString(); setTimeout(() => $('again').focus(), 50);
+    S.mode = 'over'; document.body.dataset.mode = 'over'; const nb = !S.free && S.score > S.best; $('o-best').hidden = S.free; $('again').textContent = S.free ? '¡Seguir paseando!' : '¡Otra vuelta!'; if (nb) { S.best = S.score; try { localStorage.setItem(LV.best, S.best); } catch {} } S.free ? G.audio.pickup() : G.audio.fail();
+    const rank = [[9000, 'Leyenda del malecón'], [5500, 'Terror de la Costa Verde'], [3000, 'Cinco estrellas'], [1200, 'Conoce los atajos'], [300, 'Conociendo las calles'], [0, 'Clientes con hambre']].find(r => S.score >= r[0])[1];
+    $('o-rank').textContent = S.free ? '¡Buen paseo!' : rank; $('o-score').textContent = S.score.toLocaleString(); $('o-best').textContent = nb ? '¡Nuevo récord!' : 'Récord ' + S.best.toLocaleString(); $('o-done').textContent = S.done; $('o-fast').textContent = S.fast; $('o-st').textContent = S.stunts.toLocaleString(); setTimeout(() => $('again').focus(), 50);
   };
 
   // ---------- riding ----------
@@ -121,13 +130,13 @@
     for (const v of G.life.v) { // traffic
       const ox = nx - v.x, oz = nz - v.z; if (ox * ox + oz * oz > 90 || Math.abs(P.y - v.y) > 1.7) { continue; } const s = Math.sin(v.h), c = -Math.cos(v.h), a = ox * s + oz * c, b = ox * -c + oz * s, hl = v.t.l / 2, hw = v.t.w / 2, qa = clamp(a, -hl, hl), qb = clamp(b, -hw, hw); let da = a - qa, db = b - qb, d = Math.hypot(da, db);
       if (d < .5) { if (d < .001) { da = 0; db = Math.sign(b) || 1; d = 1; const q = hw - Math.abs(b) + .5; v.jolt = .8; push(-c * db, s * db, q, s * v.v, c * v.v); } else { da /= d; db /= d; push(s * da - c * db, c * da + s * db, .5 - d, s * v.v, c * v.v); v.jolt = .6; } v.near = 2; }
-      else if (Math.abs(a) < hl && d < 1.35 && sp > 11 && !(v.near > 0)) { v.near = 3; zap(['¡FIUU!', '¡UFF!', '¡ASU!']); stunt('Near miss', 15); } }
+      else if (Math.abs(a) < hl && d < 1.35 && sp > 11 && !(v.near > 0)) { v.near = 3; zap(['¡FIUU!', '¡UFF!', '¡ASU!']); stunt('¡Rozando!', 15); } }
     for (const v of G.life.v) if (v.near > 0) v.near -= dt;
     // vertical
     const g0 = G.ground(P.x, P.z, P.y), g1 = G.ground(nx, nz, P.y); P.x = nx; P.z = nz; P.inv -= dt;
     if (P.ground) { if (g1 < P.y - .02 && P.vy > -1.2 + Math.min(0, (g1 - g0) / dt) * .02 && (g1 - P.y) / dt < P.vy - 4) { P.ground = false; P.air = 0; } else { P.vy = clamp((g1 - g0) / dt, -9, 9); P.y = g1; } }
-    if (!P.ground) { P.vy -= 17 * dt; P.y += P.vy * dt; P.air += dt; if (P.y <= g1) { P.y = g1; P.ground = true; kick = Math.min(.5, -P.vy * .035); if (P.vy < -5) { G.audio.knock(); shake = Math.max(shake, .2); } if (P.air > .55) zap(P.air > 1.3 ? ['¡BUUUM!'] : ['¡TUM!', '¡POM!'], P.air > 1.3); if (P.air > .55) stunt(P.air > 1.3 ? 'Cliff jump' : 'Air', P.air > 1.3 ? 150 : Math.round(P.air * 60)); P.vy = 0; } }
-    if (P.x < -345) { G.audio.splash(); say(...(LV.splash || ['¡Al agua!', 'The Pacific is not a shortcut']), 2.2, 'bad'); hurt(12); const z = clamp(P.z, -300, 280); Object.assign(P, { x: G.BEACH + 2, y: G.LOW, z, vx: 0, vz: 0, vy: 0, h: Math.PI / 2, ground: true }); }
+    if (!P.ground) { P.vy -= 17 * dt; P.y += P.vy * dt; P.air += dt; if (P.y <= g1) { P.y = g1; P.ground = true; kick = Math.min(.5, -P.vy * .035); if (P.vy < -5) { G.audio.knock(); shake = Math.max(shake, .2); } if (P.air > .55) zap(P.air > 1.3 ? ['¡BUUUM!'] : ['¡TUM!', '¡POM!'], P.air > 1.3); if (P.air > .55) stunt(P.air > 1.3 ? '¡Saltazo!' : '¡Volando!', P.air > 1.3 ? 150 : Math.round(P.air * 60)); P.vy = 0; } }
+    if (P.x < -345) { G.audio.splash(); say(...(LV.splash || ['¡Al agua!', 'El Pacífico no es un atajo']), 2.2, 'bad'); hurt(12); const z = clamp(P.z, -300, 280); Object.assign(P, { x: G.BEACH + 2, y: G.LOW, z, vx: 0, vz: 0, vy: 0, h: Math.PI / 2, ground: true }); }
     P.speed = f; P.slip = l;
   };
 
@@ -146,8 +155,8 @@
     if (S.streakT > 0) S.streakT -= dt;
     const T = S.target, near = T && Math.hypot(P.x - T.x, P.z - T.z) < 4.6 && Math.abs(P.y - T.y) < 2.5; if (S.mode === 'over') return;
     if (near && Math.abs(P.speed) < 3.2) { S.load += dt * 1.9; if (S.load >= 1) { S.load = 0; if (S.mode === 'title') { S.lastShop = T; S.order = null; aim(); } else if (S.order) drop(); else take(T); } } else S.load = 0;
-    if (S.mode !== 'play') return; if (!S.free) S.clock -= dt; if (S.order) { S.order.left = Math.max(S.free ? 0 : -1, S.order.left - dt); if (S.order.left <= 0 && !S.free) { S.order = null; S.combo = 0; S.load = 0; aim(); G.audio.fail(); say('Order cancelled', 'Too late. The customer cooked instead.', 2.6, 'bad'); } }
-    if (S.clock <= 0) { S.clock = 0; over(); } if (P.drift && Math.abs(P.slip) > 5) { S.dr = (S.dr || 0) + dt; if (S.dr > .7) { S.dr = 0; stunt('Slide', 10); } }
+    if (S.mode !== 'play') return; if (!S.free) S.clock -= dt; if (S.order) { S.order.left = Math.max(S.free ? 0 : -1, S.order.left - dt); if (S.order.left <= 0 && !S.free) { S.order = null; S.combo = 0; S.load = 0; aim(); G.audio.fail(); say('Pedido cancelado', '"Ya cociné yo, gracias."', 2.8, 'bad'); } }
+    if (S.clock <= 0) { S.clock = 0; over(); } if (P.drift && Math.abs(P.slip) > 5) { S.dr = (S.dr || 0) + dt; if (S.dr > .7) { S.dr = 0; stunt('Derrape', 10); } }
   };
 
   // ---------- drawing ----------
@@ -177,8 +186,8 @@
   };
   const put = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; };
   const hud = dt => {
-    if (say.t > 0 && (say.t -= dt) <= 0) $('msg').className = ''; if (S.mode !== 'play') return; put('score', S.score.toLocaleString()); put('clock', S.free ? 'Free ride' : String(Math.ceil(S.clock))); $('clock').className = !S.free && S.clock < 10 ? 'low' : ''; $('turbo-f').style.transform = `scaleX(${P.turbo})`; $('combo').hidden = S.combo < 2; put('combo', `Fast streak x${(1 + (S.combo - 1) * .5).toFixed(1)}`);
-    const o = S.order; $('order').hidden = !o; if (o) { const p = G.price(o, S.food, Math.max(0, S.combo - 1)); put('o-dish', o.shop.dish[0].toUpperCase() + o.shop.dish.slice(1)); put('o-to', o.to.where); put('o-left', S.free && o.left <= 0 ? 'No rush' : Math.max(0, o.left).toFixed(0) + ' s'); put('o-pay', '+' + p.total); $('o-time').style.transform = `scaleX(${p.f})`; $('o-time').style.background = p.f > .45 ? '#12c9a0' : p.f > .2 ? '#f7b52c' : '#ff4a3a'; $('o-food').style.transform = `scaleX(${S.food})`; }
+    if (say.t > 0 && (say.t -= dt) <= 0) $('msg').className = ''; if (S.mode !== 'play') return; put('score', S.score.toLocaleString()); put('clock', S.free ? 'Paseo libre' : String(Math.ceil(S.clock))); $('clock').className = !S.free && S.clock < 10 ? 'low' : ''; $('turbo-f').style.transform = `scaleX(${P.turbo})`; $('combo').hidden = S.combo < 2; put('combo', `Racha x${(1 + (S.combo - 1) * .5).toFixed(1)}`);
+    const o = S.order; $('order').hidden = !o; if (o) { const p = G.price(o, S.food, Math.max(0, S.combo - 1)); put('o-dish', o.shop.dish[0].toUpperCase() + o.shop.dish.slice(1)); put('o-to', o.to.where); put('o-left', S.free && o.left <= 0 ? 'Sin apuro' : Math.max(0, o.left).toFixed(0) + ' s'); put('o-pay', '+' + p.total); $('o-time').style.transform = `scaleX(${p.f})`; $('o-time').style.background = p.f > .45 ? '#12c9a0' : p.f > .2 ? '#f7b52c' : '#ff4a3a'; $('o-food').style.transform = `scaleX(${S.food})`; }
     $('load').style.transform = `scaleX(${S.load})`; $('loadb').hidden = S.load <= 0;
   };
 
@@ -195,7 +204,7 @@
   if (TOUCH) G.tilt.ready.then(s => { tiltState = s; tiltUI(); }); tiltUI();
   $('allow').onclick = async () => { if (await G.tilt.allow()) tiltState = 'ok'; tiltUI(); if (tiltState !== 'ok') $('steer-hint').textContent = 'Tilt was not allowed. You can still drag on the left to steer.'; };
   const tiltOn = async () => { const ok = await G.tilt.start(); if (!ok) tiltState = 'none'; I.ax = 0; tiltUI(); return ok; };
-  const begin = async free => { if (starting) return; starting = true; G.audio.start(); clearI(); const want = TOUCH && tiltState === 'ok' && wantTilt, ok = want && (G.tilt.on || await tiltOn()); if (ok) G.tilt.center(); show(''); G.newGame(free); starting = false; if (want) say(free ? 'Free ride' : 'Pick up your first order', free && ok ? 'No clock. Tilt to steer and go anywhere' : ok ? 'Tilt to steer, brake to stop in the light' : 'Tilt is not available here. Drag on the left to steer', 3.5); try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {} };
+  const begin = async free => { if (starting) return; starting = true; G.audio.start(); clearI(); const want = TOUCH && tiltState === 'ok' && wantTilt, ok = want && (G.tilt.on || await tiltOn()); if (ok) G.tilt.center(); show(''); G.newGame(free); starting = false; if (want) say(free ? 'Paseo libre' : '¡A trabajar!', free && ok ? 'No clock. Tilt to steer and go anywhere' : ok ? 'Tilt to steer, brake to stop in the light' : 'Tilt is not available here. Drag on the left to steer', 3.5); try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {} };
   $('sens').onclick = () => { G.tilt.cycle(); tiltUI(); }; $('swap').onclick = async () => { wantTilt = !wantTilt; store('altoque-steer', wantTilt ? 'tilt' : 'drag'); if (S.mode === 'play' && wantTilt) await tiltOn(); else if (!wantTilt && G.tilt.on) { G.tilt.stop(); I.ax = 0; } tiltUI(); };
   let tune = store('altoque-music') !== 'off'; const tuneUI = () => { G.audio.tune(tune); $('tune').textContent = 'Music: ' + (tune ? 'on' : 'off'); }; $('tune').onclick = () => { tune = !tune; store('altoque-music', tune ? 'on' : 'off'); tuneUI(); }; tuneUI();
   const leave = () => { document.body.classList.remove('paused'); paused = false; G.audio.hush(false); }; $('end').onclick = () => { leave(); over(); };
@@ -204,7 +213,7 @@
   // ---------- start screen, map, ready ----------
   let covered = false, chosen = LV.id; const show = s => { document.body.dataset.screen = s; covered = s === 'map' || (s === 'start' && document.body.classList.contains('art')); if (!covered) size.dirty = true; const f = { start: 'play', map: 'go', ready: 'ride' }[s]; if (f) $(f).focus({ preventScroll: true }); };
   const map = G.makeMap($('mapbox'), id => choose(id)), choose = id => { chosen = id; const l = G.LEVELS.find(q => q.id === id), d = G.DISTRICTS[id], best = +store(l.best) || 0; map.select(id); $('card').style.setProperty('--c', d.fill); $('d-name').textContent = l.name; $('d-tag').textContent = `${l.tag} · ${d.music}`; $('d-text').textContent = d.text; $('d-best').textContent = best ? `Best shift: ${best.toLocaleString()} points` : 'No best score yet'; };
-  const depart = free => { if (chosen === LV.id) { begin(free); return; } try { sessionStorage.setItem('altoque-go', free ? 'free' : 'shift'); } catch {} document.body.classList.remove('ready'); $('loading-t').textContent = `Riding to ${G.LEVELS.find(l => l.id === chosen).name}…`; setTimeout(() => G.goLevel(chosen), 60); };
+  const depart = free => { if (chosen === LV.id) { begin(free); return; } try { sessionStorage.setItem('altoque-go', free ? 'free' : 'shift'); } catch {} document.body.classList.remove('ready'); $('loading-t').textContent = `Rumbo a ${G.LEVELS.find(l => l.id === chosen).name}…`; setTimeout(() => G.goLevel(chosen), 60); };
   $('go').onclick = () => depart(false); $('free').onclick = () => depart(true); $('play').onclick = () => show('map'); $('back').onclick = () => show('start');
   $('menu').onclick = () => { clearI(); S.mode = 'title'; document.body.dataset.mode = 'title'; S.order = null; aim(); choose(chosen); show('map'); };
   let going = null; try { going = sessionStorage.getItem('altoque-go'); sessionStorage.removeItem('altoque-go'); } catch {} $('r-name').textContent = LV.name; $('ride').textContent = going === 'free' ? 'Start free ride' : 'Start shift'; $('ride').onclick = () => begin(going === 'free'); $('r-back').onclick = () => show('map');

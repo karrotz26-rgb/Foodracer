@@ -99,7 +99,7 @@
       let s = p.s, x, z, h; if (w.path) { const q = w.seg.find(q => s < q.s + q.l) || w.seg[0]; x = q.a[0] + q.dx * (s - q.s); z = q.a[1] + q.dz * (s - q.s); h = Math.atan2(q.dx, -q.dz); } else if (s < a) { x = w.x0 + s; z = w.z0; h = Math.PI / 2; } else if ((s -= a) < b) { x = w.x1; z = w.z0 + s; h = Math.PI; } else if ((s -= b) < a) { x = w.x1 - s; z = w.z1; h = -Math.PI / 2; } else { x = w.x0; z = w.z1 - (s - a); h = 0; } if (p.v < 0) h += Math.PI;
       const rx = x + p.ox - P.x, rz = z + p.oz - P.z, d2 = rx * rx + rz * rz; if (d2 > 16900) continue; const by = w.y || .15;
       const f = rx * fx + rz * fz, l = rx * -fz + rz * fx, sp = Math.hypot(P.vx, P.vz);
-      if (p.hop <= 0 && Math.abs(P.y - by) < 2 && sp > 3 && f > -1 && f < (horn ? 14 : 3 + sp * .35) && Math.abs(l) < 1.7) { p.hop = 1; p.u = 0; escape(p, x + p.ox, z + p.oz, -fz * (Math.sign(l) || 1), fx * (Math.sign(l) || 1), fx, fz); p.near = d2 < 400; if (d2 < 60) G.audio.yelp(); }
+      if (p.hop <= 0 && Math.abs(P.y - by) < 2 && sp > 3 && f > -1 && f < (horn ? 14 : 3 + sp * .35) && Math.abs(l) < 1.7) { p.hop = 1; p.u = 0; escape(p, x + p.ox, z + p.oz, -fz * (Math.sign(l) || 1), fx * (Math.sign(l) || 1), fx, fz); p.near = d2 < 400; if (d2 < 60) { G.audio.yelp(); G.onDive?.(x + p.ox, by, z + p.oz); } }
       const dog = p.t === 'dog', pace = p.s * (dog ? 7 : 3.9), behind = rx * fx + rz * fz < -14; // no need to draw people well behind the camera
       if (p.hop > 0) { // dive, roll, get up, shake a fist
         const u0 = p.u, u = p.u += dt, go = u < DIVE ? 7.6 : u < ROLL ? 4.6 : 0; p.ox += p.hx * go * p.room * dt; p.oz += p.hz * go * p.room * dt; const X = x + p.ox, Z = z + p.oz, dir = Math.atan2(p.hx, -p.hz), y0 = by + clamp(G.ground(X, Z, by) - by, -.3, .3);

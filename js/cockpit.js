@@ -131,7 +131,7 @@
     const pin = (x, z, col, r) => { c.save(); c.translate(x, z); c.rotate(P.h); c.fillStyle = col; c.beginPath(); c.arc(0, -r * 1.7, r, 0, 7); c.fill(); c.beginPath(); c.moveTo(-r * .85, -r * 1.2); c.lineTo(0, 0); c.lineTo(r * .85, -r * 1.2); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(0, -r * 1.7, r * .42, 0, 7); c.fill(); c.restore(); };
     if (!s.order) for (const q of s.shops) pin(q.x, q.z, '#e0336c', 9); if (s.target) pin(s.target.x, s.target.z, s.color, 13);
     c.restore(); c.save(); c.translate(W / 2, 330); c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 19, 0, 7); c.fill(); c.fillStyle = '#1b1c20'; c.beginPath(); c.moveTo(0, -15); c.lineTo(11, 11); c.lineTo(0, 5); c.lineTo(-11, 11); c.fill(); c.restore();
-    c.fillStyle = '#e0336c'; c.fillRect(0, 0, W, 92); c.fillStyle = '#fff'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.font = '900 27px Arial'; c.fillText(s.order ? 'Deliver' : 'Pick up', 14, 28); c.textAlign = 'right'; c.fillText(s.dist, W - 14, 28); c.textAlign = 'left'; c.font = '700 21px Arial'; c.fillText(s.label, 14, 65, W - 28);
+    c.fillStyle = '#e0336c'; c.fillRect(0, 0, W, 92); c.fillStyle = '#fff'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.font = '900 27px Arial'; c.fillText(s.order ? 'Entregar' : 'Recoger', 14, 28); c.textAlign = 'right'; c.fillText(s.dist, W - 14, 28); c.textAlign = 'left'; c.font = '700 21px Arial'; c.fillText(s.label, 14, 65, W - 28);
     c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(0, 92, W, 14); c.fillStyle = s.frac > .45 ? '#12a07f' : s.frac > .2 ? '#f2b01e' : '#d3201c'; c.fillRect(0, 92, W * G.clamp(s.frac, 0, 1), 14);
   };
 }

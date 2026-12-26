@@ -191,3 +191,9 @@ body::after{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;disp
 @container (max-height:500px){#tl>b{font-size:34px;-webkit-text-stroke-width:8px}#tl span{font-size:14px}#clock{font-size:48px;-webkit-text-stroke-width:10px}.free #clock{font-size:27px;-webkit-text-stroke-width:8px}#nav{font-size:17px;padding:4px 12px}#order{width:206px;padding:7px 10px;gap:5px}#msg b{-webkit-text-stroke-width:9px}#msg span{font-size:16px}.touch #pause{top:max(82px,calc(var(--st) + 70px));min-height:40px}#msg.badge,#msg.food{top:51%}#msg.badge #msg-i,#msg.food #msg-i{width:140px}}
 .touch #combo{position:absolute;left:66px;top:50px;margin:0;white-space:nowrap;font-size:15px;padding:0 8px}
 @container (max-height:500px){.touch #combo{top:39px}}
+
+/* a pedestrian's shout */
+.shout{position:absolute;max-width:210px;padding:5px 12px 6px;transform:translate(-50%,-100%) rotate(-2deg);background:#fff4dc;color:#0d0912;border:3px solid #0d0912;box-shadow:3px 3px 0 #0d0912;font:400 19px/1.1 var(--brush);text-align:center;animation:shout 1.3s both}
+.shout::after{content:"";position:absolute;left:44%;top:100%;width:18px;height:15px;margin-top:-1px;background:#0d0912;clip-path:polygon(0 0,100% 0,30% 100%)}
+@keyframes shout{0%{opacity:0;scale:.4}12%{opacity:1;scale:1.12}20%,80%{opacity:1;scale:1}to{opacity:0}}@media(prefers-reduced-motion:reduce){.shout{animation:none}}
+#touch [data-k=slide]{font-size:14.5px}#touch [data-k=horn]{font-size:16px}

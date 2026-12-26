@@ -13,27 +13,27 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="skins/icon.png?v=801f46f2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Barlow+Semi+Condensed:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=72dcec51">
+<link rel="stylesheet" href="style.css?v=f208befd">
 </head>
 <body data-mode="title">
 <canvas id="c" tabindex="-1" aria-label="View over the handlebars of a delivery motorcycle in Barranco"></canvas>
 
-<div id="hud">
-  <div id="tl"><b id="score">0</b><span>points</span><div id="combo" hidden></div></div>
+<div id="hud" lang="es">
+  <div id="tl"><b id="score">0</b><span>puntos</span><div id="combo" hidden></div></div>
   <div id="tc"><b id="clock">75</b><div id="nav"><svg id="nav-a" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 9h-5v11H9V11H4z" fill="currentColor"/></svg><span id="nav-t"></span><b id="nav-d"></b></div></div>
   <div id="order" hidden>
     <div class="r"><img id="o-img" alt=""><b id="o-dish"></b><b id="o-left"></b></div><div class="bar"><i id="o-time"></i></div>
     <div class="r"><span id="o-to"></span><b id="o-pay"></b></div>
-    <div class="r f"><span>Food</span><div class="bar"><i id="o-food"></i></div></div>
+    <div class="r f"><span>Comida</span><div class="bar"><i id="o-food"></i></div></div>
   </div>
   <div id="stunts" aria-hidden="true"></div>
   <div id="zaps" aria-hidden="true"></div>
   <div id="loadb" hidden><i id="load"></i></div>
   <div id="turbo"><span>Turbo</span><div class="bar"><i id="turbo-f"></i></div></div>
-  <button id="pause">Pause</button>
-  <div id="touch"><div id="pad"><i id="knob"></i></div><button data-k="slide">Slide</button><button data-k="turbo">Turbo</button><button data-k="horn">Horn</button><button data-k="brake">Brake</button></div>
+  <button id="pause">Pausa</button>
+  <div id="touch"><div id="pad"><i id="knob"></i></div><button data-k="slide">Derrape</button><button data-k="turbo">Turbo</button><button data-k="horn">Bocina</button><button data-k="brake">Freno</button></div>
 </div>
-<div id="msg" role="status"><img id="msg-i" alt="" hidden><b id="msg-a"></b><span id="msg-b"></span></div>
+<div id="msg" lang="es" role="status"><img id="msg-i" alt="" hidden><b id="msg-a"></b><span id="msg-b"></span></div>
 
 <main id="start">
   <div id="cover" aria-hidden="true"></div>
@@ -52,17 +52,17 @@
   </div>
 </section>
 
-<section id="ready"><img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()"><h2 id="r-name"></h2><p id="r-hint"></p><button id="ride" class="big">Let's ride!</button><button id="r-back">Back to the map</button></section>
+<section id="ready"><img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()"><h2 id="r-name"></h2><p id="r-hint"></p><button id="ride" class="big">¡Vamos!</button><button id="r-back">Back to the map</button></section>
 
-<section id="over">
+<section id="over" lang="es">
   <img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()">
   <h2 id="o-rank"></h2>
   <div id="o-score">0</div><div id="o-best"></div>
-  <dl><div><dt>Deliveries</dt><dd id="o-done">0</dd></div><div><dt>Al toque</dt><dd id="o-fast">0</dd></div><div><dt>Stunt points</dt><dd id="o-st">0</dd></div></dl>
-  <button id="again" class="big">Ride again</button><button id="menu">Back to the map</button>
+  <dl><div><dt>Entregas</dt><dd id="o-done">0</dd></div><div><dt>Al toque</dt><dd id="o-fast">0</dd></div><div><dt>Piruetas</dt><dd id="o-st">0</dd></div></dl>
+  <button id="again" class="big">¡Otra vuelta!</button><button id="menu">Volver al mapa</button>
 </section>
 
-<section id="paused"><img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()"><h2>Paused</h2><button id="resume" class="big">Keep riding</button><div class="opts"><button id="opts2">Settings</button><button id="end">End ride</button></div></section>
+<section id="paused"><img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()"><h2 lang="es">En pausa</h2><button id="resume" class="big">¡Sigue, sigue!</button><div class="opts"><button id="opts2" lang="es">Ajustes</button><button id="end">Terminar</button></div></section>
 
 <section id="settings" role="dialog" aria-label="Settings">
   <img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()">
@@ -72,11 +72,11 @@
   <ul class="tkeys"><li id="steer-hint">Drag on the left to steer.</li><li>The throttle is automatic. Brake to stop inside the light.</li></ul>
   <button id="done" class="big">Done</button>
 </section>
-<div id="loading"><img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()"><span id="loading-t">Warming up the engine…</span></div>
+<div id="loading"><img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()"><span id="loading-t">Calentando motores…</span></div>
 
 <script src="vendor/three.min.js?v=a13f10ad"></script>
 <script src="js/core.js?v=7fefde18"></script>
-<script src="js/levels.js?v=f7022e49"></script>
+<script src="js/levels.js?v=d951e97b"></script>
 <script src="js/miraflores.js?v=5685964f"></script>
 <script src="js/lima.js?v=df969104"></script>
 <script src="js/surco.js?v=745b5bf4"></script>
@@ -89,13 +89,13 @@
 <script src="js/murals.js?v=d1351623"></script>
 <script src="js/city.js?v=18e048b2"></script>
 <script src="js/district.js?v=9494883a"></script>
-<script src="js/cockpit.js?v=161916bd"></script>
-<script src="js/life.js?v=02e17478"></script>
+<script src="js/cockpit.js?v=0836e206"></script>
+<script src="js/life.js?v=49a6b286"></script>
 <script src="js/music.js?v=e2d87858"></script>
 <script src="js/audio.js?v=67637cd2"></script>
 <script src="js/tilt.js?v=e9e76ae0"></script>
 <script src="js/comic.js?v=042f5f68"></script>
 <script src="js/map.js?v=b1424232"></script>
-<script src="js/game.js?v=0a978de9"></script>
+<script src="js/game.js?v=3cc0dcd6"></script>
 </body>
 </html>

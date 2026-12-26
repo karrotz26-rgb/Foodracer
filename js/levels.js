@@ -12,7 +12,7 @@
       sky: [[.86, .92, .95], [.62, .8, .92], [.2, .47, .78], [1, 1, 1], [1, .9, .7]], sea: [[.02, .25, .34], [.45, .68, .78], [1, .96, .85]],
       env: ['#3f7fc4', '#9cc8e8', '#e4f0f4', '#ffffff', '#8a8a80', '#33363a'], lit: .1, pace: .92, time: 1.18, traffic: { car: 32, taxi: 18, combi: 13, mototaxi: 0, moto: 17, bus: 9 }, music: 'salsa',
       flocks: [[70, 30], [40, 40], [85, 22], [130, 0], [-204, 150], [-204, -100], [-204, -230], [-204, 60], [110, -180]] },
-    { id: 'lima', name: 'Central Lima', tag: 'Night, gridlock', best: 'altoque-best-lima', start: [0, 0, 0], night: true, river: true, splash: ['¡Al río!', 'The Rímac is not a shortcut'],
+    { id: 'lima', name: 'Central Lima', tag: 'Night, gridlock', best: 'altoque-best-lima', start: [0, 0, 0], night: true, river: true, splash: ['¡Al río!', 'El Rímac no es un atajo'],
       sun: [-.5, .62, .42], sunCol: '#8fa4e0', sunI: .3, hemi: ['#6a6fa8', '#5c4448', .52], exposure: 1.25, fog: ['#2a2036', 50, 460],
       sky: [[.52, .32, .3], [.26, .19, .32], [.05, .06, .15], [.45, .31, .36], [.35, .4, .6]], sea: [[.01, .02, .04], [.12, .09, .14], [.5, .55, .8]],
       env: ['#0c1024', '#2a2440', '#6a4048', '#ffc070', '#1c181e', '#0a090c'], lit: 1.15, cock: .3, mirror: ['#12142a', '#3a2c48', '#c07a4a', '#2a2428', '#141216'], pace: .85, time: 1.25, traffic: { car: 34, taxi: 32, combi: 24, mototaxi: 5, moto: 17, bus: 12 }, music: 'cumbia',
