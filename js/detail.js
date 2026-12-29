@@ -25,6 +25,7 @@
 
     // buildings: sills, flower boxes, lanterns, steps, pipes, air conditioners, posters
     for (const l of lots) {
+      D.mute = J.mute = !!(l.kind || l.site); // shops and building sites keep their pavement and front clear
       const i = G.facades.indexOf(l.f), a = l.nx, b = l.nz, at = (u, o) => [l.x + b * (u - .5) * l.w + a * o, l.z - a * (u - .5) * l.w + b * o], shop = !far(l, G.shops, 7), box = (B, u, y, o, w, h, d, c) => { const [x, z] = at(u, o); B.add('box', x, y, z, a ? d : w, h, a ? w : d, c); }, H = l.h, trim = l.f.trim;
       if (!l.f.mural && i !== 9 && i !== 10) {
         const base = i < 4; if (base) { for (const u of [.17, .83]) { box(D, u, H * .185, .16, l.w * .2, .1, .3, trim); box(D, u, H * .71, .15, l.w * .22, .12, .28, trim); box(D, u, H * .745, .1, l.w * .16, .1, .2, trim); if (rnd() < .45) for (let k = 0; k < 6; k++) { const [x, z] = at(u + (k - 2.5) * .03, .25); D.add('ball', x, H * .22, z, .34, .3, .34, k % 2 ? pick(FL) : pick(GR)); } } box(D, .5, .22, .45, l.w * .26, .16, .8, '#b7a78f'); box(D, .5, H * .725, .22, l.w * .29, .14, .42, trim); }
@@ -42,6 +43,7 @@
       if (rnd() < .12) { const [x, z] = at(.5, .9), y = H * .78; P.add('cyl', x, y + .5, z, .05, 2.4, .05, '#d9d4c8', 0, b * .9, -a * .9); for (let k = -1; k < 2; k++) { const [m, n] = at(.5 + k * .4 / l.w, 1.5); D.add('box', m, y + .35, n, a ? .02 : .4, .85, a ? .4 : .02, k ? '#d3202c' : '#ffffff'); } }
     }
 
+    D.mute = J.mute = false;
     // restaurants: menu boards, bulbs, diners
     for (const s of G.shops) { const l = s.lot, a = l.nx, b = l.nz, W = l.w * .92, at = (o, q) => [l.x + a * q + (a ? 0 : o), l.z + b * q + (a ? o : 0)];
       for (let k = 0; k < 11; k++) { const [x, z] = at((k - 5) * W / 10.5, 1.95), y = 2.85 - .12 * Math.sin(k / 10 * Math.PI) - (k % 2) * .03; D.add('orb', x, y, z, .13, .17, .13, '#ffefb0'); D.add('cyl', x, y + .11, z, .06, .08, .06, '#222'); }

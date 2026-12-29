@@ -84,6 +84,7 @@ window.G = {};
     room(c, v, i) { c.p.room(v * 3); c.c.room(v * 3); c.n.room(v * 4); if (this.uv) c.u.room(v * 2); c.i.room(i); }
     // prim name, centre, size, colour, rotation
     add(kind, x, y, z, w, h, d, hex, ry = 0, rx = 0, rz = 0) {
+      if (this.mute) return; // see trades.js
       const gl = G.glow[hex] || this.gain || 1; // gain: floodlit
       if (kind === 'ball' && LEAFY.has(hex)) { kind = 'leaf'; w *= 1.12; h *= 1.12; d *= 1.12; if (!ry) ry = x * 3 + z * 5; }
       if (this.material && (kind === 'orb' || kind === 'cap')) kind += 'L';
@@ -98,6 +99,7 @@ window.G = {};
     }
     // four corners, counter-clockwise from the visible side; uv = [u0,v0,u1,v1]
     quad(a, b, c, d, hex, uv) {
+      if (this.mute) return;
       const ch = this.bin((a[0] + c[0]) / 2, (a[2] + c[2]) / 2), gn = this.gain || 1, col = amber(G.col(hex), gn, this.cool || COOL.has(hex)), k = ch.v;
       const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
       V.set(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx).normalize(); this.room(ch, 4, 6);
