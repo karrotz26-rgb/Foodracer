@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="skins/icon.png?v=801f46f2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Barlow+Semi+Condensed:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=f208befd">
+<link rel="stylesheet" href="style.css?v=2f086540">
 </head>
 <body data-mode="title">
 <canvas id="c" tabindex="-1" aria-label="View over the handlebars of a delivery motorcycle in Barranco"></canvas>
@@ -38,7 +38,8 @@
 <main id="start">
   <div id="cover" aria-hidden="true"></div>
   <h1>¡Al<br>Toque!</h1>
-  <div class="starts"><button id="play" class="big">Start</button><button id="opts" class="big alt">Settings</button></div>
+  <div class="starts"><button id="play" class="big">Start</button><button id="friends" class="big alt">Friends</button></div>
+  <button id="opts" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.2 1.8h3.6l.6 2.9 1.9.8 2.5-1.6 2.5 2.5-1.6 2.5.8 1.9 2.9.6v3.600l-2.900.6-.8 1.900 1.600 2.500-2.500 2.500-2.500-1.600-1.900.8-.6 2.900h-3.600l-.6-2.900-1.900-.8-2.500 1.600-2.500-2.500 1.600-2.500-.8-1.900-2.900-.6v-3.600l2.900-.6.8-1.900-1.600-2.500 2.500-2.500 2.500 1.600 1.900-.8zM12 8.200a3.800 3.800 0 1 0 0 7.600 3.800 3.800 0 0 0 0-7.600z"/></svg></button>
 </main>
 
 <section id="map" aria-label="Choose a district">
@@ -48,8 +49,14 @@
     <h2 id="d-name"></h2>
     <p id="d-tag"></p><p id="d-text"></p><p id="d-best"></p>
     <div class="starts"><button id="go" class="big">Shift</button><button id="free" class="big alt">Free ride</button></div>
-    <small>Shift: race the clock. Free ride: no clock.<br>Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></small>
+    <small><span id="card-hint">Shift: race the clock. Free ride: no clock.</span><br>Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></small>
   </div>
+</section>
+
+<section id="room" aria-label="Play with friends">
+  <div id="room-pick" hidden><h2>Friends</h2><p class="me">Riding as <b id="room-me"></b> <button id="room-name">Change</button></p><button id="room-new" class="big">Create a room</button><button id="room-join" class="big alt">Join a room</button><button id="room-back">Back</button></div>
+  <div id="room-type" hidden><h2 id="type-title"></h2><div id="type-slots" role="status"></div><div id="type-keys"></div><div class="row"><button id="type-back">Back</button><button id="type-ok" class="big">OK</button></div></div>
+  <div id="room-wait" hidden><h2><span id="wait-code"></span></h2><p id="wait-where"></p><ul id="wait-list"></ul><div class="row"><button id="room-share" class="big alt">Share link</button><button id="room-go" class="big">¡Vamos!</button></div><p id="wait-hint"></p><button id="room-leave">Leave</button></div>
 </section>
 
 <section id="ready"><img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()"><h2 id="r-name"></h2><p id="r-hint"></p><button id="ride" class="big">¡Vamos!</button><button id="r-back">Back to the map</button></section>
@@ -97,6 +104,7 @@
 <script src="js/tilt.js?v=e9e76ae0"></script>
 <script src="js/comic.js?v=042f5f68"></script>
 <script src="js/map.js?v=b1424232"></script>
-<script src="js/game.js?v=3cc0dcd6"></script>
+<script src="js/room.js?v=b0cf9357"></script>
+<script src="js/game.js?v=27be8b32"></script>
 </body>
 </html>

@@ -63,6 +63,7 @@ The game is drawn as a printed comic: ink lines, halftone dots and misaligned co
 - `js/detail.js`: street detail, food carts, birds, paragliders
 - `js/murals.js`: six original murals for Barranco
 - `js/trades.js`: bodegas, ferreterías and other small shops, unfinished upper floors, building sites and cranes; `MIX` sets how many each district gets
+- `js/room.js`: the menu screens for playing with friends (preview: rooms are not connected yet)
 - `js/places.js`: billboards, the 28 de Julio crossings, the Jorge Chávez market
 - `js/life.js`: traffic, pedestrians, breakables
 - `js/audio.js`: engine and effects, all synthesised
