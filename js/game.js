@@ -109,14 +109,23 @@
   };
 
   // ---------- riding ----------
+  // Holding the brake stops the bike and keeps it stopped. It backs up only after a double tap, or
+  // when it is pressed while stuck against something (or, without the automatic throttle, at rest).
+  let held = false, letGo = -9, stuck = 0, rests = 0, still = 0; const brakes = dt => {
+    const sp = Math.abs(P.speed || 0), on = !!I.brake; if (on && !held) P.rev = (S.t - letGo < .45 && sp < 5) || (sp < 1 && (stuck > .35 || !TOUCH)); if (!on) { if (held) letGo = S.t; P.rev = false; }
+    held = on; if (!on) stuck = I.gas && sp < 1 ? stuck + dt : 0;
+    const back = on && P.rev && S.mode === 'play'; if (back !== brakes.back) { brakes.back = back; const b = document.querySelector('[data-k=brake]'); L.set(b, back ? ['Reversa', 'Reverse', 'en'] : ['Freno', 'Brake', 'en']); b.classList.toggle('back', back); }
+    if (back && P.speed < -1) rests = 9; still = on && !P.rev && sp < .2 && S.mode === 'play' ? still + dt : 0; // shown a few times, until the player has backed up once
+    if (TOUCH && still > 1.2 && still - dt <= 1.2 && rests < 3 && S.load <= 0 && !G.bot) { rests++; say(['¡Quieto!', 'Stopped'], ['Dos toques al freno para retroceder', 'Double-tap Brake to back up', 'en'], 2.2); }
+  };
   const step = dt => {
     const fx = Math.sin(P.h), fz = -Math.cos(P.h), rx = -fz, rz = fx; let f = P.vx * fx + P.vz * fz, l = P.vx * rx + P.vz * rz; const sp = Math.abs(f);
     const st = clamp(I.r - I.l + I.ax, -1, 1); P.steer += clamp(st - P.steer, -dt * (st === 0 ? 7 : 4.6), dt * (st === 0 ? 7 : 4.6));
     P.boost = I.turbo && P.turbo > .02 && I.gas > 0 && f > 2; if (P.boost) P.turbo -= dt * .3; else P.turbo = Math.min(1, P.turbo + dt * .012); P.drift = !!I.slide && sp > 7 && P.ground;
     const vmax = P.boost ? 35 : 25; if (P.ground) {
       if (I.gas) f += (f < vmax ? (P.boost ? 17 : 10.5) * (1 - Math.max(0, f) / vmax * .8) : -5) * dt * I.gas; else f -= f * .35 * dt; if (f > vmax) f -= 6 * dt;
-      if (I.brake) f = f > .3 ? Math.max(0, f - 24 * dt) : Math.max(-4, f - 7 * dt); if (P.drift) f -= f * .32 * dt;
-      const g = G.ground(P.x + fx, P.z + fz, P.y) - G.ground(P.x - fx, P.z - fz, P.y); if (Math.abs(g) < 1) f -= g / 2 * 7 * dt; l *= Math.exp(-(P.drift ? 2.1 : 11) * dt);
+      if (I.brake) f = f > .3 ? Math.max(0, f - 24 * dt) : P.rev ? Math.max(-4, f - 7 * dt) : Math.min(0, f + 24 * dt); if (P.drift) f -= f * .32 * dt;
+      const g = G.ground(P.x + fx, P.z + fz, P.y) - G.ground(P.x - fx, P.z - fz, P.y); if (Math.abs(g) < 1) f -= g / 2 * 7 * dt; if (I.brake && !P.rev && Math.abs(f) < .5) f = 0; /* held still, also on a slope */ l *= Math.exp(-(P.drift ? 2.1 : 11) * dt);
     }
     const yaw = P.steer * clamp(f / 5, -1, 1) * (2.25 - Math.min(sp, 35) * .036) * (P.drift ? 1.5 : 1) * (P.ground ? 1 : .35); P.h = wrap(P.h + yaw * dt);
     P.vx = fx * f + rx * l; P.vz = fz * f + rz * l;
@@ -152,7 +161,7 @@
       if (S.cd) { S.cd = 0; if (w > -3000) { say(['¡Ya!', 'Go!'], '', 1, 'count top'); G.audio.pickup(); } } S.clock = (S.race.end - G.net.now()) / 1000;
     }
     if (S.mode === 'title' || G.bot) auto(); else if (S.mode === 'over') { I.gas = 0; I.brake = 1; }
-    const horn = I.horn && hornT <= 0; if (horn) { G.audio.horn(); hornT = .4; } hornT -= dt; step(dt / 2); step(dt / 2); G.stepLife(dt, P, hornT > 0);
+    const horn = I.horn && hornT <= 0; if (horn) { G.audio.horn(); hornT = .4; } hornT -= dt; brakes(dt); step(dt / 2); step(dt / 2); G.stepLife(dt, P, hornT > 0);
     P.lean = lerp(P.lean, P.steer * clamp(P.speed / 14, 0, 1), dt * 7); shake = Math.max(0, shake - dt * 2.2); kick = Math.max(0, kick - dt * 2);
     if (S.streakT > 0) S.streakT -= dt;
     const T = S.target, near = T && Math.hypot(P.x - T.x, P.z - T.z) < 4.6 && Math.abs(P.y - T.y) < 2.5; if (S.mode === 'over') return;

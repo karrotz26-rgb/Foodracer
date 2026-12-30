@@ -244,3 +244,4 @@ h2 .tr,#msg b .tr{font-size:17px;-webkit-text-fill-color:#fff4dc;-webkit-text-st
 #card h2.long{font-size:min(1em,28px);letter-spacing:-.02em}#d-tag .tr,#d-text .tr{font-size:13px;color:#c9bcd8;font-weight:500}
 @container (max-height:500px){#card h2.long{font-size:19px}.both .tr{line-height:1.05}h2 .tr{font-size:14px}.both #d-text{line-height:1.15}#d-tag .tr,#d-text .tr{font-size:12px}.both #o-score{font-size:46px}.both #over h2{font-size:28px}.both .keys,.both .tkeys{gap:2px 14px}.both .tkeys .tr{font-size:12.5px}}
 #card .starts .tr{color:#0d0912;opacity:.8}
+#touch [data-k=brake].back{background:#ffc400;font-size:17px}
