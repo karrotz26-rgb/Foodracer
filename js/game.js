@@ -49,9 +49,10 @@
   try { S.best = +localStorage.getItem(LV.best) || 0; } catch {}
   const I = G.I = { l: 0, r: 0, gas: 0, brake: 0, turbo: 0, slide: 0, horn: 0, ax: 0 }; let shake = 0, hornT = 0, route = null, routeLen = 0, navT = 0, phoneT = 0, kick = 0, fov = 72;
 
-  const reset = () => { Object.assign(P, { x: LV.start[0], y: 0, z: LV.start[1], bob: 0, vx: 0, vy: 0, vz: 0, h: LV.start[2], steer: 0, turbo: .4, air: 0, inv: 0 }); Object.assign(S, { score: 0, clock: 75, combo: 0, order: null, load: 0, food: 1, done: 0, fast: 0, stunts: 0, streak: 0, streakT: 0, lastShop: null }); aim(); };
+  const reset = () => { Object.assign(P, { x: LV.start[0], y: 0, z: LV.start[1], bob: 0, vx: 0, vy: 0, vz: 0, h: LV.start[2], steer: 0, turbo: .4, air: 0, inv: 0 }); Object.assign(S, { score: 0, clock: 75, combo: 0, order: null, load: 0, food: 1, done: 0, fast: 0, stunts: 0, streak: 0, streakT: 0, lastShop: null });
+    const R = S.race; if (R) { const b = 1 + R.slot * 3, o = R.slot % 2 ? 1.1 : -1.1, s = Math.sin(P.h), c = Math.cos(P.h); P.x += -s * b + c * o; P.z += c * b + s * o; S.clock = R.secs; S.cd = 9; } aim(); };
   const aim = () => { S.target = S.order ? S.order.to : G.shops.filter(s => s !== S.lastShop).reduce((a, b) => { const d = q => Math.abs(q.x - P.x) + Math.abs(q.z - P.z) + Math.abs(P.y) * 6; return d(a) < d(b) ? a : b; }); navT = 0; };
-  G.newGame = (free = S.free) => { S.free = free; document.body.classList.toggle('free', free); reset(); S.mode = 'play'; document.body.dataset.mode = 'play'; G.audio.start(); G.audio.hush(false); free ? say('Paseo libre', 'No clock. Explore, or follow the arrows for an order', 3.5) : say('¡A trabajar!', 'Follow the pink arrows and stop in the light', 3); $('c').focus(); };
+  G.newGame = (free = S.free, race = null) => { S.free = free; S.race = race; document.body.classList.toggle('free', free); reset(); S.mode = 'play'; document.body.dataset.mode = 'play'; G.audio.start(); G.audio.hush(false); race ? say(LV.name, '3 minutos. ¡El mejor puntaje gana!', 1.8) : free ? say('Paseo libre', 'No clock. Explore, or follow the arrows for an order', 3.5) : say('¡A trabajar!', 'Follow the pink arrows and stop in the light', 3); $('c').focus(); };
 
   // ---------- navigation ----------
   const plan = (x, z, y, h, T) => {
@@ -93,7 +94,7 @@
   // people who dive out of the way shout from where they are
   const SHOUT = ['¡Oye!', '¡Fíjate, pe!', '¡Cuidado!', '¡Asu mare!', '¡Más despacio!', '¿Qué te pasa?', '¡Ay, Diosito!', '¡Mi abuela maneja mejor!', '¡La vereda es mía!', '¡Oe, tranquilo!']; let shoutT = 0;
   G.onDive = (x, y, z) => { if (S.mode !== 'play' || S.t < shoutT) return; const v = new THREE.Vector3(x, y + 1.9, z).project(cam); if (v.z > 1) return; shoutT = S.t + 1.6; const e = document.createElement('div'); e.className = 'shout'; e.textContent = pick(SHOUT); e.style.left = clamp(50 + v.x * 50, 27, 60) + '%'; e.style.top = clamp(50 - v.y * 50, 36, 52) + '%'; $('zaps').append(e); setTimeout(() => e.remove(), 1300); };
-  const plus = n => S.free ? '' : ` · +${n} s`; const tight = () => Math.max(.5, 1 - S.done * .03) * LV.time; // bonuses shrink as the shift goes on
+  const plus = n => S.free || S.race ? '' : ` · +${n} s`; const tight = () => Math.max(.5, 1 - S.done * .03) * LV.time; // bonuses shrink as the shift goes on
   const take = s => {
     const far = 150 + Math.min(S.done, 8) * 28; const c = G.homes.map(h => ({ h, d: plan(s.x, s.z, 0, P.h, h).len })).filter(o => o.d > 110), w = c.filter(o => o.d > far * .75 && o.d < far * 2.1), o = pick(w.length ? w : c);
     const T = (o.d / 10.5 + 9) * LV.time; S.order = { shop: s, to: o.h, d: o.d, T, left: T }; S.food = 1; S.lastShop = s; const add = Math.round((o.d / 22 + 4) * tight()); S.clock += add; S.clockUp = 1; aim(); G.audio.pickup(); $('o-img').src = G.dishArt(s.dish); say(s.dish[0].toUpperCase() + s.dish.slice(1), `Para ${o.h.where}` + plus(add), 1.6, G.ownDish(s.dish) ? 'food badge' : 'food', G.dishArt(s.dish));
@@ -102,12 +103,12 @@
   const drop = () => {
     const o = S.order, f = o.left / o.T; if (f >= .45) S.combo = Math.min(6, S.combo + 1); else if (f < .2) S.combo = 0; const p = G.price(o, S.food, Math.max(0, S.combo - 1)); S.score += p.total; S.done++; const top = f >= .45; if (top) S.fast++;
     const add = Math.round((top ? 11 : f >= .2 ? 7 : 3) * tight()); S.clock += add; S.order = null; aim(); G.audio.paid(top ? 2 : 1); P.turbo = Math.min(1, P.turbo + (top ? .5 : .2));
-    say(`${top ? '¡Al toque!' : f >= .2 || S.free ? '¡Entregado!' : '¡Por un pelito!'} +${p.total}`, quote(S.food < .45 ? 'bad' : top ? 'fast' : f >= .2 ? 'ok' : 'slow') + (S.free ? '' : `  +${add} s`), 3.2, top ? 'top' : '');
+    say(`${top ? '¡Al toque!' : f >= .2 || S.free ? '¡Entregado!' : '¡Por un pelito!'} +${p.total}`, quote(S.food < .45 ? 'bad' : top ? 'fast' : f >= .2 ? 'ok' : 'slow') + (S.free || S.race ? '' : `  +${add} s`), 3.2, top ? 'top' : '');
   };
   const over = () => {
-    S.mode = 'over'; document.body.dataset.mode = 'over'; const nb = !S.free && S.score > S.best; $('o-best').hidden = S.free; $('again').textContent = S.free ? '¡Seguir paseando!' : '¡Otra vuelta!'; if (nb) { S.best = S.score; try { localStorage.setItem(LV.best, S.best); } catch {} } S.free ? G.audio.pickup() : G.audio.fail();
+    S.mode = 'over'; document.body.dataset.mode = 'over'; const nb = !S.free && !S.race && S.score > S.best; $('o-best').hidden = S.free || !!S.race; $('again').textContent = S.free ? '¡Seguir paseando!' : '¡Otra vuelta!'; if (nb) { S.best = S.score; try { localStorage.setItem(LV.best, S.best); } catch {} } S.free ? G.audio.pickup() : G.audio.fail();
     const rank = [[9000, 'Leyenda del malecón'], [5500, 'Terror de la Costa Verde'], [3000, 'Cinco estrellas'], [1200, 'Conoce los atajos'], [300, 'Conociendo las calles'], [0, 'Clientes con hambre']].find(r => S.score >= r[0])[1];
-    $('o-rank').textContent = S.free ? '¡Buen paseo!' : rank; $('o-score').textContent = S.score.toLocaleString(); $('o-best').textContent = nb ? '¡Nuevo récord!' : 'Récord ' + S.best.toLocaleString(); $('o-done').textContent = S.done; $('o-fast').textContent = S.fast; $('o-st').textContent = S.stunts.toLocaleString(); setTimeout(() => $('again').focus(), 50);
+    $('o-rank').textContent = S.free ? '¡Buen paseo!' : rank; $('o-score').textContent = S.score.toLocaleString(); $('o-best').textContent = nb ? '¡Nuevo récord!' : 'Récord ' + S.best.toLocaleString(); $('o-done').textContent = S.done; $('o-fast').textContent = S.fast; $('o-st').textContent = S.stunts.toLocaleString(); setTimeout(() => $('again').focus(), 50); if (S.race) G.room.finished();
   };
 
   // ---------- riding ----------
@@ -149,13 +150,17 @@
 
   G.tick = dt => { // one 1/60 s game step, no rendering
     S.t += dt; navT -= dt; if (navT <= 0) { if (!S.order && S.mode !== 'over' && S.load === 0) aim(); nav(); navT = .2; }
+    if (S.race && S.mode === 'play') { // everyone leaves on the same second, and the clock is the server's
+      const w = S.race.start - G.net.now(); if (w > 0) { const n = Math.ceil(w / 1000); if (n !== S.cd && n <= 3) { S.cd = n; say(String(n), '', .95, 'count'); G.audio.knock(); } for (const k in I) I[k] = 0; P.vx = P.vz = P.steer = P.lean = 0; P.speed = 0; G.stepLife(dt, P, false); return; }
+      if (S.cd) { S.cd = 0; if (w > -3000) { say('¡Ya!', '', 1, 'count top'); G.audio.pickup(); } } S.clock = (S.race.end - G.net.now()) / 1000;
+    }
     if (S.mode === 'title' || G.bot) auto(); else if (S.mode === 'over') { I.gas = 0; I.brake = 1; }
     const horn = I.horn && hornT <= 0; if (horn) { G.audio.horn(); hornT = .4; } hornT -= dt; step(dt / 2); step(dt / 2); G.stepLife(dt, P, hornT > 0);
     P.lean = lerp(P.lean, P.steer * clamp(P.speed / 14, 0, 1), dt * 7); shake = Math.max(0, shake - dt * 2.2); kick = Math.max(0, kick - dt * 2);
     if (S.streakT > 0) S.streakT -= dt;
     const T = S.target, near = T && Math.hypot(P.x - T.x, P.z - T.z) < 4.6 && Math.abs(P.y - T.y) < 2.5; if (S.mode === 'over') return;
     if (near && Math.abs(P.speed) < 3.2) { S.load += dt * 1.9; if (S.load >= 1) { S.load = 0; if (S.mode === 'title') { S.lastShop = T; S.order = null; aim(); } else if (S.order) drop(); else take(T); } } else S.load = 0;
-    if (S.mode !== 'play') return; if (!S.free) S.clock -= dt; if (S.order) { S.order.left = Math.max(S.free ? 0 : -1, S.order.left - dt); if (S.order.left <= 0 && !S.free) { S.order = null; S.combo = 0; S.load = 0; aim(); G.audio.fail(); say('Pedido cancelado', '"Ya cociné yo, gracias."', 2.8, 'bad'); } }
+    if (S.mode !== 'play') return; if (!S.free && !S.race) S.clock -= dt; if (S.order) { S.order.left = Math.max(S.free ? 0 : -1, S.order.left - dt); if (S.order.left <= 0 && !S.free) { S.order = null; S.combo = 0; S.load = 0; aim(); G.audio.fail(); say('Pedido cancelado', '"Ya cociné yo, gracias."', 2.8, 'bad'); } }
     if (S.clock <= 0) { S.clock = 0; over(); } if (P.drift && Math.abs(P.slip) > 5) { S.dr = (S.dr || 0) + dt; if (S.dr > .7) { S.dr = 0; stunt('Derrape', 10); } }
   };
 
@@ -165,7 +170,7 @@
   const size = () => { const { w, h } = G.view(); R.setPixelRatio(Math.min(devicePixelRatio, Q > 1 ? 2 : Q ? 1.4 : 1)); R.setSize(w, h, false); cam.aspect = C.cam.aspect = w / h; C.pivot.scale.setScalar(clamp(w / h / 1.45, .42, 1)); C.cam.fov = 70; C.cam.updateProjectionMatrix(); C.mirrors(Q > 1); size.dirty = true; if (inkOn) INK.resize(Q ? 4 : 0); };
   const setLook = (on, save) => { inkOn = on && !!INK; if (save) { inkChosen = true; try { localStorage.setItem('altoque-look', inkOn ? 'comic' : 'classic'); } catch {} } document.body.classList.toggle('comic', inkOn); $('look').textContent = inkOn ? 'Look: comic' : 'Look: classic'; $('look').hidden = !INK; C.shine.material.opacity = inkOn ? .012 : .1; size(); }; addEventListener('resize', size); size();
   G.draw = dt => {
-    frame++; const moving = P.speed || 0, rough = P.ground ? Math.sin(S.t * 31) * .004 * Math.min(1, moving / 15) : 0, sx = (Math.random() - .5) * shake * .12, sy = (Math.random() - .5) * shake * .12;
+    if (S.race) G.room.draw(cam); frame++; const moving = P.speed || 0, rough = P.ground ? Math.sin(S.t * 31) * .004 * Math.min(1, moving / 15) : 0, sx = (Math.random() - .5) * shake * .12, sy = (Math.random() - .5) * shake * .12;
     P.bob = lerp(P.bob, P.y, P.ground ? Math.min(1, dt * 16) : 1); const pit = P.ground ? Math.atan2(G.ground(P.x + Math.sin(P.h) * 1.4, P.z - Math.cos(P.h) * 1.4, P.y) - G.ground(P.x - Math.sin(P.h) * 1.4, P.z + Math.cos(P.h) * 1.4, P.y), 2.8) : clamp(P.vy * .02, -.3, .25); P.pitch = lerp(P.pitch, clamp(pit, -.35, .35) + (P.boost ? .035 : 0) - (I.brake && moving > 2 ? .03 : 0), Math.min(1, dt * 8));
     cam.position.set(P.x + sx, P.bob + 1.5 - kick * .4 + rough + sy, P.z); cam.rotation.set(P.pitch - .045, -P.h, -P.lean * .3); fov = lerp(fov, (cam.aspect < 1 ? 84 : 70) + clamp(moving, 0, 35) * .35 + (P.boost ? 8 : 0), Math.min(1, dt * 5)); cam.fov = fov; cam.updateProjectionMatrix();
     if (head) { const s = Math.sin(P.h), c = -Math.cos(P.h); head.position.set(P.x + s * .8, P.bob + 1.1, P.z + c * .8); head.target.position.set(P.x + s * 14, P.bob + .2 + P.pitch * 12, P.z + c * 14); }
@@ -178,7 +183,7 @@
     // cockpit
     C.bars.rotation.set(P.pitch * .15, -P.steer * .24, -P.lean * .08); C.pivot.position.set(sx * .3, -.36 + rough * 1.2 + kick * .06 + sy * .3, -.66); C.pivot.rotation.z = -P.lean * .1; C.needle.rotation.z = -(.75 + clamp(Math.abs(moving) * 3.6 / 120, 0, 1.03) * 1.5) * Math.PI + rough * 4; C.turboLamp.color.copy(P.boost ? LAMP1 : LAMP0); C.charm.rotation.z = lerp(C.charm.rotation.z, P.lean * .7 + Math.sin(S.t * 5) * .06 * Math.min(1, moving / 8), Math.min(1, dt * 6)); C.charm.rotation.x = lerp(C.charm.rotation.x, clamp(-moving * .012 + (I.brake && moving > 2 ? .5 : 0), -.5, .5) + rough * 12, Math.min(1, dt * 6)); C.sun.position.set(SUN.x * Math.cos(P.h) + SUN.z * Math.sin(P.h), SUN.y, -SUN.x * Math.sin(P.h) + SUN.z * Math.cos(P.h));
     C.pose?.(P.lean, P.steer, rough, kick, sx, sy, cam.aspect);
-    phoneT -= dt; if (phoneT <= 0 && T) { phoneT = .1; const o = S.order; G.drawPhone(C.screen, { P, route, target: T, shops: G.shops, order: o, frac: o ? o.left / o.T : 1, color: o ? '#0fa384' : '#e0336c', label: o ? T.where : T.name, dist: Math.round(routeLen / 10) * 10 + ' m' }); C.pt.needsUpdate = true; }
+    phoneT -= dt; if (phoneT <= 0 && T) { phoneT = .1; const o = S.order; G.drawPhone(C.screen, { P, route, target: T, shops: G.shops, order: o, friends: G.room?.friends, frac: o ? o.left / o.T : 1, color: o ? '#0fa384' : '#e0336c', label: o ? T.where : T.name, dist: Math.round(routeLen / 10) * 10 + ' m' }); C.pt.needsUpdate = true; }
     if (Q > 1 && frame % 2 === 0) { rear.position.copy(cam.position); rear.rotation.set(-.03, -P.h + Math.PI, 0); R.shadowMap.autoUpdate = false; R.setRenderTarget(C.rt); R.clear(); R.render(scene, rear); R.setRenderTarget(null); R.shadowMap.autoUpdate = true; }
     if (Q < 2) { R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = frame % 2 === 0 || frame < 3; } // phones refresh shadows every other frame
     rush = lerp(rush, P.boost ? 1 : 0, Math.min(1, dt * 7));
@@ -194,9 +199,9 @@
   // ---------- input ----------
   const KEY = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake', ShiftLeft: 'turbo', ShiftRight: 'turbo', Space: 'slide', KeyH: 'horn' }; let paused = false;
   const pause = v => { if (S.mode !== 'play') return; paused = v; document.body.classList.toggle('paused', v); G.audio.hush(v); if (v) $('resume').focus(); };
-  addEventListener('keydown', e => { if (e.code === 'KeyM') { mute(); return; } if (e.code === 'KeyP' || e.code === 'Escape') { if (!e.repeat) pause(!paused); return; } if (e.code === 'Enter' && S.mode === 'over' && e.target.tagName !== 'BUTTON') { G.newGame(S.free); return; } if (e.code === 'Escape' && document.body.classList.contains('settings')) return; const k = KEY[e.code]; if (k && S.mode === 'play' && !paused) { I[k] = 1; e.preventDefault(); } });
+  addEventListener('keydown', e => { if (e.code === 'KeyM') { mute(); return; } if (e.code === 'KeyP' || e.code === 'Escape') { if (!e.repeat) pause(!paused); return; } if (e.code === 'Enter' && S.mode === 'over' && e.target.tagName !== 'BUTTON') { $('again').click(); return; } if (e.code === 'Escape' && document.body.classList.contains('settings')) return; const k = KEY[e.code]; if (k && S.mode === 'play' && !paused) { I[k] = 1; e.preventDefault(); } });
   addEventListener('keyup', e => { const k = KEY[e.code]; if (k) I[k] = 0; }); const clearI = () => { for (const k in I) I[k] = 0; }; addEventListener('blur', () => { clearI(); pause(true); }); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
-  const mute = () => { const m = G.audio.mute(); $('mute').textContent = 'Sound: ' + (m ? 'off' : 'on'); }; $('mute').onclick = mute; $('pause').onclick = () => pause(true); $('resume').onclick = () => { G.tilt.center(); pause(false); }; $('again').onclick = () => { clearI(); G.tilt.center(); G.newGame(); };
+  const mute = () => { const m = G.audio.mute(); $('mute').textContent = 'Sound: ' + (m ? 'off' : 'on'); }; $('mute').onclick = mute; $('pause').onclick = () => pause(true); $('resume').onclick = () => { G.tilt.center(); pause(false); }; $('again').onclick = () => { if (S.race) { G.room.again(); return; } clearI(); G.tilt.center(); G.newGame(); };
   // tilt steering
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
   let tiltState = 'wait', starting = false, wantTilt = store('altoque-steer') !== 'drag'; const tiltUI = () => { document.body.classList.toggle('tilt', G.tilt.on); $('sens').hidden = tiltState !== 'ok' || !wantTilt; $('sens').textContent = 'Tilt: ' + G.tilt.level(); $('swap').textContent = 'Steering: ' + (wantTilt ? 'tilt' : 'drag'); $('swap').hidden = tiltState !== 'ok'; $('allow').hidden = tiltState !== 'ask'; $('steer-hint').textContent = $('r-hint').textContent = !TOUCH ? 'WASD or arrows to ride. Stop inside the light to pick up food.' : tiltState === 'ok' && wantTilt ? HINT.ok : tiltState === 'ok' ? HINT.wait : HINT[tiltState]; };
@@ -214,12 +219,14 @@
   let covered = false, chosen = LV.id; const show = s => { document.body.dataset.screen = s; covered = s === 'map' || ((s === 'start' || s === 'room') && document.body.classList.contains('art')); if (!covered) size.dirty = true; const f = { start: 'play', map: 'go', ready: 'ride' }[s]; if (f) $(f).focus({ preventScroll: true }); };
   const map = G.makeMap($('mapbox'), id => choose(id)), choose = id => { chosen = id; const l = G.LEVELS.find(q => q.id === id), d = G.DISTRICTS[id], best = +store(l.best) || 0; map.select(id); $('card').style.setProperty('--c', d.fill); $('d-name').textContent = l.name; $('d-tag').textContent = `${l.tag} · ${d.music}`; $('d-text').textContent = d.text; $('d-best').textContent = best ? `Best shift: ${best.toLocaleString()} points` : 'No best score yet'; };
   const depart = free => { if (chosen === LV.id) { begin(free); return; } try { sessionStorage.setItem('altoque-go', free ? 'free' : 'shift'); } catch {} document.body.classList.remove('ready'); $('loading-t').textContent = `Rumbo a ${G.LEVELS.find(l => l.id === chosen).name}…`; setTimeout(() => G.goLevel(chosen), 60); };
-  const room = G.makeRooms({ show, depart, level: () => chosen }); $('go').onclick = () => room.picking() ? room.wait() : depart(false); $('free').onclick = () => depart(true); $('play').onclick = () => show('map'); $('back').onclick = () => room.picking() ? room.pick() : show('start');
-  $('menu').onclick = () => { clearI(); S.mode = 'title'; document.body.dataset.mode = 'title'; S.order = null; aim(); choose(chosen); show('map'); };
+  const room = G.makeRooms({ show, level: () => chosen, finish: () => { leave(); if (S.mode === 'play') over(); },
+    prep: async () => { G.audio.start(); G.audio.hush(false); clearI(); if (TOUCH && tiltState === 'ok' && wantTilt && !G.tilt.on) await tiltOn(); try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {} },
+    ride: race => { leave(); settings(false); clearI(); if (G.tilt.on) G.tilt.center(); show(''); G.newGame(false, race); } }); $('go').onclick = () => room.picking() ? room.create() : depart(false); $('free').onclick = () => depart(true); $('play').onclick = () => show('map'); $('back').onclick = () => room.picking() ? room.pick() : show('start');
+  $('menu').onclick = () => { if (S.race) room.quit(); clearI(); S.mode = 'title'; document.body.dataset.mode = 'title'; S.order = null; aim(); choose(chosen); show('map'); };
   let going = null; try { going = sessionStorage.getItem('altoque-go'); sessionStorage.removeItem('altoque-go'); } catch {} $('r-name').textContent = LV.name; $('ride').textContent = going === 'free' ? 'Start free ride' : 'Start shift'; $('ride').onclick = () => begin(going === 'free'); $('r-back').onclick = () => show('map');
   G.dishReady = n => { if (S.order?.shop.dish !== n) return; const src = G.dishArt(n); $('o-img').src = src; if ($('msg').classList.contains('food')) { $('msg-i').src = src; $('msg').classList.add('badge'); } };
   G.loadDishes([...new Set([...G.shops.map(s => s.dish), ...(G.adDishes || [])])]);
-  choose(chosen); if (going || !room.invited()) show(going ? 'ready' : 'start');
+  choose(chosen); if (going || !room.resume()) show(going ? 'ready' : 'start');
   { // the player's own start picture, if there is one in skins/
     const tall = G.view().h > G.view().w, tries = [...(tall ? ['start-tall.jpg', 'start-tall.png'] : []), 'start.jpg', 'start.png'], next = () => { const n = tries.shift(); if (!n) return; const i = new Image(); i.onload = () => { $('cover').style.backgroundImage = `url(${G.skin('skins/' + n)})`; document.body.classList.add('art'); if (/start|room/.test(document.body.dataset.screen)) covered = true; }; i.onerror = next; i.src = G.skin('skins/' + n); }; if (!going) next(); }
   document.querySelectorAll('[data-k]').forEach(b => { const s = v => e => { e.preventDefault(); I[b.dataset.k] = v; b.classList.toggle('on', !!v); if (v) try { b.setPointerCapture(e.pointerId); } catch {} }; b.onpointerdown = s(1); b.onpointerup = b.onpointercancel = s(0); });

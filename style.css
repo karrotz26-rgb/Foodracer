@@ -218,3 +218,19 @@ body::after{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;disp
 @container (max-height:360px){#room>div:not([hidden]){gap:6px}#room h2{font-size:28px}#room #type-keys button{min-height:38px}#room .big{min-height:46px}#room button:not(.big){min-height:38px}}
 #room>div{width:100%}.me.none{display:none}
 @container (max-height:500px){#card h2{font-size:23px;-webkit-text-stroke-width:8px}#wait-list li{overflow:hidden;text-overflow:ellipsis}}
+
+/* ---------- racing friends ---------- */
+#tags{position:absolute;inset:0;overflow:hidden}#tags b{position:absolute;left:0;top:0;padding:2px 9px;background:var(--k);color:#0d0912;border:3px solid #0d0912;font:400 17px/1.1 var(--brush);white-space:nowrap;transform-origin:50% 100%;will-change:transform}
+#board,#o-race,#pause-note{display:none;list-style:none;margin:0;padding:0}.racing #board{display:grid;gap:3px;position:absolute;left:max(16px,var(--sl));top:150px;width:172px}
+#board li{display:flex;gap:7px;align-items:center;padding:2px 8px 2px 0;background:rgba(13,9,18,.78);font-weight:700;font-size:15px;line-height:1.25}#board i,#o-race i{font:400 15px/1.4 var(--brush);width:24px;text-align:center;background:var(--k);color:#0d0912}#board span,#o-race span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#board b{color:#ffd02e}#board .me-too{box-shadow:0 0 0 2px #fff4dc}
+.racing #stunts{left:calc(max(16px,var(--sl)) + 186px)}.racing.touch #combo{left:auto;top:auto;position:static;display:block;width:max-content}
+.racing #pause-note{display:block;font-weight:700;color:#ffd02e}
+.racing #over dl{display:none}.racing #o-race{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;width:100%;margin:4px 0 12px}#o-race li{display:flex;gap:9px;align-items:center;background:#fff4dc;color:#0d0912;box-shadow:4px 4px 0 var(--k);padding-right:10px;text-align:left;font-weight:800}#o-race i{font-size:21px;width:34px;padding:5px 0}#o-race b{font:400 20px/1 var(--brush)}#o-race .me-too{outline:3px solid #19e0ff}
+#wait-list .me-too{outline:3px solid #fff4dc}#room-note{color:#ffd02e;font-weight:700}#room-note:empty{display:none}
+#msg.count b{font-size:clamp(72px,24cqh,150px)}
+@container (max-height:500px){.racing #board{top:128px;width:158px}#board li{font-size:13.5px}#room-note{grid-column:1/-1}.racing #over #o-score{grid-column:1/-1}.racing #o-race{grid-column:1/-1;margin:2px 0 6px}}
+@container (max-width:480px){.racing #o-race{grid-template-columns:1fr}}
+/* in a race the scoreboard takes the place of the points */
+.racing #tl{display:none}.racing #board{top:max(14px,var(--st));gap:2px}#board li{height:23px}#board i{line-height:23px;align-self:stretch}.racing.touch #pause{top:max(122px,calc(var(--st) + 108px));min-height:38px}.racing #stunts{top:122px;left:calc(max(16px,var(--sl)) + 96px)}
+@container (max-height:360px){#board li{height:20px}#board i{line-height:20px}.racing.touch #pause{top:max(106px,calc(var(--st) + 94px));min-height:34px}.racing #stunts{top:106px}}
+@container (max-aspect-ratio:3/4){.racing.touch #pause{top:122px}}

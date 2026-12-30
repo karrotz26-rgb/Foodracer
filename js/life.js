@@ -36,6 +36,8 @@
         const v = { t, i, e, d, s, v: 6, turn: null, jolt: 0, wait: 0, honk: 0 }; pos(v); W.v.push(v); t.mesh.setColorAt(i, col(pick(t.c)));
       }
     }
+    // friends in the same race: a delivery bike each, in their own colour
+    { const m = inst(mk(TYPES.find(t => t.n === 'moto').f), 4), hide = () => D.scale.setScalar(0); G.RIDERCOL.forEach((c, i) => m.setColorAt(i, col(c))); W.friend = (i, p) => { if (p) { m.visible = true; D.position.set(p[0], p[1], p[2]); D.rotation.set(0, -p[3], -p[4] * .5, 'YXZ'); D.scale.setScalar(1.08); } else hide(); D.updateMatrix(); m.setMatrixAt(i, D.matrix); m.instanceMatrix.needsUpdate = true; }; for (let i = 0; i < 4; i++) W.friend(i, null); m.visible = false; }
     for (const w of G.walks) if (w.path) { w.len = 0; w.seg = w.path.map((a, i) => { const b = w.path[(i + 1) % w.path.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), s = w.len; w.len += l; return { a, dx: (b[0] - a[0]) / l, dz: (b[1] - a[1]) / l, l, s }; }); }
     G.crowd.init(scene); G.initSky(scene);
     for (let i = 0; i < 470; i++) { const w = i < 60 ? pick(G.walks.filter(w => w.beach || (w.x1 ?? w.path[0][0]) < -190)) : pick(G.walks), dog = i % 13 === 5, L = w.path ? w.len : 2 * (w.x1 - w.x0 + w.z1 - w.z0), t = dog ? 'dog' : (w.x1 ?? w.path[0][0]) < -190 && rnd() < .28 ? 'surfer' : pick(['man', 'man', 'woman', 'woman', 'woman', 'kid', 'senora']); W.peds.push({ t, w, look: dog ? { top: '#ffffff', skin: '#ffffff', low: '#ffffff', hair: '#ffffff' } : G.palette(), s: rnd() * L, v: rand(.8, 1.5) * (rnd() < .5 ? 1 : -1), k: dog ? rand(.85, 1.15) : t === 'kid' ? rand(.72, .85) : rand(.93, 1.06), hop: 0, ox: 0, oz: 0 }); }

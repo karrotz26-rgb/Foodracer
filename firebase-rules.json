@@ -1,0 +1,48 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".read": "auth != null && $code.matches(/^[BCDFGHJKLMNPQRSTVWXZ]{4}$/)",
+        ".validate": "$code.matches(/^[BCDFGHJKLMNPQRSTVWXZ]{4}$/)",
+        "meta": {
+          ".write": "auth != null && newData.exists() && !data.parent().child('riders').exists()",
+          ".validate": "newData.hasChildren(['level', 'made'])",
+          "level": { ".validate": "newData.isString() && newData.val().matches(/^(barranco|miraflores|lima|surco|sanisidro)$/)" },
+          "made": { ".validate": "newData.val() === now" },
+          "$other": { ".validate": false }
+        },
+        "race": {
+          ".write": "auth != null && newData.exists() && (data.parent().child('riders/0/uid').val() === auth.uid || data.parent().child('riders/1/uid').val() === auth.uid || data.parent().child('riders/2/uid').val() === auth.uid || data.parent().child('riders/3/uid').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['n', 'start', 'secs'])",
+          "n": { ".validate": "newData.isNumber()" },
+          "start": { ".validate": "newData.isNumber() && newData.val() > now - 5000 && newData.val() < now + 30000" },
+          "secs": { ".validate": "newData.isNumber() && newData.val() >= 30 && newData.val() <= 600" },
+          "$other": { ".validate": false }
+        },
+        "riders": {
+          "$slot": {
+            ".write": "auth != null && $slot.matches(/^[0-3]$/) && (!data.exists() || data.child('uid').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['uid', 'name']) && root.child('rooms/' + $code + '/meta').exists()",
+            "uid": { ".validate": "newData.val() === auth.uid" },
+            "name": { ".validate": "newData.isString() && newData.val().matches(/^[A-ZÑ]{1,10}$/)" },
+            "ready": { ".validate": "newData.isBoolean()" },
+            "fin": { ".validate": "newData.isBoolean()" },
+            "race": { ".validate": "newData.isNumber()" },
+            "score": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 10000000" },
+            "done": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 1000" },
+            "$other": { ".validate": false }
+          }
+        },
+        "pos": {
+          "$slot": {
+            ".write": "auth != null && $slot.matches(/^[0-3]$/) && (data.parent().parent().child('riders').child($slot).child('uid').val() === auth.uid || (!newData.exists() && !data.parent().parent().child('riders').child($slot).exists()))",
+            ".validate": "newData.isString() && newData.val().length < 80"
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
