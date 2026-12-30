@@ -13,80 +13,81 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="skins/icon.png?v=801f46f2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Barlow+Semi+Condensed:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=746e482a">
+<link rel="stylesheet" href="style.css?v=9a46452f">
 </head>
 <body data-mode="title">
 <canvas id="c" tabindex="-1" aria-label="View over the handlebars of a delivery motorcycle in Barranco"></canvas>
 
-<div id="hud" lang="es">
-  <div id="tl"><b id="score">0</b><span>puntos</span><div id="combo" hidden></div></div>
+<div id="hud">
+  <div id="tl"><b id="score">0</b><span data-t="puntos|points|es|x"></span><div id="combo" hidden></div></div>
   <div id="tc"><b id="clock">75</b><div id="nav"><svg id="nav-a" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 9h-5v11H9V11H4z" fill="currentColor"/></svg><span id="nav-t"></span><b id="nav-d"></b></div></div>
   <div id="order" hidden>
     <div class="r"><img id="o-img" alt=""><b id="o-dish"></b><b id="o-left"></b></div><div class="bar"><i id="o-time"></i></div>
     <div class="r"><span id="o-to"></span><b id="o-pay"></b></div>
-    <div class="r f"><span>Comida</span><div class="bar"><i id="o-food"></i></div></div>
+    <div class="r f"><span data-t="Comida|Food"></span><div class="bar"><i id="o-food"></i></div></div>
   </div>
   <div id="tags" aria-hidden="true"></div>
-  <ol id="board" aria-label="Posiciones"></ol>
+  <ol id="board" data-label="Posiciones|Positions"></ol>
   <div id="stunts" aria-hidden="true"></div>
   <div id="zaps" aria-hidden="true"></div>
   <div id="loadb" hidden><i id="load"></i></div>
   <div id="turbo"><span>Turbo</span><div class="bar"><i id="turbo-f"></i></div></div>
-  <button id="pause">Pausa</button>
-  <div id="touch"><div id="pad"><i id="knob"></i></div><button data-k="slide">Derrape</button><button data-k="turbo">Turbo</button><button data-k="horn">Bocina</button><button data-k="brake">Freno</button></div>
+  <button id="pause" data-t="Pausa|Pause|en">Pausa</button>
+  <div id="touch"><div id="pad"><i id="knob"></i></div><button data-k="slide" data-t="Derrape|Slide|en">Derrape</button><button data-k="turbo">Turbo</button><button data-k="horn" data-t="Bocina|Horn|en">Bocina</button><button data-k="brake" data-t="Freno|Brake|en">Freno</button></div>
 </div>
-<div id="msg" lang="es" role="status"><img id="msg-i" alt="" hidden><b id="msg-a"></b><span id="msg-b"></span></div>
+<div id="msg" role="status"><img id="msg-i" alt="" hidden><b id="msg-a"></b><span id="msg-b"></span></div>
 
 <main id="start">
   <div id="cover" aria-hidden="true"></div>
   <h1>¡Al<br>Toque!</h1>
-  <div class="starts"><button id="play" class="big">Start</button><button id="friends" class="big alt">Friends</button></div>
-  <button id="opts" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.2 1.8h3.6l.6 2.9 1.9.8 2.5-1.6 2.5 2.5-1.6 2.5.8 1.9 2.9.6v3.600l-2.900.6-.8 1.900 1.600 2.500-2.500 2.500-2.500-1.600-1.900.8-.6 2.900h-3.600l-.6-2.900-1.900-.8-2.500 1.600-2.500-2.500 1.600-2.500-.8-1.900-2.900-.6v-3.600l2.900-.6.8-1.900-1.600-2.500 2.500-2.500 2.500 1.600 1.900-.8zM12 8.200a3.800 3.800 0 1 0 0 7.600 3.800 3.800 0 0 0 0-7.600z"/></svg></button>
+  <div class="starts"><button id="play" class="big" data-t="Empezar|Start|en">Start</button><button id="friends" class="big alt" data-t="Amigos|Friends|en">Friends</button></div>
+  <button id="opts" data-label="Ajustes|Settings|en"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.2 1.8h3.6l.6 2.9 1.9.8 2.5-1.6 2.5 2.5-1.6 2.5.8 1.9 2.9.6v3.600l-2.900.6-.8 1.900 1.600 2.500-2.500 2.500-2.500-1.600-1.900.8-.6 2.900h-3.600l-.6-2.900-1.900-.8-2.500 1.600-2.500-2.500 1.600-2.500-.8-1.900-2.900-.6v-3.600l2.900-.6.8-1.900-1.600-2.500 2.500-2.500 2.500 1.600 1.900-.8zM12 8.200a3.800 3.800 0 1 0 0 7.600 3.800 3.800 0 0 0 0-7.600z"/></svg></button>
 </main>
 
-<section id="map" aria-label="Choose a district">
+<section id="map" data-label="Elige un distrito|Choose a district|en">
   <div id="mapbox"></div>
   <div id="card">
-    <button id="back">Back</button>
+    <button id="back" data-t="Atrás|Back|en|x">Back</button>
     <h2 id="d-name"></h2>
     <p id="d-tag"></p><p id="d-text"></p><p id="d-best"></p>
-    <div class="starts"><button id="go" class="big">Shift</button><button id="free" class="big alt">Free ride</button></div>
-    <small><span id="card-hint">Shift: race the clock. Free ride: no clock.</span><br>Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></small>
+    <div class="starts"><button id="go" class="big">Shift</button><button id="free" class="big alt" data-t="Paseo libre|Free ride|en">Free ride</button></div>
+    <small><span id="card-hint"></span><br><span data-t="Mapa|Map|en|x"></span>: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></small>
   </div>
 </section>
 
-<section id="room" aria-label="Play with friends">
-  <div id="room-pick" hidden><h2>Friends</h2><p class="me">Riding as <b id="room-me"></b> <button id="room-name">Change</button></p><button id="room-new" class="big">Create a room</button><button id="room-join" class="big alt">Join a room</button><p id="room-note" role="status"></p><button id="room-back">Back</button></div>
-  <div id="room-type" hidden><h2 id="type-title"></h2><div id="type-slots" role="status"></div><div id="type-keys"></div><div class="row"><button id="type-back">Back</button><button id="type-ok" class="big">OK</button></div></div>
-  <div id="room-wait" hidden><h2><span id="wait-code"></span></h2><p id="wait-where"></p><ul id="wait-list"></ul><div class="row"><button id="room-share" class="big alt">Share link</button><button id="room-go" class="big">¡Vamos!</button></div><p id="wait-hint"></p><button id="room-leave">Leave</button></div>
+<section id="room" data-label="Jugar con amigos|Play with friends|en">
+  <div id="room-pick" hidden><h2 data-t="Amigos|Friends|en|x"></h2><p class="me"><span data-t="Vas como|Riding as|en|x"></span> <b id="room-me"></b> <button id="room-name" data-t="Cambiar|Change|en">Change</button></p><button id="room-new" class="big" data-t="Crear una sala|Create a room|en">Create a room</button><button id="room-join" class="big alt" data-t="Unirse a una sala|Join a room|en">Join a room</button><p id="room-note" role="status"></p><button id="room-back" data-t="Atrás|Back|en">Back</button></div>
+  <div id="room-type" hidden><h2 id="type-title"></h2><div id="type-slots" role="status"></div><div id="type-keys"></div><div class="row"><button id="type-back" data-t="Atrás|Back|en">Back</button><button id="type-ok" class="big">OK</button></div></div>
+  <div id="room-wait" hidden><h2><span id="wait-code"></span></h2><p id="wait-where"></p><ul id="wait-list"></ul><div class="row"><button id="room-share" class="big alt"></button><button id="room-go" class="big">¡Vamos!</button></div><p id="wait-hint"></p><button id="room-leave" data-t="Salir|Leave|en">Leave</button></div>
 </section>
 
-<section id="ready"><img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()"><h2 id="r-name"></h2><p id="r-hint"></p><button id="ride" class="big">¡Vamos!</button><button id="r-back">Back to the map</button></section>
+<section id="ready"><img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()"><h2 id="r-name"></h2><p id="r-hint"></p><button id="ride" class="big">¡Vamos!</button><button id="r-back" data-t="Volver al mapa|Back to the map|en">Back to the map</button></section>
 
-<section id="over" lang="es">
+<section id="over">
   <img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()">
   <h2 id="o-rank"></h2>
   <div id="o-score">0</div><div id="o-best"></div>
   <ol id="o-race"></ol>
-  <dl><div><dt>Entregas</dt><dd id="o-done">0</dd></div><div><dt>Al toque</dt><dd id="o-fast">0</dd></div><div><dt>Piruetas</dt><dd id="o-st">0</dd></div></dl>
-  <button id="again" class="big">¡Otra vuelta!</button><button id="menu">Volver al mapa</button>
+  <dl><div><dt data-t="Entregas|Deliveries"></dt><dd id="o-done">0</dd></div><div><dt data-t="Al toque|Super fast"></dt><dd id="o-fast">0</dd></div><div><dt data-t="Piruetas|Stunts"></dt><dd id="o-st">0</dd></div></dl>
+  <button id="again" class="big">¡Otra vuelta!</button><button id="menu" data-t="Volver al mapa|Back to the map">Volver al mapa</button>
 </section>
 
-<section id="paused"><img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()"><h2 lang="es">En pausa</h2><p id="pause-note">El reloj de la carrera sigue corriendo.</p><button id="resume" class="big">¡Sigue, sigue!</button><div class="opts"><button id="opts2" lang="es">Ajustes</button><button id="end">Terminar</button></div></section>
+<section id="paused"><img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()"><h2 data-t="En pausa|Paused"></h2><p id="pause-note" data-t="El reloj de la carrera sigue corriendo.|The race clock keeps running."></p><button id="resume" class="big" data-t="¡Sigue, sigue!|Keep riding!">¡Sigue, sigue!</button><div class="opts"><button id="opts2" data-t="Ajustes|Settings">Ajustes</button><button id="end" data-t="Terminar|End ride">Terminar</button></div></section>
 
-<section id="settings" role="dialog" aria-label="Settings">
+<section id="settings" role="dialog" data-label="Ajustes|Settings|en">
   <img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()">
-  <h2>Settings</h2>
-  <div class="set"><button id="mute">Sound: on</button><button id="tune">Music: on</button><button id="look">Look: comic</button><button id="swap" hidden>Steering: tilt</button><button id="sens" hidden>Tilt: Normal</button><button id="allow" hidden>Allow tilt steering</button></div>
-  <ul class="keys"><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: ride</li><li><kbd>Shift</kbd> turbo</li><li><kbd>Space</kbd> slide</li><li><kbd>H</kbd> horn</li><li><kbd>P</kbd> pause</li></ul>
-  <ul class="tkeys"><li id="steer-hint">Drag on the left to steer.</li><li>The throttle is automatic. Brake to stop inside the light.</li></ul>
-  <button id="done" class="big">Done</button>
+  <h2 data-t="Ajustes|Settings|en|x"></h2>
+  <div class="set"><button id="lang"></button><button id="mute">Sound: on</button><button id="tune">Music: on</button><button id="look">Look: comic</button><button id="swap" hidden>Steering: tilt</button><button id="sens" hidden>Tilt: Normal</button><button id="allow" hidden data-t="Permitir inclinación|Allow tilt steering|en">Allow tilt steering</button></div>
+  <ul class="keys"><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span data-t="o flechas: manejar|or arrows: ride|en"></span></li><li><kbd>Shift</kbd> <span data-t="turbo|turbo"></span></li><li><kbd>Space</kbd> <span data-t="derrape|slide|en"></span></li><li><kbd>H</kbd> <span data-t="bocina|horn|en"></span></li><li><kbd>P</kbd> <span data-t="pausa|pause|en"></span></li></ul>
+  <ul class="tkeys"><li id="steer-hint">Drag on the left to steer.</li><li data-t="Acelera sola. Frena para parar dentro de la luz.|The throttle is automatic. Brake to stop inside the light.|en"></li></ul>
+  <button id="done" class="big" data-t="Listo|Done|en">Done</button>
 </section>
-<div id="loading"><img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()"><span id="loading-t">Calentando motores…</span></div>
+<div id="loading"><img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()"><span id="loading-t" data-t="Calentando motores…|Warming up the engine…">Calentando motores…</span></div>
 
 <script src="vendor/three.min.js?v=a13f10ad"></script>
 <script src="js/core.js?v=91d4a729"></script>
-<script src="js/levels.js?v=d951e97b"></script>
+<script src="js/lang.js?v=d37b2140"></script>
+<script src="js/levels.js?v=dd6d76db"></script>
 <script src="js/miraflores.js?v=5685964f"></script>
 <script src="js/lima.js?v=df969104"></script>
 <script src="js/surco.js?v=745b5bf4"></script>
@@ -98,17 +99,17 @@
 <script src="js/places.js?v=f368247e"></script>
 <script src="js/murals.js?v=d1351623"></script>
 <script src="js/trades.js?v=9869e049"></script>
-<script src="js/city.js?v=043ae7a7"></script>
-<script src="js/district.js?v=5cd4a735"></script>
-<script src="js/cockpit.js?v=96934830"></script>
+<script src="js/city.js?v=aed30c6b"></script>
+<script src="js/district.js?v=cc4bd153"></script>
+<script src="js/cockpit.js?v=1e6b97ef"></script>
 <script src="js/life.js?v=623cffdb"></script>
 <script src="js/music.js?v=e2d87858"></script>
 <script src="js/audio.js?v=67637cd2"></script>
-<script src="js/tilt.js?v=e9e76ae0"></script>
+<script src="js/tilt.js?v=611bb1d5"></script>
 <script src="js/comic.js?v=042f5f68"></script>
-<script src="js/map.js?v=b1424232"></script>
+<script src="js/map.js?v=6a683e0a"></script>
 <script src="js/net.js?v=965bdcec"></script>
-<script src="js/room.js?v=1ea5f34e"></script>
-<script src="js/game.js?v=4c166c41"></script>
+<script src="js/room.js?v=08e83781"></script>
+<script src="js/game.js?v=96fc27e3"></script>
 </body>
 </html>

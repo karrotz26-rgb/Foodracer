@@ -234,3 +234,13 @@ body::after{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;disp
 .racing #tl{display:none}.racing #board{top:max(14px,var(--st));gap:2px}#board li{height:23px}#board i{line-height:23px;align-self:stretch}.racing.touch #pause{top:max(122px,calc(var(--st) + 108px));min-height:38px}.racing #stunts{top:122px;left:calc(max(16px,var(--sl)) + 96px)}
 @container (max-height:360px){#board li{height:20px}#board i{line-height:20px}.racing.touch #pause{top:max(106px,calc(var(--st) + 94px));min-height:34px}.racing #stunts{top:106px}}
 @container (max-aspect-ratio:3/4){.racing.touch #pause{top:122px}}
+
+/* the small English line in "Español + inglés" */
+.tr{display:block;font:600 .62em/1.15 "Barlow Semi Condensed","Arial Narrow",sans-serif;letter-spacing:0;text-transform:none;opacity:.85}
+button .tr{font-size:max(11.5px,.5em);margin-top:2px}#touch .tr{font-size:12px;margin-top:1px}#touch button{padding:0}
+h2 .tr,#msg b .tr{font-size:17px;-webkit-text-fill-color:#fff4dc;-webkit-text-stroke:0;color:#fff4dc}#msg b .tr{-webkit-text-stroke:5px #0d0912;-webkit-text-fill-color:currentColor;paint-order:stroke fill}
+#msg span .tr{font-size:14px;opacity:.72}#nav-t .tr{font-size:12.5px;line-height:1;color:#ffd02e}#tl span .tr,#order .tr,#combo .tr{display:inline;font-size:.85em;margin-left:5px;opacity:.7}#combo .tr::before,#tl span .tr::before{content:""}
+#stunts .tr{display:inline;margin-left:7px;font-size:15px;-webkit-text-stroke:4px #0d0912;paint-order:stroke fill}.shout .tr{font-size:13px;margin-top:2px;opacity:.75}dt .tr{font-size:12px;line-height:1}#o-best .tr{font-size:13px}
+#card h2.long{font-size:min(1em,28px);letter-spacing:-.02em}#d-tag .tr,#d-text .tr{font-size:13px;color:#c9bcd8;font-weight:500}
+@container (max-height:500px){#card h2.long{font-size:19px}.both .tr{line-height:1.05}h2 .tr{font-size:14px}.both #d-text{line-height:1.15}#d-tag .tr,#d-text .tr{font-size:12px}.both #o-score{font-size:46px}.both #over h2{font-size:28px}.both .keys,.both .tkeys{gap:2px 14px}.both .tkeys .tr{font-size:12.5px}}
+#card .starts .tr{color:#0d0912;opacity:.8}

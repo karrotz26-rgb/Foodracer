@@ -20,11 +20,11 @@
     ['Rímac', 'M188 -749L148 -761L83 -852L85 -879L111 -926L102 -987L82 -1035L51 -1061L49 -1091L25 -1127L16 -1172L-7 -1201L-40 -1148L-91 -1115L-152 -1049L-176 -973L-190 -970L-205 -995L-215 -1041L-251 -1039L-224 -911L-157 -847L-147 -731L-98 -726L3 -684L119 -673L166 -694L181 -711Z']
   ];
   const INK = '#23101f', D = {
-    barranco: { fill: '#ff3b5c', at: [100, 425], flag: [-360, 535], tip: [62, 440], text: 'Colourful old houses, the Bridge of Sighs and jumps down to the beach.', music: 'Festejo' },
-    miraflores: { fill: '#1fb4ff', at: [60, 190], flag: [-385, 300], tip: [-60, 210], text: 'Avenues fanning out from the Óvalo, clifftop parks and very patient cats.', music: 'Salsa' },
-    sanisidro: { fill: '#ffc400', at: [-20, -80], flag: [-385, 95], tip: [-190, -40], text: 'Glass towers, mansions, an olive grove and a golf course to cut across.', music: 'Cha-cha-chá' },
-    lima: { fill: '#9a5cff', at: [-60, -560], flag: [-340, -815], tip: [-150, -640], text: 'Lit-up plazas, tight streets, Barrio Chino lanterns and gridlock.', music: 'Psychedelic cumbia' },
-    surco: { fill: '#37e07a', at: [560, 90], flag: [700, -270], tip: [600, -60], text: 'Wide avenues, a real highway, the metro and a market you can ride through.', music: 'Merengue' }
+    barranco: { fill: '#ff3b5c', at: [100, 425], flag: [-360, 535], tip: [62, 440], music: 'Festejo' },
+    miraflores: { fill: '#1fb4ff', at: [60, 190], flag: [-385, 300], tip: [-60, 210], music: 'Salsa' },
+    sanisidro: { fill: '#ffc400', at: [-20, -80], flag: [-385, 95], tip: [-190, -40], music: 'Cha-cha-chá' },
+    lima: { fill: '#9a5cff', at: [-60, -560], flag: [-340, -815], tip: [-150, -640], music: ['Cumbia psicodélica', 'Psychedelic cumbia', 'en'] },
+    surco: { fill: '#37e07a', at: [560, 90], flag: [700, -270], tip: [600, -60], music: 'Merengue' }
   };
   G.DISTRICTS = D;
   const el = (n, a = {}, kids = []) => { const e = document.createElementNS('http://www.w3.org/2000/svg', n); for (const k in a) e.setAttribute(k, a[k]); for (const k of [].concat(kids)) e.append(k); return e; };
@@ -50,7 +50,7 @@
   G.makeMap = (box, pick) => {
     const V = '#0d0912', P = '#fff6e0', big = { x: -4500, y: -4500, width: 10000, height: 10000 };
     const pat = (id, s, rot, kid) => el('pattern', { id, width: s, height: s, patternUnits: 'userSpaceOnUse', patternTransform: `rotate(${rot})` }, kid), dot = (s, r, c) => el('circle', { cx: s / 2, cy: s / 2, r, fill: c });
-    const svg = el('svg', { viewBox: '-650 -905 1590 1790', preserveAspectRatio: 'xMidYMid meet', role: 'group', 'aria-label': 'Map of Lima' }, el('defs', {}, [
+    const svg = el('svg', { viewBox: '-650 -905 1590 1790', preserveAspectRatio: 'xMidYMid meet', role: 'group', 'aria-label': 'Lima' }, el('defs', {}, [
       pat('ms', 30, 32, dot(30, 6.5, '#3b1f66')), pat('ml', 26, 18, dot(26, 4, '#4a3a5c')), pat('md', 22, 32, dot(22, 7.2, V)), pat('mh', 17, 52, el('path', { d: 'M0 0H17', stroke: V, 'stroke-width': 9 })),
       el('linearGradient', { id: 'mt', x2: 0, y2: 1 }, [['.3', '#ffd02e'], ['.6', '#ff9a35'], ['.85', '#ff3d74']].map(([o, c]) => el('stop', { offset: o, 'stop-color': c }))), pat('mu', 13, 20, dot(13, 2.6, 'rgba(255,47,120,.6)')), el('radialGradient', { id: 'mg', cx: .25, cy: .2, r: 1 }, [el('stop', { offset: .3, 'stop-color': '#000' }), el('stop', { offset: 1, 'stop-color': '#fff' })]), el('mask', { id: 'mm', maskContentUnits: 'objectBoundingBox' }, el('rect', { width: 1, height: 1, fill: 'url(#mg)' }))]));
     svg.append(el('rect', { ...big, fill: '#1b0d31' }), el('rect', { ...big, fill: 'url(#ms)' }));
@@ -69,9 +69,9 @@
       // paint runs from the lowest points of each outline
       , runs = d => { const p = pts(d); return p.filter((a, i) => { const b = p[(i + p.length - 1) % p.length], c = p[(i + 1) % p.length]; return a[1] >= b[1] && a[1] > c[1]; }).filter((a, i, q) => q.findIndex(b => Math.abs(b[0] - a[0]) < 45) === i).slice(0, 5).map((a, i) => [a[0], a[1] - 4, 34 + (i * 37) % 52]); };
     for (const id in D) {
-      const q = D[id], L = G.LEVELS.find(l => l.id === id), d = rough(SHAPE[id], 5), w = L.name.length * 36 + 92, [fx, fy] = q.flag, [tx, ty] = q.tip, u = (e) => ({ 'stroke-linejoin': 'round', ...e });
+      const q = D[id], L = G.LEVELS.find(l => l.id === id), d = rough(SHAPE[id], 5), w = (id === 'lima' ? 13 : L.name.length) * 36 + 92, [fx, fy] = q.flag, [tx, ty] = q.tip, u = (e) => ({ 'stroke-linejoin': 'round', ...e });
       // colour plates printed out of line, then the fill, shade and a shaky ink line
-      const g = el('g', { class: 'district', id: 'map-' + id, tabindex: 0, role: 'button', 'aria-label': `${L.name}. ${L.tag}` }, [
+      const g = el('g', { class: 'district', id: 'map-' + id, tabindex: 0, role: 'button', 'aria-label': L.name }, [
         el('path', { d, class: 'halo', fill: P, stroke: P, 'stroke-width': 58, 'stroke-linejoin': 'miter' }), el('path', { d, fill: V, transform: 'translate(20 24)' }), el('g', {}, runs(SHAPE[id]).flatMap(a => drip(...a, q.fill))),
         el('path', u({ d, class: 'plate', fill: '#19e0ff', stroke: '#19e0ff', 'stroke-width': 10, transform: 'translate(-11 -5)' })), el('path', u({ d, class: 'plate', fill: '#ff2f78', stroke: '#ff2f78', 'stroke-width': 10, transform: 'translate(11 6)' })),
         el('path', u({ d, fill: q.fill, stroke: V, 'stroke-width': 13 })), el('path', { d, fill: 'url(#md)', mask: 'url(#mm)', opacity: .8 }), el('path', u({ d: rough(SHAPE[id], 9), fill: 'none', stroke: V, 'stroke-width': 5 })), spray(q.at[0], q.at[1], 130, P, 12)]);
@@ -79,7 +79,7 @@
       // a strip of torn tape with the name in marker pen
       const h = 52, tear = (s) => [-h, -h / 3, h / 3, h].map((y, i) => `${s * (w / 2 + (i % 2 ? 14 : -4) + R(-5, 5))} ${s * y}`), f = el('g', { class: 'flag', 'data-id': id }, [
         el('path', { d: `M${fx + 40} ${fy - 6}L${tx - 22} ${ty - 20}L${tx - 8} ${ty + 4}L${tx} ${ty}L${tx - 18} ${ty + 16}L${fx + 96} ${fy + 16}Z`, fill: q.fill, stroke: V, 'stroke-width': 8, 'stroke-linejoin': 'round' }),
-        el('g', { transform: `translate(${fx} ${fy}) rotate(${TILT[id]})` }, [el('path', { d: `M${tear(1).join('L')}L${tear(-1).join('L')}Z`, fill: q.fill, transform: 'translate(10 13)' }), el('path', { class: 'tape', d: `M${tear(1).join('L')}L${tear(-1).join('L')}Z`, fill: V, stroke: P, 'stroke-width': 5 }), Object.assign(el('text', { y: 22, 'text-anchor': 'middle', class: 'fname' }), { textContent: L.name })])]);
+        el('g', { transform: `translate(${fx} ${fy}) rotate(${TILT[id]})` }, [el('path', { d: `M${tear(1).join('L')}L${tear(-1).join('L')}Z`, fill: q.fill, transform: 'translate(10 13)' }), el('path', { class: 'tape', d: `M${tear(1).join('L')}L${tear(-1).join('L')}Z`, fill: V, stroke: P, 'stroke-width': 5 }), Object.assign(el('text', { y: 22, 'text-anchor': 'middle', class: 'fname' }), { textContent: L.name })])]); G.lang.on(() => { f.querySelector('text').textContent = G.lang.name(L); g.setAttribute('aria-label', `${G.lang.name(L)}. ${G.lang.t(G.lang.tags[id])}`); });
       if (id === 'barranco') f.append(el('g', { transform: `translate(-105 672) rotate(-8) scale(1.15)` }, sticker(DOODLE.barranco())));
       const go = () => pick(id); g.addEventListener('click', go); f.addEventListener('click', go); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); go(); } }); node[id] = g; under.append(g); flags.append(f);
     }

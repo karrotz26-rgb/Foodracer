@@ -278,7 +278,7 @@
       for (const o of [-W * .36, W * .36]) { const x = l.x + a * 1.5 + (a ? 0 : o), z = l.z + b * 1.5 + (a ? o : 0); P.add('cyl', x, .85, z, .9, .08, .9, '#fff3d0'); P.add('cyl', x, .5, z, .1, .7, .1, '#444'); P.add('box', x + b * .8, .55, z + a * .8, .4, .5, .4, f[2]); }
     }
     let guard = 0; while (G.homes.length < 38 && guard++ < 4000) { const s = pick(spots); if (far(s, G.shops, 26) && far(s, G.homes, 20)) G.homes.push(s); }
-    for (const z of [-280, -200, -100, -20, 110, 210, 265]) { const n = G.nearest(BEACH, z, LOW); G.homes.push({ x: BEACH - 4.4, z, px: BEACH - 9, pz: z, e: n.e, s: n.s, y: LOW, where: 'Costa Verde beach' }); }
+    for (const z of [-280, -200, -100, -20, 110, 210, 265]) { const n = G.nearest(BEACH, z, LOW); G.homes.push({ x: BEACH - 4.4, z, px: BEACH - 9, pz: z, e: n.e, s: n.s, y: LOW, where: 'playa Costa Verde' }); }
     { const n = G.nearest(0, -18); G.homes.push({ x: -5, z: -18, px: -9, pz: -18, e: n.e, s: n.s, y: 0, where: 'Parque Municipal' }); }
 
     // ---------- parked cars ----------
