@@ -47,10 +47,13 @@
   // ---------- state ----------
   const P = G.P = { x: 0, y: 0, z: -95, vx: 0, vy: 0, vz: 0, h: 0, steer: 0, lean: 0, turbo: .4, air: 0, ground: true, inv: 0, pitch: 0, bob: 0, drift: false, boost: false };
   const S = G.S = { mode: 'title', free: false, score: 0, clock: 0, combo: 0, best: 0, order: null, target: null, load: 0, food: 1, done: 0, fast: 0, stunts: 0, streak: 0, streakT: 0, t: 0, lastShop: null };
-  try { S.best = +localStorage.getItem(LV.best) || 0; } catch {}
+  // Easy mode: about half the speed, gentler steering, stops by itself at each light, more time, and
+  // food that spills less. Each player chooses it on their own phone, also in a race with friends.
+  let easy = false; try { easy = localStorage.getItem('altoque-easy') === '1'; } catch {}
+  const bestKey = l => l.best + (easy ? '-easy' : ''), readBest = l => { try { return +localStorage.getItem(bestKey(l)) || 0; } catch { return 0; } }; // easy scores keep their own record
   const I = G.I = { l: 0, r: 0, gas: 0, brake: 0, turbo: 0, slide: 0, horn: 0, ax: 0 }; let shake = 0, hornT = 0, route = null, routeLen = 0, navT = 0, phoneT = 0, kick = 0, fov = 72;
 
-  const reset = () => { Object.assign(P, { x: LV.start[0], y: 0, z: LV.start[1], bob: 0, vx: 0, vy: 0, vz: 0, h: LV.start[2], steer: 0, turbo: .4, air: 0, inv: 0 }); Object.assign(S, { score: 0, clock: 75, combo: 0, order: null, load: 0, food: 1, done: 0, fast: 0, stunts: 0, streak: 0, streakT: 0, lastShop: null });
+  const reset = () => { Object.assign(P, { x: LV.start[0], y: 0, z: LV.start[1], bob: 0, vx: 0, vy: 0, vz: 0, h: LV.start[2], steer: 0, turbo: .4, air: 0, inv: 0 }); Object.assign(S, { score: 0, clock: easy ? 120 : 75, combo: 0, order: null, load: 0, food: 1, done: 0, fast: 0, stunts: 0, streak: 0, streakT: 0, lastShop: null });
     const R = S.race; if (R) { const b = 1 + R.slot * 3, o = R.slot % 2 ? 1.1 : -1.1, s = Math.sin(P.h), c = Math.cos(P.h); P.x += -s * b + c * o; P.z += c * b + s * o; S.clock = R.secs; S.cd = 9; } aim(); };
   const aim = () => { S.target = S.order ? S.order.to : G.shops.filter(s => s !== S.lastShop).reduce((a, b) => { const d = q => Math.abs(q.x - P.x) + Math.abs(q.z - P.z) + Math.abs(P.y) * 6; return d(a) < d(b) ? a : b; }); navT = 0; };
   G.newGame = (free = S.free, race = null) => { S.free = free; S.race = race; document.body.classList.toggle('free', free); reset(); S.mode = 'play'; document.body.dataset.mode = 'play'; G.audio.start(); G.audio.hush(false); race ? say(L.name(LV), ['3 minutos. ¡El mejor puntaje gana!', '3 minutes. Best score wins!'], 1.8) : free ? say(FREE, ['Sin reloj. Explora, o sigue las flechas a un pedido', 'No clock. Explore, or follow the arrows for an order', 'en'], 3.5) : say(WORK, ['Sigue las flechas rosadas y para en la luz', 'Follow the pink arrows and stop in the light', 'en'], 3); $('c').focus(); };
@@ -83,7 +86,7 @@
   // comic sound effects
   let zapT = 0; const zap = (words, big) => { if (S.mode !== 'play' || !inkOn || S.t < zapT) return; zapT = S.t + .5; const e = document.createElement('div'), b = document.createElement('b'); b.textContent = pick(words); e.append(b); e.className = big ? 'zap big' : 'zap'; e.style.left = 50 + (Math.random() < .5 ? -1 : 1) * (14 + Math.random() * 12) + '%'; e.style.top = 30 + Math.random() * 16 + '%'; e.style.setProperty('--r', (Math.random() * 30 - 15) + 'deg'); $('zaps').append(e); setTimeout(() => e.remove(), 750); };
   const stunt = (n, pts) => { if (S.mode !== 'play') return; S.streak = S.streakT > 0 ? Math.min(9, S.streak + 1) : 1; S.streakT = 3; const v = pts * S.streak; S.score += v; S.stunts += v; P.turbo = Math.min(1, P.turbo + .13); const e = document.createElement('div'); L.set(e, L.add(n, ` +${v}` + (S.streak > 1 ? `  x${S.streak}` : ''))); $('stunts').prepend(e); setTimeout(() => e.remove(), 1500); while ($('stunts').children.length > 4) $('stunts').lastChild.remove(); G.audio.blip(); };
-  const hurt = v => { P.inv = .7; shake = Math.min(1, .25 + v * .035); G.audio.crash(v); zap(['¡PUM!', '¡CRASH!', '¡ZAS!'], v > 9); S.streakT = 0; if (S.order) { S.food = Math.max(0, S.food - clamp(v * .014, .04, .3)); } if (navigator.vibrate && TOUCH) try { navigator.vibrate(60); } catch {} };
+  const hurt = v => { P.inv = .7; shake = Math.min(1, .25 + v * .035); G.audio.crash(v); zap(['¡PUM!', '¡CRASH!', '¡ZAS!'], v > 9); S.streakT = 0; if (S.order) { S.food = Math.max(0, S.food - clamp(v * .014, .04, .3) * (easy ? .4 : 1)); } if (navigator.vibrate && TOUCH) try { navigator.vibrate(60); } catch {} };
   G.onJunk = s => { G.audio.knock(); shake = Math.max(shake, .16); P.vx *= .95; P.vz *= .95; zap(['¡PAF!', '¡TOC!', '¡CRAC!']); stunt(['¡Arrasando!', 'smash'], 5); };
   // what customers say, by how the delivery went; none repeats until its list has been used up
   const QUOTE = L.quotes;
@@ -91,10 +94,10 @@
   // people who dive out of the way shout from where they are
   const SHOUT = L.shouts; let shoutT = 0;
   G.onDive = (x, y, z) => { if (S.mode !== 'play' || S.t < shoutT) return; const v = new THREE.Vector3(x, y + 1.9, z).project(cam); if (v.z > 1) return; shoutT = S.t + 1.6; const e = document.createElement('div'); e.className = 'shout'; L.set(e, pick(SHOUT)); e.style.left = clamp(50 + v.x * 50, 27, 60) + '%'; e.style.top = clamp(50 - v.y * 50, 36, 52) + '%'; $('zaps').append(e); setTimeout(() => e.remove(), 1300); };
-  const plus = n => S.free || S.race ? '' : ` · +${n} s`; const tight = () => Math.max(.5, 1 - S.done * .03) * LV.time; // bonuses shrink as the shift goes on
+  const plus = n => S.free || S.race ? '' : ` · +${n} s`; const tight = () => easy ? LV.time * 1.8 : Math.max(.5, 1 - S.done * .03) * LV.time; // bonuses shrink as the shift goes on
   const take = s => {
     const far = 150 + Math.min(S.done, 8) * 28; const c = G.homes.map(h => ({ h, d: plan(s.x, s.z, 0, P.h, h).len })).filter(o => o.d > 110), w = c.filter(o => o.d > far * .75 && o.d < far * 2.1), o = pick(w.length ? w : c);
-    const T = (o.d / 10.5 + 9) * LV.time; S.order = { shop: s, to: o.h, d: o.d, T, left: T }; S.food = 1; S.lastShop = s; const add = Math.round((o.d / 22 + 4) * tight()); S.clock += add; S.clockUp = 1; aim(); G.audio.pickup(); $('o-img').src = G.dishArt(s.dish); say(s.dish[0].toUpperCase() + s.dish.slice(1), [`Para ${o.h.where}` + plus(add), `To ${L.place(o.h.where)}`], 1.6, G.ownDish(s.dish) ? 'food badge' : 'food', G.dishArt(s.dish));
+    const T = (o.d / 10.5 + 9) * LV.time * (easy ? 1.9 : 1); S.order = { shop: s, to: o.h, d: o.d, T, left: T }; S.food = 1; S.lastShop = s; const add = Math.round((o.d / 22 + 4) * tight()); S.clock += add; S.clockUp = 1; aim(); G.audio.pickup(); $('o-img').src = G.dishArt(s.dish); say(s.dish[0].toUpperCase() + s.dish.slice(1), [`Para ${o.h.where}` + plus(add), `To ${L.place(o.h.where)}`], 1.6, G.ownDish(s.dish) ? 'food badge' : 'food', G.dishArt(s.dish));
   };
   G.price = (o, food, combo) => { const f = clamp(o.left / o.T, 0, 1), base = o.shop.base + o.d * .4, speed = Math.round(base * 2 * f); return { f, base: Math.round(base), speed, mult: 1 + combo * .5, total: Math.round((base + speed) * (.4 + .6 * food) * (1 + combo * .5)) }; };
   const drop = () => {
@@ -103,7 +106,7 @@
     say(L.add(top ? ['¡Al toque!', 'Super fast!'] : f >= .2 || S.free ? ['¡Entregado!', 'Delivered!'] : ['¡Por un pelito!', 'Just in time!'], ` +${p.total}`), L.add(quote(S.food < .45 ? 'bad' : top ? 'fast' : f >= .2 ? 'ok' : 'slow'), S.free || S.race ? '' : `  +${add} s`), 3.2, top ? 'top' : '');
   };
   const over = () => {
-    S.mode = 'over'; document.body.dataset.mode = 'over'; const nb = !S.free && !S.race && S.score > S.best; $('o-best').hidden = S.free || !!S.race; lay('again', S.free ? ['¡Seguir paseando!', 'Keep exploring!'] : ['¡Otra vuelta!', 'Ride again!']); if (nb) { S.best = S.score; try { localStorage.setItem(LV.best, S.best); } catch {} } S.free ? G.audio.pickup() : G.audio.fail();
+    S.mode = 'over'; document.body.dataset.mode = 'over'; S.best = readBest(LV); const nb = !S.free && !S.race && S.score > S.best; $('o-best').hidden = S.free || !!S.race; lay('again', S.free ? ['¡Seguir paseando!', 'Keep exploring!'] : ['¡Otra vuelta!', 'Ride again!']); if (nb) { S.best = S.score; try { localStorage.setItem(bestKey(LV), S.best); } catch {} } S.free ? G.audio.pickup() : G.audio.fail();
     const rank = [[9000, ['Leyenda del malecón', 'Legend of the malecón']], [5500, ['Terror de la Costa Verde', 'Terror of the Costa Verde']], [3000, ['Cinco estrellas', 'Five stars']], [1200, ['Conoce los atajos', 'Knows the shortcuts']], [300, ['Conociendo las calles', 'Learning the streets']], [0, ['Clientes con hambre', 'Hungry customers']]].find(r => S.score >= r[0])[1];
     lay('o-rank', S.free ? ['¡Buen paseo!', 'Nice ride!'] : rank); $('o-score').textContent = S.score.toLocaleString(); lay('o-best', nb ? ['¡Nuevo récord!', 'New best!'] : ['Récord ' + S.best.toLocaleString(), 'Best score']); $('o-done').textContent = S.done; $('o-fast').textContent = S.fast; $('o-st').textContent = S.stunts.toLocaleString(); setTimeout(() => $('again').focus(), 50); if (S.race) G.room.finished();
   };
@@ -122,12 +125,12 @@
     const fx = Math.sin(P.h), fz = -Math.cos(P.h), rx = -fz, rz = fx; let f = P.vx * fx + P.vz * fz, l = P.vx * rx + P.vz * rz; const sp = Math.abs(f);
     const st = clamp(I.r - I.l + I.ax, -1, 1); P.steer += clamp(st - P.steer, -dt * (st === 0 ? 7 : 4.6), dt * (st === 0 ? 7 : 4.6));
     P.boost = I.turbo && P.turbo > .02 && I.gas > 0 && f > 2; if (P.boost) P.turbo -= dt * .3; else P.turbo = Math.min(1, P.turbo + dt * .012); P.drift = !!I.slide && sp > 7 && P.ground;
-    const vmax = P.boost ? 35 : 25; if (P.ground) {
-      if (I.gas) f += (f < vmax ? (P.boost ? 17 : 10.5) * (1 - Math.max(0, f) / vmax * .8) : -5) * dt * I.gas; else f -= f * .35 * dt; if (f > vmax) f -= 6 * dt;
+    const vmax = easy ? (P.boost ? 17 : 12.5) : P.boost ? 35 : 25, T = S.target, park = easy && S.mode === 'play' && !P.rev && T && Math.hypot(P.x - T.x, P.z - T.z) < 7.4 && Math.abs(P.y - T.y) < 2.5; if (P.ground) {
+      if (park) f = f > 0 ? Math.max(0, f - 26 * dt) : Math.min(0, f + 24 * dt); else if (I.gas) f += (f < vmax ? (easy ? 8 : P.boost ? 17 : 10.5) * (1 - Math.max(0, f) / vmax * .8) : -5) * dt * I.gas; else f -= f * .35 * dt; if (f > vmax) f -= 6 * dt;
       if (I.brake) f = f > .3 ? Math.max(0, f - 24 * dt) : P.rev ? Math.max(-4, f - 7 * dt) : Math.min(0, f + 24 * dt); if (P.drift) f -= f * .32 * dt;
       const g = G.ground(P.x + fx, P.z + fz, P.y) - G.ground(P.x - fx, P.z - fz, P.y); if (Math.abs(g) < 1) f -= g / 2 * 7 * dt; if (I.brake && !P.rev && Math.abs(f) < .5) f = 0; /* held still, also on a slope */ l *= Math.exp(-(P.drift ? 2.1 : 11) * dt);
     }
-    const yaw = P.steer * clamp(f / 5, -1, 1) * (2.25 - Math.min(sp, 35) * .036) * (P.drift ? 1.5 : 1) * (P.ground ? 1 : .35); P.h = wrap(P.h + yaw * dt);
+    const yaw = P.steer * clamp(f / 5, -1, 1) * (easy ? 1.7 : 2.25 - Math.min(sp, 35) * .036) * (P.drift ? 1.5 : 1) * (P.ground ? 1 : .35); P.h = wrap(P.h + yaw * dt);
     P.vx = fx * f + rx * l; P.vz = fz * f + rz * l;
     // move, treating any tall step as a wall
     let nx = P.x + P.vx * dt, nz = P.z + P.vz * dt; const hit = v => { if (Math.abs(v) > 5 && P.inv <= 0) hurt(Math.abs(v)); };
@@ -164,7 +167,7 @@
     const horn = I.horn && hornT <= 0; if (horn) { G.audio.horn(); hornT = .4; } hornT -= dt; brakes(dt); step(dt / 2); step(dt / 2); G.stepLife(dt, P, hornT > 0);
     P.lean = lerp(P.lean, P.steer * clamp(P.speed / 14, 0, 1), dt * 7); shake = Math.max(0, shake - dt * 2.2); kick = Math.max(0, kick - dt * 2);
     if (S.streakT > 0) S.streakT -= dt;
-    const T = S.target, near = T && Math.hypot(P.x - T.x, P.z - T.z) < 4.6 && Math.abs(P.y - T.y) < 2.5; if (S.mode === 'over') return;
+    const T = S.target, near = T && Math.hypot(P.x - T.x, P.z - T.z) < (easy ? 8 : 4.6) && Math.abs(P.y - T.y) < 2.5; if (S.mode === 'over') return;
     if (near && Math.abs(P.speed) < 3.2) { S.load += dt * 1.9; if (S.load >= 1) { S.load = 0; if (S.mode === 'title') { S.lastShop = T; S.order = null; aim(); } else if (S.order) drop(); else take(T); } } else S.load = 0;
     if (S.mode !== 'play') return; if (!S.free && !S.race) S.clock -= dt; if (S.order) { S.order.left = Math.max(S.free ? 0 : -1, S.order.left - dt); if (S.order.left <= 0 && !S.free) { S.order = null; S.combo = 0; S.load = 0; aim(); G.audio.fail(); say(['Pedido cancelado', 'Order cancelled'], ['"Ya cociné yo, gracias."', '"I cooked for myself, thanks."'], 2.8, 'bad'); } }
     if (S.clock <= 0) { S.clock = 0; over(); } if (P.drift && Math.abs(P.slip) > 5) { S.dr = (S.dr || 0) + dt; if (S.dr > .7) { S.dr = 0; stunt(['Derrape', 'slide'], 10); } }
@@ -182,7 +185,7 @@
     if (head) { const s = Math.sin(P.h), c = -Math.cos(P.h); head.position.set(P.x + s * .8, P.bob + 1.1, P.z + c * .8); head.target.position.set(P.x + s * 14, P.bob + .2 + P.pitch * 12, P.z + c * 14); }
     if (rain) stepRain(dt);
     sky.position.copy(cam.position); sea.material.uniforms.t.value = S.t; const cx = Math.round((P.x + Math.sin(P.h) * 38) / 4) * 4, cz = Math.round((P.z - Math.cos(P.h) * 38) / 4) * 4; sun.target.position.set(cx, P.y < -5 ? -8 : 0, cz); sun.position.copy(sun.target.position).addScaledVector(SUN, 130);
-    const T = S.target, col = S.order ? TEAL : PINK; beam.visible = !!T && S.mode === 'play'; if (T) { beam.position.set(T.x, T.y, T.z); beam.material.uniforms.c.value.copy(col).multiplyScalar(.8 + Math.sin(S.t * 5) * .25); } arrows.material.color.copy(col); drawArrows();
+    const T = S.target, col = S.order ? TEAL : PINK; beam.visible = !!T && S.mode === 'play'; if (T) { beam.position.set(T.x, T.y, T.z); beam.scale.set(easy ? 1.74 : 1, 1, easy ? 1.74 : 1); beam.material.uniforms.c.value.copy(col).multiplyScalar(.8 + Math.sin(S.t * 5) * .25); } arrows.material.color.copy(col); drawArrows();
     let k = 0; if (!S.order && S.mode === 'play') for (const s of G.shops) if (s !== T && s !== S.lastShop && k < 9) { const b = others[k++]; b.visible = true; b.position.set(s.x, 0, s.z); b.material.uniforms.c.value.copy(PINK).multiplyScalar(.35); } for (; k < 9; k++) others[k].visible = false;
     if (T && S.mode !== 'over') { if (!T.who) G.fork(() => { T.who = { t: T.dish ? 'cook' : pick(['man', 'woman', 'senora', 'kid', 'woman']), look: G.palette() }; }); G.life.cust = { ...T.who, x: T.px, y: T.y + .15 + (T.y < -5 ? -.15 : 0) + Math.abs(Math.sin(S.t * 6)) * .1, z: T.pz, h: Math.atan2(P.x - T.px, T.pz - P.z) }; } else G.life.cust = null;
     if (frame % 12 === 1) G.cullDetail(P.x, P.z, [70, 105, 150][Q]);
@@ -223,7 +226,7 @@
 
   // ---------- start screen, map, ready ----------
   let covered = false, chosen = LV.id; const show = s => { document.body.dataset.screen = s; covered = s === 'map' || ((s === 'start' || s === 'room') && document.body.classList.contains('art')); if (!covered) size.dirty = true; const f = { start: 'play', map: 'go', ready: 'ride' }[s]; if (f) $(f).focus({ preventScroll: true }); };
-  const map = G.makeMap($('mapbox'), id => choose(id)), choose = id => { chosen = id; const l = G.LEVELS.find(q => q.id === id), d = G.DISTRICTS[id], best = +store(l.best) || 0; map.select(id); $('card').style.setProperty('--c', d.fill); $('d-name').textContent = L.name(l); $('d-name').classList.toggle('long', L.name(l).length > 12); const g = L.tags[id], m = [].concat(d.music); lay('d-tag', [`${g[0]} · ${m[0]}`, `${g[1]} · ${m[1] || m[0]}`, 'en']); lay('d-text', L.about[id]); lay('d-best', best ? [`Mejor turno: ${best.toLocaleString()} puntos`, `Best shift: ${best.toLocaleString()} points`, 'en', 'x'] : ['Todavía sin récord', 'No best score yet', 'en', 'x']); };
+  const map = G.makeMap($('mapbox'), id => choose(id)), choose = id => { chosen = id; const l = G.LEVELS.find(q => q.id === id), d = G.DISTRICTS[id], best = readBest(l); map.select(id); $('card').style.setProperty('--c', d.fill); $('d-name').textContent = L.name(l); $('d-name').classList.toggle('long', L.name(l).length > 12); const g = L.tags[id], m = [].concat(d.music); lay('d-tag', [`${g[0]} · ${m[0]}`, `${g[1]} · ${m[1] || m[0]}`, 'en']); lay('d-text', L.about[id]); lay('d-best', best ? [`Mejor turno: ${best.toLocaleString()} puntos`, `Best shift: ${best.toLocaleString()} points`, 'en', 'x'] : ['Todavía sin récord', 'No best score yet', 'en', 'x']); };
   const depart = free => { if (chosen === LV.id) { begin(free); return; } try { sessionStorage.setItem('altoque-go', free ? 'free' : 'shift'); } catch {} document.body.classList.remove('ready'); G.heading(chosen); setTimeout(() => G.goLevel(chosen), 60); };
   const room = G.makeRooms({ show, level: () => chosen, finish: () => { leave(); if (S.mode === 'play') over(); },
     prep: async () => { G.audio.start(); G.audio.hush(false); clearI(); if (TOUCH && tiltState === 'ok' && wantTilt && !G.tilt.on) await tiltOn(); try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {} },
@@ -232,8 +235,10 @@
   let going = null; try { going = sessionStorage.getItem('altoque-go'); sessionStorage.removeItem('altoque-go'); } catch {} L.on(() => { $('r-name').textContent = L.name(LV); lay('ride', going === 'free' ? ['¡A pasear!', 'Start free ride', 'en'] : ['¡A trabajar!', 'Start shift', 'en']); }); $('ride').onclick = () => begin(going === 'free'); $('r-back').onclick = () => show('map');
   G.dishReady = n => { if (S.order?.shop.dish !== n) return; const src = G.dishArt(n); $('o-img').src = src; if ($('msg').classList.contains('food')) { $('msg-i').src = src; $('msg').classList.add('badge'); } };
   G.loadDishes([...new Set([...G.shops.map(s => s.dish), ...(G.adDishes || [])])]);
+  const easyUI = () => { for (const id of ['easy', 'room-easy']) { lay(id, easy ? ['Modo: fácil', 'Mode: easy', 'en'] : ['Modo: normal', 'Mode: normal', 'en']); $(id).classList.toggle('on', easy); } lay('easy-hint', easy ? ['Fácil: más lento y se detiene solo en cada luz.', 'Easy: slower, and it stops by itself at each light.', 'en', 'x'] : ''); };
+  $('easy').onclick = $('room-easy').onclick = () => { easy = !easy; store('altoque-easy', easy ? '1' : '0'); easyUI(); choose(chosen); };
   G.heading = id => { const n = L.name(G.LEVELS.find(l => l.id === id)); lay('loading-t', [`Rumbo a ${n}…`, `Heading to ${n}…`]); };
-  $('lang').onclick = L.cycle; L.on(() => { lay('lang', { mix: 'Language: Spanglish', es: 'Idioma: Español', both: 'Idioma: Español + inglés' }[L.mode]); lookUI(); muteUI(); tuneText(); tiltUI(); choose(chosen); if (S.mode === 'play') navT = 0; }); L.apply();
+  $('lang').onclick = L.cycle; L.on(() => { lay('lang', { mix: 'Language: Spanglish', es: 'Idioma: Español', both: 'Idioma: Español + inglés' }[L.mode]); lookUI(); muteUI(); tuneText(); tiltUI(); easyUI(); choose(chosen); if (S.mode === 'play') navT = 0; }); L.apply();
   choose(chosen); if (going || !room.resume()) show(going ? 'ready' : 'start');
   { // the player's own start picture, if there is one in skins/
     const tall = G.view().h > G.view().w, tries = [...(tall ? ['start-tall.jpg', 'start-tall.png'] : []), 'start.jpg', 'start.png'], next = () => { const n = tries.shift(); if (!n) return; const i = new Image(); i.onload = () => { $('cover').style.backgroundImage = `url(${G.skin('skins/' + n)})`; document.body.classList.add('art'); if (/start|room/.test(document.body.dataset.screen)) covered = true; }; i.onerror = next; i.src = G.skin('skins/' + n); }; if (!going) next(); }

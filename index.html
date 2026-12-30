@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="skins/icon.png?v=801f46f2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Barlow+Semi+Condensed:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=6dbd4cc9">
+<link rel="stylesheet" href="style.css?v=6cbe7f61">
 </head>
 <body data-mode="title">
 <canvas id="c" tabindex="-1" aria-label="View over the handlebars of a delivery motorcycle in Barranco"></canvas>
@@ -58,7 +58,7 @@
 <section id="room" data-label="Jugar con amigos|Play with friends|en">
   <div id="room-pick" hidden><h2 data-t="Amigos|Friends|en|x"></h2><p class="me"><span data-t="Vas como|Riding as|en|x"></span> <b id="room-me"></b> <button id="room-name" data-t="Cambiar|Change|en">Change</button></p><button id="room-new" class="big" data-t="Crear una sala|Create a room|en">Create a room</button><button id="room-join" class="big alt" data-t="Unirse a una sala|Join a room|en">Join a room</button><p id="room-note" role="status"></p><button id="room-back" data-t="Atrás|Back|en">Back</button></div>
   <div id="room-type" hidden><h2 id="type-title"></h2><div id="type-slots" role="status"></div><div id="type-keys"></div><div class="row"><button id="type-back" data-t="Atrás|Back|en">Back</button><button id="type-ok" class="big">OK</button></div></div>
-  <div id="room-wait" hidden><h2><span id="wait-code"></span></h2><p id="wait-where"></p><ul id="wait-list"></ul><div class="row"><button id="room-share" class="big alt"></button><button id="room-go" class="big">¡Vamos!</button></div><p id="wait-hint"></p><button id="room-leave" data-t="Salir|Leave|en">Leave</button></div>
+  <div id="room-wait" hidden><h2><span id="wait-code"></span></h2><p id="wait-where"></p><ul id="wait-list"></ul><div class="row"><button id="room-share" class="big alt"></button><button id="room-go" class="big">¡Vamos!</button></div><p id="wait-hint"></p><p id="easy-hint"></p><div class="row foot"><button id="room-easy"></button><button id="room-leave" data-t="Salir|Leave|en">Leave</button></div></div>
 </section>
 
 <section id="ready"><img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()"><h2 id="r-name"></h2><p id="r-hint"></p><button id="ride" class="big">¡Vamos!</button><button id="r-back" data-t="Volver al mapa|Back to the map|en">Back to the map</button></section>
@@ -77,7 +77,7 @@
 <section id="settings" role="dialog" data-label="Ajustes|Settings|en">
   <img class="logo" src="skins/logo.webp?v=e2075caa" alt="¡Al Toque!" onerror="this.remove()">
   <h2 data-t="Ajustes|Settings|en|x"></h2>
-  <div class="set"><button id="lang"></button><button id="mute">Sound: on</button><button id="tune">Music: on</button><button id="look">Look: comic</button><button id="swap" hidden>Steering: tilt</button><button id="sens" hidden>Tilt: Normal</button><button id="allow" hidden data-t="Permitir inclinación|Allow tilt steering|en">Allow tilt steering</button></div>
+  <div class="set"><button id="lang"></button><button id="easy"></button><button id="mute">Sound: on</button><button id="tune">Music: on</button><button id="look">Look: comic</button><button id="swap" hidden>Steering: tilt</button><button id="sens" hidden>Tilt: Normal</button><button id="allow" hidden data-t="Permitir inclinación|Allow tilt steering|en">Allow tilt steering</button></div>
   <ul class="keys"><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span data-t="o flechas: manejar|or arrows: ride|en"></span></li><li><kbd>Shift</kbd> <span data-t="turbo|turbo"></span></li><li><kbd>Space</kbd> <span data-t="derrape|slide|en"></span></li><li><kbd>H</kbd> <span data-t="bocina|horn|en"></span></li><li><kbd>P</kbd> <span data-t="pausa|pause|en"></span></li></ul>
   <ul class="tkeys"><li id="steer-hint">Drag on the left to steer.</li><li data-t="Acelera sola. Mantén el freno para parar; dos toques para retroceder.|The throttle is automatic. Hold Brake to stop; double-tap to back up.|en"></li></ul>
   <button id="done" class="big" data-t="Listo|Done|en">Done</button>
@@ -110,6 +110,6 @@
 <script src="js/map.js?v=6a683e0a"></script>
 <script src="js/net.js?v=965bdcec"></script>
 <script src="js/room.js?v=08e83781"></script>
-<script src="js/game.js?v=241b0a5d"></script>
+<script src="js/game.js?v=219bebd6"></script>
 </body>
 </html>

@@ -245,3 +245,6 @@ h2 .tr,#msg b .tr{font-size:17px;-webkit-text-fill-color:#fff4dc;-webkit-text-st
 @container (max-height:500px){#card h2.long{font-size:19px}.both .tr{line-height:1.05}h2 .tr{font-size:14px}.both #d-text{line-height:1.15}#d-tag .tr,#d-text .tr{font-size:12px}.both #o-score{font-size:46px}.both #over h2{font-size:28px}.both .keys,.both .tkeys{gap:2px 14px}.both .tkeys .tr{font-size:12.5px}}
 #card .starts .tr{color:#0d0912;opacity:.8}
 #touch [data-k=brake].back{background:#ffc400;font-size:17px}
+/* easy mode */
+.set button.on,#room #room-easy.on{background:#c6ff3d;color:#0d0912;border-color:#0d0912}#room #room-easy{min-width:140px}#easy-hint{font-size:15px;font-weight:700;color:#c6ff3d}#easy-hint:empty{display:none}
+@container (max-height:500px){.set{grid-template-columns:repeat(4,minmax(0,1fr))}.set button{font-size:15.5px;padding:0 5px}#easy-hint{grid-column:1/-1;font-size:14px}}
