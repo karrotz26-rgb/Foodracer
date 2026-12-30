@@ -5,7 +5,8 @@
   // Finished songs in skins/music/<district>.mp3, made with tools/loop_song.py. Each plays from the
   // start, then repeats between these two times (in seconds) for as long as you ride.
   G.SONGS = {
-    barranco: [54.2924, 149.5294]
+    barranco: [54.2924, 149.5294],
+    lima: [60.7949, 126.0749]
   };
   const STYLES = {
     festejo: { // Barranco: Afro-Peruvian 12/8, box drum and nylon guitar
