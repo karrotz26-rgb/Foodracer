@@ -2,6 +2,11 @@
 // Patterns are strings, one character per step. Leads are written as chord tones (0-6, low to
 // high), so the melody follows the harmony. '-' holds a note, '.' is silence.
 {
+  // Finished songs in skins/music/<district>.mp3, made with tools/loop_song.py. Each plays from the
+  // start, then repeats between these two times (in seconds) for as long as you ride.
+  G.SONGS = {
+    barranco: [54.2924, 149.5294]
+  };
   const STYLES = {
     festejo: { // Barranco: Afro-Peruvian 12/8, box drum and nylon guitar
       bpm: 112, beat: 3, bar: 12, half: false, chords: [[45, 57, 60, 64], [50, 57, 62, 65], [40, 56, 59, 64], [45, 57, 60, 64], [41, 57, 60, 65], [48, 55, 60, 64], [40, 56, 59, 62], [45, 57, 60, 64]],

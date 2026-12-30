@@ -22,3 +22,7 @@ If the background isn't transparent, `python3 tools/cutout.py picture.png skins/
 ## Logo
 
 `logo.webp`: the title on a transparent background, 860 wide. Used on the loading, pause, score, settings and ready screens, and on a billboard.
+
+## Music
+
+`music/<district>.mp3`: a song for one district, for example `music/barranco.mp3`. Make it with `python3 tools/loop_song.py song.wav barranco`, which finds a place to loop and evens out the volume, then add the line it prints to `G.SONGS` in `js/music.js`. Districts without a song play the built-in band.

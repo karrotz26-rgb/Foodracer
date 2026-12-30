@@ -1,5 +1,7 @@
 // All sound is synthesised: engine, horns, crashes. The band is in music.js.
 {
+  // the district's own song, if it has one; fetched early so it is ready for the first tap
+  const cut = G.SONGS[G.level.id], file = cut && location.protocol !== 'file:' ? fetch('skins/music/' + G.level.id + '.mp3' + (document.documentElement.dataset.art ? '?v=' + document.documentElement.dataset.art : '')).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }) : null; file?.catch(() => {});
   let ac, out, music, eng, eng2, ef, eg, skid, wind, noise, timer, muted = false, tuneOn = true;
   const A = G.audio = {
     start() {
@@ -11,7 +13,12 @@
       eng = ac.createOscillator(); eng.type = 'sawtooth'; eng2 = ac.createOscillator(); eng2.type = 'square'; ef = ac.createBiquadFilter(); ef.type = 'lowpass'; eg = ac.createGain(); eg.gain.value = 0; eng.connect(ef); eng2.connect(ef); ef.connect(eg).connect(out); eng.start(); eng2.start();
       const loop = (f, q) => { const s = ac.createBufferSource(); s.buffer = b; s.loop = true; const k = ac.createBiquadFilter(); k.type = 'bandpass'; k.frequency.value = f; k.Q.value = q; const g = ac.createGain(); g.gain.value = 0; s.connect(k).connect(g).connect(out); s.start(); return g; };
       skid = loop(1500, 5); wind = loop(500, .5);
-      const band = G.makeBand(ac, music, G.level.music); let step = 0, next = ac.currentTime + .1; timer = setInterval(() => { if (ac.state !== 'running') return; if (ac.currentTime - next > 1) next = ac.currentTime + .05; while (next < ac.currentTime + .18) { band.play(step++, next); next += band.step; } }, 40);
+      const live = () => { const band = G.makeBand(ac, music, G.level.music); let step = 0, next = ac.currentTime + .1; timer = setInterval(() => { if (ac.state !== 'running') return; if (ac.currentTime - next > 1) next = ac.currentTime + .05; while (next < ac.currentTime + .18) { band.play(step++, next); next += band.step; } }, 40); };
+      if (!file) { live(); return; }
+      // decoded at 32 kHz: a third less memory, and nothing a phone speaker would miss
+      const song = b => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.loop = true; s.loopStart = cut[0]; s.loopEnd = cut[1]; g.gain.value = 1.45; s.connect(g).connect(music); s.start(); A.song = s; };
+      const decode = d => { try { return new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 32000).decodeAudioData(d); } catch { return ac.decodeAudioData(d); } };
+      Promise.race([file.then(decode), new Promise((_, no) => setTimeout(no, 12000, 'slow'))]).then(song).catch(live);
     },
     set(speed, gas, drift, on) { if (!ac) return; const t = ac.currentTime, f = 38 + Math.min(speed, 34) * 3.6 + gas * 14; eng.frequency.setTargetAtTime(f, t, .06); eng2.frequency.setTargetAtTime(f * .503, t, .06); ef.frequency.setTargetAtTime(260 + speed * 22 + gas * 500, t, .08); eg.gain.setTargetAtTime(on ? .07 + gas * .05 : 0, t, .08); skid.gain.setTargetAtTime(on && drift ? .16 : 0, t, .05); wind.gain.setTargetAtTime(on ? speed * speed * .00018 : 0, t, .1); },
     mute() { muted = !muted; if (out) out.gain.value = muted ? 0 : .7; return muted; },
