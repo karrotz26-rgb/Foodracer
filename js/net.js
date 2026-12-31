@@ -30,8 +30,8 @@
   };
   const guard = fn => async (...a) => { try { await connect(); FB.goOnline(db); return await fn(...a); } catch (e) { N.leave(); throw e.why ? e : fail(/permission/i.test(e.message) ? 'denied' : 'offline'); } };
 
-  N.create = guard(async (level, name) => {
-    for (let i = 0; i < 6; i++) { N.code = [...crypto.getRandomValues(new Uint32Array(4))].map(n => ABC[n % 20]).join(''); const old = (await soon(FB.get(FB.ref(db, 'rooms/' + N.code + '/meta')))).val(); if (old && Date.now() - old.made < DAY) continue; await soon(FB.set(at('meta'), { level, made: FB.serverTimestamp() })); N.level = level; await enter(name); return; }
+  N.create = guard(async (level, name, secs) => {
+    for (let i = 0; i < 6; i++) { N.code = [...crypto.getRandomValues(new Uint32Array(4))].map(n => ABC[n % 20]).join(''); const old = (await soon(FB.get(FB.ref(db, 'rooms/' + N.code + '/meta')))).val(); if (old && Date.now() - old.made < DAY) continue; await soon(FB.set(at('meta'), { level, made: FB.serverTimestamp() })); N.level = level; await enter(name); await soon(FB.set(at('race'), { n: 0, start: Math.round(N.now()), secs })).catch(() => {}); return; } // n 0: only says what kind of room this is
     throw fail('offline');
   });
   // which district is this room in?
