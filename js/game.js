@@ -38,6 +38,7 @@
   const others = []; for (let i = 0; i < 9; i++) { const b = new THREE.Mesh(beam.geometry, beam.material.clone()); b.scale.set(.6, .7, .6); others.push(b); scene.add(b); } scene.add(beam);
   const ah = new THREE.Shape(); [[0, 1.1], [1.2, -.1], [1.2, -.9], [0, .3], [-1.2, -.9], [-1.2, -.1]].forEach(([x, y], i) => i ? ah.lineTo(x, y) : ah.moveTo(x, y));
   const arrows = new THREE.InstancedMesh(new THREE.ShapeGeometry(ah).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -8 }), 22); arrows.frustumCulled = false; scene.add(arrows);
+  const gbeam = new THREE.Mesh(beam.geometry, beam.material.clone()); gbeam.scale.set(.72, 1.7, .72); gbeam.visible = false; scene.add(gbeam);
   const C = G.makeCockpit(R), tmp = new THREE.Object3D();
   C.sun.position.copy(SUN);
 
@@ -55,7 +56,7 @@
 
   const reset = () => { Object.assign(P, { x: LV.start[0], y: 0, z: LV.start[1], bob: 0, vx: 0, vy: 0, vz: 0, h: LV.start[2], steer: 0, turbo: .4, air: 0, inv: 0 }); Object.assign(S, { score: 0, clock: easy ? 120 : 75, combo: 0, order: null, load: 0, food: 1, done: 0, fast: 0, stunts: 0, streak: 0, streakT: 0, lastShop: null });
     const R = S.race; if (R) { const b = 1 + R.slot * 3, o = R.slot % 2 ? 1.1 : -1.1, s = Math.sin(P.h), c = Math.cos(P.h); P.x += -s * b + c * o; P.z += c * b + s * o; S.clock = R.secs; S.cd = 9; } aim(); };
-  const aim = () => { S.target = S.order ? S.order.to : G.shops.filter(s => s !== S.lastShop).reduce((a, b) => { const d = q => Math.abs(q.x - P.x) + Math.abs(q.z - P.z) + Math.abs(P.y) * 6; return d(a) < d(b) ? a : b; }); navT = 0; };
+  const aim = () => { const gold = !S.order && S.race && G.room.goldShop(), close = gold && G.shops.some(s => s !== S.lastShop && Math.hypot(s.x - P.x, s.z - P.z) < 22); S.target = S.order ? S.order.to : gold && !close ? gold : G.shops.filter(s => s !== S.lastShop).reduce((a, b) => { const d = q => Math.abs(q.x - P.x) + Math.abs(q.z - P.z) + Math.abs(P.y) * 6; return d(a) < d(b) ? a : b; }); navT = 0; };
   G.newGame = (free = S.free, race = null) => { S.free = free; S.race = race; document.body.classList.toggle('free', free); reset(); S.mode = 'play'; document.body.dataset.mode = 'play'; G.audio.start(); G.audio.hush(false); G.audio.ride(); race ? say(L.name(LV), ['3 minutos. ¡El mejor puntaje gana!', '3 minutes. Best score wins!'], 1.8) : free ? say(FREE, ['Sin reloj. Explora, o sigue las flechas a un pedido', 'No clock. Explore, or follow the arrows for an order', 'en'], 3.5) : say(WORK, ['Sigue las flechas rosadas y para en la luz', 'Follow the pink arrows and stop in the light', 'en'], 3); $('c').focus(); };
 
   // ---------- navigation ----------
@@ -69,15 +70,21 @@
   };
   G.plan = plan;
   const nav = () => {
-    const T = S.target; if (!T) return; const r = plan(P.x, P.z, P.y, P.h, T); route = r.pts; routeLen = r.len;
+    const T = S.target; if (!T) return; const r = plan(P.x, P.z, P.y, P.h, T); route = r.pts; routeLen = r.len; guide = laneOf(route, T);
     let i = 1; while (i < route.length - 1 && Math.hypot(route[i].x - P.x, route[i].z - P.z) < 6) i++; const a = route[i], h0 = Math.atan2(a.x - P.x, -(a.z - P.z)), off = wrap(h0 - P.h), dist = Math.hypot(a.x - P.x, a.z - P.z);
     let ang = 0, txt = null, D = dist; if (Math.abs(off) > 2) { ang = 180; txt = ['Da la vuelta', 'Turn around']; D = 0; } else {
       let j = i; while (j < route.length - 1) { const p = j === i ? P : route[j - 1], q = route[j], n = route[j + 1], w = wrap(Math.atan2(n.x - q.x, -(n.z - q.z)) - Math.atan2(q.x - p.x, -(q.z - p.z))); if (Math.abs(w) > .6 && Math.hypot(n.x - q.x, n.z - q.z) > 2) { ang = w > 0 ? 90 : -90; const e = G.edges.find(e => (e.a === q.n && e.b === n.n) || (e.b === q.n && e.a === n.n)) || T.e; txt = w > 0 ? ['Derecha en ' + e.n, 'Right on ' + e.n] : ['Izquierda en ' + e.n, 'Left on ' + e.n]; break; } D += Math.hypot(n.x - q.x, n.z - q.z); j++; }
       if (!txt) { txt = S.order ? ['Cliente adelante', 'Customer ahead'] : T.name; } }
     L.set($('nav-t'), txt); $('nav-d').textContent = D ? Math.round(D / 5) * 5 + ' m' : ''; $('nav-a').style.transform = `rotate(${ang}deg)`;
   };
+  // the route runs down the middle of each street; the arrows belong in the right-hand lane, clear of any divider
+  let guide = []; const laneOf = (pts, T) => {
+    const o = [], at = (x, z) => { const l = o[o.length - 1]; if (!l || Math.hypot(l.x - x, l.z - z) > .5) o.push({ x, z }); };
+    for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], l = Math.hypot(b.x - a.x, b.z - a.z); if (l < .1) continue; const e = b.end ? T.e : a.n === undefined ? G.nearest(P.x, P.z, P.y).e : G.edges.find(e => (e.a === a.n && e.b === b.n) || (e.b === a.n && e.a === b.n)) || T.e, dx = (b.x - a.x) / l, dz = (b.z - a.z) / l, w = e.ped ? 0 : e.lane ?? (e.one ? 0 : Math.min(e.w / 4 + .1, 3.6)), ins = n => n === undefined ? 0 : Math.min(l * .4, e.ins ? e.ins[n === e.a ? 0 : 1] : G.nodes[n].w / 2 + 1), s0 = ins(a.n), s1 = l - (b.end ? 0 : ins(b.n)); at(a.x + dx * s0 - dz * w, a.z + dz * s0 + dx * w); at(a.x + dx * s1 - dz * w, a.z + dz * s1 + dx * w); if (b.end && (T.x - b.x) * -dz + (T.z - b.z) * dx > 0) at(T.x, T.z); }
+    return o;
+  };
   const drawArrows = () => {
-    let n = 0; if (route && S.mode !== 'over') { let s = 16 - (S.t * 5 % 8), acc = 0; const pts = route.slice(); for (let i = 0; i < pts.length - 1 && n < 22; i++) { const a = pts[i], b = pts[i + 1], l = Math.hypot(b.x - a.x, b.z - a.z); if (l < .1) continue; const dx = (b.x - a.x) / l, dz = (b.z - a.z) / l; while (s < acc + l && n < 22) { const q = s - acc, x = a.x + dx * q, z = a.z + dz * q, y = G.refY(x, z, dx, dz), g = G.ground(x, z, y); tmp.position.set(x, g + .07, z); tmp.rotation.set(Math.atan2(G.ground(x + dx * .8, z + dz * .8, y) - G.ground(x - dx * .8, z - dz * .8, y), 1.6), -Math.atan2(dx, -dz), 0, 'YXZ'); tmp.updateMatrix(); arrows.setMatrixAt(n++, tmp.matrix); s += 8; } acc += l; } }
+    let n = 0; if (route && S.mode !== 'over') { let s = 16 - (S.t * 5 % 8), acc = 0; const pts = guide; for (let i = 0; i < pts.length - 1 && n < 22; i++) { const a = pts[i], b = pts[i + 1], l = Math.hypot(b.x - a.x, b.z - a.z); if (l < .1) continue; const dx = (b.x - a.x) / l, dz = (b.z - a.z) / l; while (s < acc + l && n < 22) { const q = s - acc, x = a.x + dx * q, z = a.z + dz * q, y = G.refY(x, z, dx, dz), g = G.ground(x, z, y); tmp.position.set(x, g + .07, z); tmp.rotation.set(Math.atan2(G.ground(x + dx * .8, z + dz * .8, y) - G.ground(x - dx * .8, z - dz * .8, y), 1.6), -Math.atan2(dx, -dz), 0, 'YXZ'); tmp.updateMatrix(); arrows.setMatrixAt(n++, tmp.matrix); s += 8; } acc += l; } }
     arrows.count = n; arrows.instanceMatrix.needsUpdate = true;
   };
 
@@ -98,14 +105,15 @@
   G.onCry = s => { if (S.mode !== 'play' || S.t < shoutT || say.t > 0) return; const cup = s.kind === 'emoliente' && s.dry <= 0 && P.turbo < .7; if (bubble(cup ? ['¡Para y llena tu turbo!', 'Stop and fill your turbo!'] : s.cry, s.x, s.y + 2.7, s.z, 1900)) { shoutT = S.t + 2; if (s.horn) G.audio.toot(); } };
   const plus = n => S.free || S.race ? '' : ` · +${n} s`; const tight = () => easy ? LV.time * 1.8 : Math.max(.5, 1 - S.done * .03) * LV.time; // bonuses shrink as the shift goes on
   const take = s => {
-    const far = 150 + Math.min(S.done, 8) * 28; const c = G.homes.map(h => ({ h, d: plan(s.x, s.z, 0, P.h, h).len })).filter(o => o.d > 110), w = c.filter(o => o.d > far * .75 && o.d < far * 2.1), o = pick(w.length ? w : c);
-    const T = (o.d / 10.5 + 9) * LV.time * (easy ? 1.9 : 1); S.order = { shop: s, to: o.h, d: o.d, T, left: T }; S.food = 1; S.lastShop = s; const add = Math.round((o.d / 22 + 4) * tight()); S.clock += add; S.clockUp = 1; aim(); G.audio.pickup(); $('o-img').src = G.dishArt(s.dish); say(s.dish[0].toUpperCase() + s.dish.slice(1), [`Para ${o.h.where}` + plus(add), `To ${L.place(o.h.where)}`], 1.6, G.ownDish(s.dish) ? 'food badge' : 'food', G.dishArt(s.dish));
+    const gold = S.race && s === G.room.goldShop() ? G.room.takeGold() : null;
+    const far = 150 + Math.min(S.done, 8) * 28; const c = G.homes.map(h => ({ h, d: plan(s.x, s.z, 0, P.h, h).len })).filter(o => o.d > 110), w = c.filter(o => o.d > far * .75 && o.d < far * 2.1), o = gold ? { h: gold, d: plan(s.x, s.z, 0, P.h, gold).len } : pick(w.length ? w : c);
+    const T = (o.d / 10.5 + 9) * LV.time * (easy ? 1.9 : 1); S.order = { shop: s, to: o.h, d: o.d, T, left: T, gold: !!gold }; S.food = 1; S.lastShop = s; const add = Math.round((o.d / 22 + 4) * tight()); S.clock += add; S.clockUp = 1; aim(); G.audio.pickup(); $('o-img').src = G.dishArt(s.dish); say(s.dish[0].toUpperCase() + s.dish.slice(1), gold ? ['¡Pedido dorado! Vale el triple', 'Golden order! Worth triple'] : [`Para ${o.h.where}` + plus(add), `To ${L.place(o.h.where)}`], gold ? 2.2 : 1.6, G.ownDish(s.dish) ? 'food badge' : 'food', G.dishArt(s.dish));
   };
-  G.price = (o, food, combo) => { const f = clamp(o.left / o.T, 0, 1), base = o.shop.base + o.d * .4, speed = Math.round(base * 2 * f); return { f, base: Math.round(base), speed, mult: 1 + combo * .5, total: Math.round((base + speed) * (.4 + .6 * food) * (1 + combo * .5)) }; };
+  G.price = (o, food, combo) => { const f = clamp(o.left / o.T, 0, 1), base = o.shop.base + o.d * .4, speed = Math.round(base * 2 * f); return { f, base: Math.round(base), speed, mult: 1 + combo * .5, total: Math.round((base + speed) * (.4 + .6 * food) * (1 + combo * .5) * (o.gold ? 3 : 1)) }; };
   const drop = () => {
     const o = S.order, f = o.left / o.T; if (f >= .45) S.combo = Math.min(6, S.combo + 1); else if (f < .2) S.combo = 0; const p = G.price(o, S.food, Math.max(0, S.combo - 1)); S.score += p.total; S.done++; const top = f >= .45; if (top) S.fast++;
-    const add = Math.round((top ? 11 : f >= .2 ? 7 : 3) * tight()); S.clock += add; S.order = null; aim(); G.audio.paid(top ? 2 : 1); P.turbo = Math.min(1, P.turbo + (top ? .5 : .2));
-    say(L.add(top ? ['¡Al toque!', 'Super fast!'] : f >= .2 || S.free ? ['¡Entregado!', 'Delivered!'] : ['¡Por un pelito!', 'Just in time!'], ` +${p.total}`), L.add(quote(S.food < .45 ? 'bad' : top ? 'fast' : f >= .2 ? 'ok' : 'slow'), S.free || S.race ? '' : `  +${add} s`), 3.2, top ? 'top' : '');
+    const add = Math.round((top ? 11 : f >= .2 ? 7 : 3) * tight()); S.clock += add; S.order = null; aim(); G.audio.paid(top ? 2 : 1); if (o.gold) { G.room.endGold(true); G.audio.gold(); } P.turbo = Math.min(1, P.turbo + (top ? .5 : .2));
+    say(L.add(o.gold ? ['¡Dorado!', 'Golden!'] : top ? ['¡Al toque!', 'Super fast!'] : f >= .2 || S.free ? ['¡Entregado!', 'Delivered!'] : ['¡Por un pelito!', 'Just in time!'], ` +${p.total}`), L.add(quote(S.food < .45 ? 'bad' : top ? 'fast' : f >= .2 ? 'ok' : 'slow'), S.free || S.race ? '' : `  +${add} s`), 3.2, top ? 'top' : '');
   };
   const over = () => {
     S.mode = 'over'; document.body.dataset.mode = 'over'; S.best = readBest(LV); const nb = !S.free && !S.race && S.score > S.best; $('o-best').hidden = S.free || !!S.race; lay('again', S.free ? ['¡Seguir paseando!', 'Keep exploring!'] : ['¡Otra vuelta!', 'Ride again!']); if (nb) { S.best = S.score; try { localStorage.setItem(bestKey(LV), S.best); } catch {} } S.free ? G.audio.pickup() : G.audio.fail();
@@ -175,13 +183,13 @@
     { // a cup of emoliente: a full turbo, once every forty seconds from each cart
       const c = G.cups.find(c => c.dry <= 0 && Math.hypot(P.x - c.sx, P.z - c.sz) < (easy ? 5 : 3.4)); if (c && !near && Math.abs(P.speed) < 2 && P.turbo < .97 && Math.abs(P.y) < 2.5) { S.sip = (S.sip || 0) + dt * .95; if (S.sip >= 1) { S.sip = 0; c.dry = 40; P.turbo = 1; G.audio.gulp(); say(['¡Emoliente!', 'Emoliente!', 'es', 'x'], ['¡Turbo lleno!', 'Turbo full!'], 1.6, 'top'); } } else S.sip = 0;
     }
-    if (!S.free && !S.race) S.clock -= dt; if (S.order) { S.order.left = Math.max(S.free ? 0 : -1, S.order.left - dt); if (S.order.left <= 0 && !S.free) { S.order = null; S.combo = 0; S.load = 0; aim(); G.audio.fail(); say(['Pedido cancelado', 'Order cancelled'], ['"Ya cociné yo, gracias."', '"I cooked for myself, thanks."'], 2.8, 'bad'); } }
+    if (!S.free && !S.race) S.clock -= dt; if (S.order) { S.order.left = Math.max(S.free ? 0 : -1, S.order.left - dt); if (S.order.left <= 0 && !S.free) { if (S.order.gold) G.room.endGold(false); S.order = null; S.combo = 0; S.load = 0; aim(); G.audio.fail(); say(['Pedido cancelado', 'Order cancelled'], ['"Ya cociné yo, gracias."', '"I cooked for myself, thanks."'], 2.8, 'bad'); } }
     if (S.clock <= 0) { S.clock = 0; over(); } if (P.drift && Math.abs(P.slip) > 5) { S.dr = (S.dr || 0) + dt; if (S.dr > .7) { S.dr = 0; stunt(['Derrape', 'slide'], 10); } }
   };
 
   // ---------- drawing ----------
   const INK = G.makeComic(R); let inkOn = !!INK, inkChosen = false, rush = 0; try { const v = localStorage.getItem('altoque-look'); if (v && INK) { inkOn = v === 'comic'; inkChosen = true; } } catch {}
-  let Q = TOUCH ? 1 : 2, frame = 0, slow = 0; const PINK = G.col('#ff2f78'), TEAL = G.col('#12c9a0'), LAMP0 = G.col('#3a1015'), LAMP1 = G.col('#ff3020');
+  let Q = TOUCH ? 1 : 2, frame = 0, slow = 0; const GOLD = G.col('#ffc400'), PINK = G.col('#ff2f78'), TEAL = G.col('#12c9a0'), LAMP0 = G.col('#3a1015'), LAMP1 = G.col('#ff3020');
   const size = () => { const { w, h } = G.view(); R.setPixelRatio(Math.min(devicePixelRatio, Q > 1 ? 2 : Q ? 1.4 : 1)); R.setSize(w, h, false); cam.aspect = C.cam.aspect = w / h; C.pivot.scale.setScalar(clamp(w / h / 1.45, .42, 1)); C.cam.fov = 70; C.cam.updateProjectionMatrix(); C.mirrors(Q > 1); size.dirty = true; if (inkOn) INK.resize(Q ? 4 : 0); };
   const lookUI = () => lay('look', inkOn ? ['Estilo: cómic', 'Look: comic', 'en'] : ['Estilo: clásico', 'Look: classic', 'en']); const setLook = (on, save) => { inkOn = on && !!INK; if (save) { inkChosen = true; try { localStorage.setItem('altoque-look', inkOn ? 'comic' : 'classic'); } catch {} } document.body.classList.toggle('comic', inkOn); lookUI(); $('look').hidden = !INK; C.shine.material.opacity = inkOn ? .012 : .1; size(); }; addEventListener('resize', size); size();
   G.draw = dt => {
@@ -191,14 +199,14 @@
     if (head) { const s = Math.sin(P.h), c = -Math.cos(P.h); head.position.set(P.x + s * .8, P.bob + 1.1, P.z + c * .8); head.target.position.set(P.x + s * 14, P.bob + .2 + P.pitch * 12, P.z + c * 14); }
     if (rain) stepRain(dt);
     sky.position.copy(cam.position); sea.material.uniforms.t.value = S.t; const cx = Math.round((P.x + Math.sin(P.h) * 38) / 4) * 4, cz = Math.round((P.z - Math.cos(P.h) * 38) / 4) * 4; sun.target.position.set(cx, P.y < -5 ? -8 : 0, cz); sun.position.copy(sun.target.position).addScaledVector(SUN, 130);
-    const T = S.target, col = S.order ? TEAL : PINK; beam.visible = !!T && S.mode === 'play'; if (T) { beam.position.set(T.x, T.y, T.z); beam.scale.set(easy ? 1.74 : 1, 1, easy ? 1.74 : 1); beam.material.uniforms.c.value.copy(col).multiplyScalar(.8 + Math.sin(S.t * 5) * .25); } arrows.material.color.copy(col); drawArrows();
+    const T = S.target, gs = S.race ? G.room.goldShop() : null, col = S.order?.gold || (!S.order && gs && T === gs) ? GOLD : S.order ? TEAL : PINK; gbeam.visible = !!gs && S.mode === 'play'; if (gs) { gbeam.position.set(gs.x, 0, gs.z); gbeam.material.uniforms.c.value.copy(GOLD).multiplyScalar(1 + Math.sin(S.t * 7) * .3); } beam.visible = !!T && S.mode === 'play'; if (T) { beam.position.set(T.x, T.y, T.z); beam.scale.set(easy ? 1.74 : 1, 1, easy ? 1.74 : 1); beam.material.uniforms.c.value.copy(col).multiplyScalar(.8 + Math.sin(S.t * 5) * .25); } arrows.material.color.copy(col); drawArrows();
     let k = 0; if (!S.order && S.mode === 'play') for (const s of G.shops) if (s !== T && s !== S.lastShop && k < 9) { const b = others[k++]; b.visible = true; b.position.set(s.x, 0, s.z); b.material.uniforms.c.value.copy(PINK).multiplyScalar(.35); } for (; k < 9; k++) others[k].visible = false;
     if (T && S.mode !== 'over') { if (!T.who) G.fork(() => { T.who = { t: T.dish ? 'cook' : pick(['man', 'woman', 'senora', 'kid', 'woman']), look: G.palette() }; }); G.life.cust = { ...T.who, x: T.px, y: T.y + .15 + (T.y < -5 ? -.15 : 0) + Math.abs(Math.sin(S.t * 6)) * .1, z: T.pz, h: Math.atan2(P.x - T.px, T.pz - P.z) }; } else G.life.cust = null;
     if (frame % 12 === 1) G.cullDetail(P.x, P.z, [70, 105, 150][Q]);
     // cockpit
     C.bars.rotation.set(P.pitch * .15, -P.steer * .24, -P.lean * .08); C.pivot.position.set(sx * .3, -.36 + rough * 1.2 + kick * .06 + sy * .3, -.66); C.pivot.rotation.z = -P.lean * .1; C.needle.rotation.z = -(.75 + clamp(Math.abs(moving) * 3.6 / 120, 0, 1.03) * 1.5) * Math.PI + rough * 4; C.turboLamp.color.copy(P.boost ? LAMP1 : LAMP0); C.charm.rotation.z = lerp(C.charm.rotation.z, P.lean * .7 + Math.sin(S.t * 5) * .06 * Math.min(1, moving / 8), Math.min(1, dt * 6)); C.charm.rotation.x = lerp(C.charm.rotation.x, clamp(-moving * .012 + (I.brake && moving > 2 ? .5 : 0), -.5, .5) + rough * 12, Math.min(1, dt * 6)); C.sun.position.set(SUN.x * Math.cos(P.h) + SUN.z * Math.sin(P.h), SUN.y, -SUN.x * Math.sin(P.h) + SUN.z * Math.cos(P.h));
     C.pose?.(P.lean, P.steer, rough, kick, sx, sy, cam.aspect);
-    phoneT -= dt; if (phoneT <= 0 && T) { phoneT = .1; const o = S.order; G.drawPhone(C.screen, { P, route, target: T, shops: G.shops, order: o, friends: [...G.cups.filter(c => c.dry <= 0).map(c => [c.x, c.z, '#1fbf4a']), ...(G.room?.friends || [])], frac: o ? o.left / o.T : 1, color: o ? '#0fa384' : '#e0336c', label: o ? T.where : T.name, dist: Math.round(routeLen / 10) * 10 + ' m' }); C.pt.needsUpdate = true; }
+    phoneT -= dt; if (phoneT <= 0 && T) { phoneT = .1; const o = S.order; G.drawPhone(C.screen, { P, route, target: T, shops: G.shops, order: o, friends: [...(S.race && G.room.goldShop() ? [[G.room.goldShop().x, G.room.goldShop().z, '#ffc400']] : []), ...G.cups.filter(c => c.dry <= 0).map(c => [c.x, c.z, '#1fbf4a']), ...(G.room?.friends || [])], frac: o ? o.left / o.T : 1, color: o?.gold || (S.race && !o && T === G.room.goldShop()) ? '#e0a000' : o ? '#0fa384' : '#e0336c', label: o ? T.where : T.name, dist: Math.round(routeLen / 10) * 10 + ' m' }); C.pt.needsUpdate = true; }
     if (Q > 1 && frame % 2 === 0) { rear.position.copy(cam.position); rear.rotation.set(-.03, -P.h + Math.PI, 0); R.shadowMap.autoUpdate = false; R.setRenderTarget(C.rt); R.clear(); R.render(scene, rear); R.setRenderTarget(null); R.shadowMap.autoUpdate = true; }
     if (Q < 2) { R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = frame % 2 === 0 || frame < 3; } // phones refresh shadows every other frame
     rush = lerp(rush, P.boost ? 1 : 0, Math.min(1, dt * 7));
@@ -207,7 +215,7 @@
   const lay = (id, p) => L.set($(id), p); const put = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; };
   const hud = dt => {
     if (say.t > 0 && (say.t -= dt) <= 0) $('msg').className = ''; if (S.mode !== 'play') return; put('score', S.score.toLocaleString()); lay('clock', S.free ? FREE.slice(0, 1).concat(FREE[1], 'es', 'x') : String(Math.ceil(S.clock))); $('clock').className = !S.free && S.clock < 10 ? 'low' : ''; $('turbo-f').style.transform = `scaleX(${P.turbo})`; $('combo').hidden = S.combo < 2; lay('combo', [`Racha x${(1 + (S.combo - 1) * .5).toFixed(1)}`, 'streak']);
-    const o = S.order; $('order').hidden = !o; if (o) { const p = G.price(o, S.food, Math.max(0, S.combo - 1)); put('o-dish', o.shop.dish[0].toUpperCase() + o.shop.dish.slice(1)); put('o-to', o.to.where); lay('o-left', S.free && o.left <= 0 ? ['Sin apuro', 'No rush'] : Math.max(0, o.left).toFixed(0) + ' s'); put('o-pay', '+' + p.total); $('o-time').style.transform = `scaleX(${p.f})`; $('o-time').style.background = p.f > .45 ? '#12c9a0' : p.f > .2 ? '#f7b52c' : '#ff4a3a'; $('o-food').style.transform = `scaleX(${S.food})`; }
+    const o = S.order; $('order').hidden = !o; $('order').classList.toggle('gold', !!o?.gold); if (o) { const p = G.price(o, S.food, Math.max(0, S.combo - 1)); put('o-dish', o.shop.dish[0].toUpperCase() + o.shop.dish.slice(1)); put('o-to', o.to.where); lay('o-left', S.free && o.left <= 0 ? ['Sin apuro', 'No rush'] : Math.max(0, o.left).toFixed(0) + ' s'); put('o-pay', '+' + p.total); $('o-time').style.transform = `scaleX(${p.f})`; $('o-time').style.background = p.f > .45 ? '#12c9a0' : p.f > .2 ? '#f7b52c' : '#ff4a3a'; $('o-food').style.transform = `scaleX(${S.food})`; }
     { const q = Math.max(S.load, S.sip || 0); $('load').style.transform = `scaleX(${q})`; $('loadb').hidden = q <= 0; }
   };
 
@@ -236,6 +244,7 @@
   const depart = free => { if (chosen === LV.id) { begin(free); return; } try { sessionStorage.setItem('altoque-go', free ? 'free' : 'shift'); } catch {} document.body.classList.remove('ready'); G.heading(chosen); setTimeout(() => G.goLevel(chosen), 60); };
   const room = G.makeRooms({ show, level: () => chosen, finish: () => { leave(); if (S.mode === 'play') over(); },
     prep: async () => { G.audio.start(); G.audio.hush(false); clearI(); if (TOUCH && tiltState === 'ok' && wantTilt && !G.tilt.on) await tiltOn(); try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {} },
+    notice: (a, b, t, cls) => { if (S.mode === 'play') say(a, b, t, cls); }, dropGold: () => { if (S.order?.gold) { S.order = null; S.load = 0; aim(); G.audio.fail(); } },
     ride: race => { leave(); settings(false); clearI(); if (G.tilt.on) G.tilt.center(); show(''); G.newGame(false, race); } }); $('go').onclick = () => room.picking() ? room.create() : depart(false); $('free').onclick = () => depart(true); $('play').onclick = () => show('map'); $('back').onclick = () => room.picking() ? room.pick() : show('start');
   $('menu').onclick = () => { if (S.race) room.quit(); clearI(); S.mode = 'title'; document.body.dataset.mode = 'title'; S.order = null; aim(); choose(chosen); show('map'); };
   let going = null; try { going = sessionStorage.getItem('altoque-go'); sessionStorage.removeItem('altoque-go'); } catch {} L.on(() => { $('r-name').textContent = L.name(LV); lay('ride', going === 'free' ? ['¡A pasear!', 'Start free ride', 'en'] : ['¡A trabajar!', 'Start shift', 'en']); }); $('ride').onclick = () => begin(going === 'free'); $('r-back').onclick = () => show('map');
