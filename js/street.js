@@ -23,15 +23,17 @@
   };
   // how many carts and sellers, which ones (commonest first), and the places they gather round
   const MIX = {
-    barranco: [22, 18, 'anticuchos emoliente picarones churros anticuchos emoliente helado salchipapa', 'globos flores caramelos fruta diarios tamales', [[-5, -18, 60], [-40, -95, 40], [-188, -60, 60], [-188, 120, 60], [2, 60, 40]]],
-    miraflores: [26, 24, 'jugo helado emoliente raspadilla choclo desayuno emoliente churros', 'lentes globos diarios flores agua fruta caramelos', [[58, 38, 70], [130, 0, 60], [-185, -118, 60], [-185, 60, 60], [40, 180, 50]]],
-    lima: [36, 30, 'emoliente anticuchos picarones salchipapa emoliente choclo anticuchos churros', 'caramelos flores diarios globos tamales agua lentes', [[10, -20, 80], [250, -20, 60], [250, -185, 50], [-150, -180, 40], [120, 120, 60]]],
-    surco: [26, 22, 'emoliente desayuno choclo jugo emoliente picarones salchipapa', 'paraguas tamales fruta diarios caramelos paraguas agua', [[196, -262, 90], [185, 245, 70], [-148, -285, 50], [60, 0, 60]]],
-    sanisidro: [12, 9, 'desayuno emoliente jugo desayuno emoliente', 'diarios flores caramelos lentes', [[60, -95, 70], [0, 150, 80], [155, 40, 50]]]
+    barranco: [20, 18, 'anticuchos picarones churros anticuchos helado picarones salchipapa', 'globos flores caramelos fruta diarios tamales', [[-5, -18, 60], [-40, -95, 40], [-188, -60, 60], [-188, 120, 60], [2, 60, 40]]],
+    miraflores: [22, 24, 'jugo helado desayuno raspadilla choclo jugo churros', 'lentes globos diarios flores agua fruta caramelos', [[58, 38, 70], [130, 0, 60], [-185, -118, 60], [-185, 60, 60], [40, 180, 50]]],
+    lima: [28, 30, 'anticuchos picarones salchipapa choclo anticuchos churros', 'caramelos flores diarios globos tamales agua lentes', [[10, -20, 80], [250, -20, 60], [250, -185, 50], [-150, -180, 40], [120, 120, 60]]],
+    surco: [18, 22, 'desayuno choclo jugo picarones salchipapa', 'paraguas tamales fruta diarios caramelos paraguas agua', [[196, -262, 90], [185, 245, 70], [-148, -285, 50], [60, 0, 60]]],
+    sanisidro: [7, 9, 'desayuno jugo desayuno', 'diarios flores caramelos lentes', [[60, -95, 70], [0, 150, 80], [155, 40, 50]]]
   };
 
+  const CUPS = { barranco: 11, miraflores: 11, lima: 12, surco: 12, sanisidro: 11 }; // emoliente carts, spread over the whole district because they fill the turbo
+
   G.street = ({ edges, nodes, panel, scene, pool }) => {
-    const mix = MIX[G.level.id]; G.stands = []; G.still = []; G.cups = []; if (!mix) return () => {}; const [nCart, nSell, carts, sellers, spots] = mix, night = G.level.night, kinds = [...new Set(carts.split(' '))];
+    const mix = MIX[G.level.id]; G.stands = []; G.still = []; G.cups = []; if (!mix) return () => {}; const [nCart, nSell, carts, sellers, spots] = mix, night = G.level.night, kinds = ['emoliente', ...new Set(carts.split(' '))];
     const c = G.canvas(1024, 1024), x2 = c.getContext('2d'), uv = {}; kinds.forEach((k, i) => { const [t, sub, bg, fg] = KIND[k][0], X = i % 2 * 512, Y = (i >> 1) * 128, T = (s, y, z, max) => { let n = z; do x2.font = `900 ${n}px "Arial Black",Impact,sans-serif`; while (x2.measureText(s).width > max && (n -= 2) > 10); x2.fillText(s, X + 256, Y + y); }; x2.fillStyle = bg; x2.fillRect(X, Y, 512, 128); x2.fillStyle = fg; x2.fillRect(X, Y, 512, 7); x2.fillRect(X, Y + 121, 512, 7); x2.textAlign = 'center'; x2.textBaseline = 'middle'; T(t, 50, 70, 480); T(sub, 100, 29, 480); uv[k] = [(X + 1) / 1024, 1 - (Y + 127) / 1024, (X + 511) / 1024, 1 - (Y + 1) / 1024]; });
     // front pages, for the newspaper rack
     { const X = 0, Y = 768; for (let i = 0; i < 6; i++) { const q = X + i * 84, H = ['¡GOL!', 'LLUEVE', '¡BRAVO!', 'TRÁFICO', '¡GANÓ!', 'LIMA'][i]; x2.fillStyle = '#f4f0e6'; x2.fillRect(q, Y, 80, 120); x2.fillStyle = ['#d3202c', '#17315f', '#1f7a4a', '#17171a', '#d3202c', '#8a2f8f'][i]; x2.fillRect(q, Y, 80, 34); x2.fillStyle = '#ffffff'; x2.font = '900 19px "Arial Black",Impact,sans-serif'; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.fillText(H, q + 40, Y + 18, 74); x2.fillStyle = ['#e8b060', '#8fb4c8', '#d61f7c', '#8d959c', '#7fae3a', '#f7b52c'][i]; x2.fillRect(q + 6, Y + 40, 68, 40); x2.fillStyle = '#9a958a'; for (let k = 0; k < 4; k++) x2.fillRect(q + 6, Y + 86 + k * 8, 68 - k % 2 * 14, 3); } uv.paper = [0, 1 - (Y + 120) / 1024, 500 / 1024, 1 - Y / 1024]; }
@@ -46,6 +48,8 @@
     sites.sort((a, b) => b.w - a.w); const used = [];
     // round a square they stand close together, elsewhere far apart
     const place = (n, list, ok) => { const names = list.split(' '); let i = 0; for (const q of sites) { if (i >= n) break; const near = spots.some(([a, b, r]) => hyp(a - q.x, b - q.z) < r); if (!ok(q) || !far(used, q.x, q.z, near ? 9.5 : 34)) continue; q.kind = names[i++ % names.length]; used.push(q); } };
+    // emoliente first: each new cart goes where the nearest one is farthest away, the first by the main square
+    for (let i = 0; i < CUPS[G.level.id]; i++) { let best = null, bd = -1; for (const q of sites) { if (q.ped || (q.e.w > 24)) continue; const d = i ? Math.min(...used.map(u => hyp(u.x - q.x, u.z - q.z))) + q.w * 12 : q.w; if (d > bd) { bd = d; best = q; } } if (best) { best.kind = 'emoliente'; used.push(best); } }
     place(nCart, carts, q => !q.ped); place(nSell, sellers, () => true);
 
     // ---------- what they look like; a runs along the kerb, y up, o towards the pavement ----------
