@@ -52,7 +52,7 @@
   // food that spills less. Each player chooses it on their own phone, also in a race with friends.
   let easy = false; try { easy = localStorage.getItem('altoque-easy') === '1'; } catch {}
   const bestKey = l => l.best + (easy ? '-easy' : ''), readBest = l => { try { return +localStorage.getItem(bestKey(l)) || 0; } catch { return 0; } }; // easy scores keep their own record
-  const I = G.I = { l: 0, r: 0, gas: 0, brake: 0, turbo: 0, slide: 0, horn: 0, ax: 0 }; let shake = 0, hornT = 0, route = null, routeLen = 0, navT = 0, phoneT = 0, kick = 0, fov = 72;
+  const I = G.I = { go: 0, l: 0, r: 0, gas: 0, brake: 0, turbo: 0, slide: 0, horn: 0, ax: 0 }; let shake = 0, hornT = 0, route = null, routeLen = 0, navT = 0, phoneT = 0, kick = 0, fov = 72;
 
   const reset = () => { Object.assign(P, { x: LV.start[0], y: 0, z: LV.start[1], bob: 0, vx: 0, vy: 0, vz: 0, h: LV.start[2], steer: 0, turbo: .4, air: 0, inv: 0 }); Object.assign(S, { score: 0, clock: easy ? 120 : 75, combo: 0, order: null, load: 0, food: 1, done: 0, fast: 0, stunts: 0, streak: 0, streakT: 0, lastShop: null });
     const R = S.race; if (R) { const b = 1 + R.slot * 3, o = R.slot % 2 ? 1.1 : -1.1, s = Math.sin(P.h), c = Math.cos(P.h); P.x += -s * b + c * o; P.z += c * b + s * o; S.clock = R.secs; S.cd = 9; } aim(); };
@@ -124,12 +124,16 @@
   // ---------- riding ----------
   // Holding the brake stops the bike and keeps it stopped. It backs up only after a double tap, or
   // when it is pressed while stuck against something (or, without the automatic throttle, at rest).
+  // On a phone in easy mode the button is a gas pedal instead: hold it to ride, let go to stop. With no
+  // brake to back up with, the bike does that by itself after pushing against something for a second.
+  const gasOnly = () => easy && TOUCH && !G.bot; let backing = 0;
   let held = false, letGo = -9, stuck = 0, rests = 0, still = 0; const brakes = dt => {
-    const sp = Math.abs(P.speed || 0), on = !!I.brake; if (on && !held) P.rev = (S.t - letGo < .45 && sp < 5) || (sp < 1 && (stuck > .35 || !TOUCH)); if (!on) { if (held) letGo = S.t; P.rev = false; }
+    const sp = Math.abs(P.speed || 0), on = !!I.brake; if (on && !held) P.rev = !gasOnly() && ((S.t - letGo < .45 && sp < 5) || (sp < 1 && (stuck > .35 || !TOUCH))); if (!on) { if (held) letGo = S.t; P.rev = false; }
+    if (gasOnly()) { if (backing > 0) { backing -= dt; P.rev = I.brake > 0; } else if (stuck > 1 && S.load <= 0 && S.mode === 'play') { backing = 1.15; stuck = 0; } }
     held = on; if (!on) stuck = I.gas && sp < 1 ? stuck + dt : 0;
-    const back = on && P.rev && S.mode === 'play'; if (back !== brakes.back) { brakes.back = back; const b = document.querySelector('[data-k=brake]'); L.set(b, back ? ['Reversa', 'Reverse', 'en'] : ['Freno', 'Brake', 'en']); b.classList.toggle('back', back); }
+    const back = on && P.rev && S.mode === 'play'; const kind = back ? 'back' : gasOnly() ? 'gas' : ''; if (kind !== brakes.kind) { brakes.kind = kind; const b = document.querySelector('[data-k=brake]'); b.dataset.t = { back: 'Reversa|Reverse|en', gas: 'Acelera|Gas|en', '': 'Freno|Brake|en' }[kind]; L.set(b, b.dataset.t.split('|')); b.classList.toggle('back', back); b.classList.toggle('gas', kind === 'gas'); }
     if (back && P.speed < -1) rests = 9; still = on && !P.rev && sp < .2 && S.mode === 'play' ? still + dt : 0; // shown a few times, until the player has backed up once
-    if (TOUCH && still > 1.2 && still - dt <= 1.2 && rests < 3 && S.load <= 0 && !S.sip && !G.bot) { rests++; say(['¡Quieto!', 'Stopped'], ['Dos toques al freno para retroceder', 'Double-tap Brake to back up', 'en'], 2.2); }
+    if (TOUCH && still > 1.2 && still - dt <= 1.2 && rests < 3 && S.load <= 0 && !S.sip && !G.bot && !easy) { rests++; say(['¡Quieto!', 'Stopped'], ['Dos toques al freno para retroceder', 'Double-tap Brake to back up', 'en'], 2.2); }
   };
   const step = dt => {
     const fx = Math.sin(P.h), fz = -Math.cos(P.h), rx = -fz, rz = fx; let f = P.vx * fx + P.vz * fz, l = P.vx * rx + P.vz * rz; const sp = Math.abs(f);
@@ -170,7 +174,7 @@
   G.tick = dt => { // one 1/60 s game step, no rendering
     S.t += dt; navT -= dt; if (navT <= 0) { if (!S.order && S.mode !== 'over' && S.load === 0) aim(); nav(); navT = .2; }
     if (S.race && S.mode === 'play') { // everyone leaves on the same second, and the clock is the server's
-      const w = S.race.start - G.net.now(); if (w > 0) { const n = Math.ceil(w / 1000); if (n !== S.cd && n <= 3) { S.cd = n; say(String(n), '', .95, 'count'); G.audio.knock(); } for (const k in I) I[k] = 0; P.vx = P.vz = P.steer = P.lean = 0; P.speed = 0; G.stepLife(dt, P, false); return; }
+      const w = S.race.start - G.net.now(); if (w > 0) { const n = Math.ceil(w / 1000); if (n !== S.cd && n <= 3) { S.cd = n; say(String(n), '', .95, 'count'); G.audio.knock(); } for (const k in I) if (k !== 'go') I[k] = 0; P.vx = P.vz = P.steer = P.lean = 0; P.speed = 0; G.stepLife(dt, P, false); return; }
       if (S.cd) { S.cd = 0; if (w > -3000) { say(['¡Ya!', 'Go!'], '', 1, 'count top'); G.audio.pickup(); } } if (!S.free) S.clock = (S.race.end - G.net.now()) / 1000;
     }
     if (S.mode === 'title' || G.bot) auto(); else if (S.mode === 'over') { I.gas = 0; I.brake = 1; }
@@ -232,7 +236,7 @@
   if (TOUCH) G.tilt.ready.then(s => { tiltState = s; tiltUI(); }); tiltUI();
   $('allow').onclick = async () => { if (await G.tilt.allow()) tiltState = 'ok'; tiltUI(); if (tiltState !== 'ok') lay('steer-hint', ['No se permitió la inclinación. Puedes arrastrar a la izquierda para girar.', 'Tilt was not allowed. You can still drag on the left to steer.', 'en']); };
   const tiltOn = async () => { const ok = await G.tilt.start(); if (!ok) tiltState = 'none'; I.ax = 0; tiltUI(); return ok; };
-  const begin = async free => { if (starting) return; starting = true; G.audio.start(); clearI(); const want = TOUCH && tiltState === 'ok' && wantTilt, ok = want && (G.tilt.on || await tiltOn()); if (ok) G.tilt.center(); show(''); G.newGame(free); starting = false; if (want) say(free ? FREE : WORK, free && ok ? ['Sin reloj. Inclina para girar y anda a donde quieras', 'No clock. Tilt to steer and go anywhere', 'en'] : ok ? ['Inclina para girar, frena para parar en la luz', 'Tilt to steer, brake to stop in the light', 'en'] : ['Aquí no hay inclinación. Arrastra a la izquierda', 'Tilt is not available here. Drag on the left to steer', 'en'], 3.5); try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {} };
+  const begin = async free => { if (starting) return; starting = true; G.audio.start(); clearI(); const want = TOUCH && tiltState === 'ok' && wantTilt, ok = want && (G.tilt.on || await tiltOn()); if (ok) G.tilt.center(); show(''); G.newGame(free); starting = false; if (want) say(free ? FREE : WORK, easy ? ['Mantén Acelera para ir, suelta para parar', 'Hold Gas to go, let go to stop', 'en'] : free && ok ? ['Sin reloj. Inclina para girar y anda a donde quieras', 'No clock. Tilt to steer and go anywhere', 'en'] : ok ? ['Inclina para girar, frena para parar en la luz', 'Tilt to steer, brake to stop in the light', 'en'] : ['Aquí no hay inclinación. Arrastra a la izquierda', 'Tilt is not available here. Drag on the left to steer', 'en'], 3.5); try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {} };
   $('sens').onclick = () => { G.tilt.cycle(); tiltUI(); }; $('swap').onclick = async () => { wantTilt = !wantTilt; store('altoque-steer', wantTilt ? 'tilt' : 'drag'); if (S.mode === 'play' && wantTilt) await tiltOn(); else if (!wantTilt && G.tilt.on) { G.tilt.stop(); I.ax = 0; } tiltUI(); };
   let tune = store('altoque-music') !== 'off'; const tuneUI = () => { G.audio.tune(tune); tuneText(); }, tuneText = () => lay('tune', tune ? ['Música: sí', 'Music: on', 'en'] : ['Música: no', 'Music: off', 'en']); $('tune').onclick = () => { tune = !tune; store('altoque-music', tune ? 'on' : 'off'); tuneUI(); }; tuneUI();
   const leave = () => { document.body.classList.remove('paused'); paused = false; G.audio.hush(false); }; $('end').onclick = () => { leave(); over(); };
@@ -250,16 +254,16 @@
   let going = null; try { going = sessionStorage.getItem('altoque-go'); sessionStorage.removeItem('altoque-go'); } catch {} L.on(() => { $('r-name').textContent = L.name(LV); lay('ride', going === 'free' ? ['¡A pasear!', 'Start free ride', 'en'] : ['¡A trabajar!', 'Start shift', 'en']); }); $('ride').onclick = () => begin(going === 'free'); $('r-back').onclick = () => show('map');
   G.dishReady = n => { if (S.order?.shop.dish !== n) return; const src = G.dishArt(n); $('o-img').src = src; if ($('msg').classList.contains('food')) { $('msg-i').src = src; $('msg').classList.add('badge'); } };
   G.loadDishes([...new Set([...G.shops.map(s => s.dish), ...(G.adDishes || [])])]);
-  const easyUI = () => { for (const id of ['easy', 'room-easy']) { lay(id, easy ? ['Modo: fácil', 'Mode: easy', 'en'] : ['Modo: normal', 'Mode: normal', 'en']); $(id).classList.toggle('on', easy); } lay('easy-hint', easy ? ['Fácil: más lento, para solo en cada luz y ve antes el pedido dorado.', 'Easy: slower, stops by itself at each light, and sees golden orders first.', 'en', 'x'] : ''); };
+  const easyUI = () => { for (const id of ['easy', 'room-easy']) { lay(id, easy ? ['Modo: fácil', 'Mode: easy', 'en'] : ['Modo: normal', 'Mode: normal', 'en']); $(id).classList.toggle('on', easy); } lay('easy-hint', easy ? ['Fácil: mantén Acelera para ir, suelta para parar. Más lento y con ventaja.', 'Easy: hold Gas to go, let go to stop. Slower, with a golden-order head start.', 'en', 'x'] : ''); lay('gas-hint', easy ? ['Mantén Acelera para ir; suelta para parar.', 'Hold Gas to go; let go to stop.', 'en'] : ['Acelera sola. Mantén el freno para parar; dos toques para retroceder.', 'The throttle is automatic. Hold Brake to stop; double-tap to back up.', 'en']); I.go = I.brake = 0; };
   $('easy').onclick = $('room-easy').onclick = () => { easy = !easy; store('altoque-easy', easy ? '1' : '0'); easyUI(); choose(chosen); };
   G.heading = id => { const n = L.name(G.LEVELS.find(l => l.id === id)); lay('loading-t', [`Rumbo a ${n}…`, `Heading to ${n}…`]); };
   $('lang').onclick = L.cycle; L.on(() => { lay('lang', { mix: 'Language: Spanglish', es: 'Idioma: Español', both: 'Idioma: Español + inglés' }[L.mode]); lookUI(); muteUI(); tuneText(); tiltUI(); easyUI(); choose(chosen); if (S.mode === 'play') navT = 0; }); L.apply();
   choose(chosen); if (going || !room.resume()) show(going ? 'ready' : 'start');
   { // the player's own start picture, if there is one in skins/
     const tall = G.view().h > G.view().w, tries = [...(tall ? ['start-tall.jpg', 'start-tall.png'] : []), 'start.jpg', 'start.png'], next = () => { const n = tries.shift(); if (!n) return; const i = new Image(); i.onload = () => { $('cover').style.backgroundImage = `url(${G.skin('skins/' + n)})`; document.body.classList.add('art'); if (/start|room/.test(document.body.dataset.screen)) covered = true; }; i.onerror = next; i.src = G.skin('skins/' + n); }; if (!going) next(); }
-  document.querySelectorAll('[data-k]').forEach(b => { const s = v => e => { e.preventDefault(); I[b.dataset.k] = v; b.classList.toggle('on', !!v); if (v) try { b.setPointerCapture(e.pointerId); } catch {} }; b.onpointerdown = s(1); b.onpointerup = b.onpointercancel = s(0); });
+  document.querySelectorAll('[data-k]').forEach(b => { const s = v => e => { e.preventDefault(); if (b.dataset.k === 'brake') { I.go = v; I.brake = easy ? 0 : v; } else I[b.dataset.k] = v; b.classList.toggle('on', !!v); if (v) try { b.setPointerCapture(e.pointerId); } catch {} }; b.onpointerdown = s(1); b.onpointerup = b.onpointercancel = s(0); });
   { const p = $('pad'), at = e => G.turned ? e.clientY : e.clientX; let id = null, x0 = 0; p.onpointerdown = e => { e.preventDefault(); id = e.pointerId; x0 = at(e); try { p.setPointerCapture(id); } catch {} }; p.onpointermove = e => { if (e.pointerId === id) { I.ax = clamp((at(e) - x0) / 55, -1, 1); $('knob').style.transform = `translateX(${I.ax * 42}px)`; } }; p.onpointerup = p.onpointercancel = () => { id = null; I.ax = 0; $('knob').style.transform = ''; }; }
-  const touchGas = () => { if (TOUCH && S.mode === 'play' && !G.bot) { I.gas = I.brake ? 0 : 1; if (G.tilt.on) I.ax = G.tilt.value(); } };
+  const touchGas = () => { if (TOUCH && S.mode === 'play' && !G.bot) { if (easy) { I.gas = (I.go || I.turbo) && backing <= 0 ? 1 : 0; I.brake = I.gas ? 0 : 1; } else I.gas = I.brake ? 0 : 1; if (G.tilt.on) I.ax = G.tilt.value(); } };
   let padOn = false; const pad = () => { const g = [...(navigator.getGamepads?.() || [])].find(Boolean); if (!g || S.mode !== 'play') return; const b = i => g.buttons[i]?.value || 0, x = Math.abs(g.axes[0]) > .12 ? g.axes[0] : 0, any = x || b(7) || b(6) || b(0) || b(2) || b(3); if (any || padOn) { padOn = !!any; I.ax = x; I.gas = b(7); I.brake = b(6) > .1 ? 1 : 0; I.turbo = b(0); I.slide = b(2); I.horn = b(3); } };
 
   reset(); S.clock = 0; S.lastShop = null; for (let i = 0; i < 90; i++) G.tick(1 / 60);
