@@ -93,7 +93,9 @@
   const said = {}, quote = k => { if (!said[k]?.length) said[k] = QUOTE[k].slice(); return said[k].splice(Math.floor(Math.random() * said[k].length), 1)[0].map(q => `"${q}"`); };
   // people who dive out of the way shout from where they are
   const SHOUT = L.shouts; let shoutT = 0;
-  G.onDive = (x, y, z) => { if (S.mode !== 'play' || S.t < shoutT) return; const v = new THREE.Vector3(x, y + 1.9, z).project(cam); if (v.z > 1) return; shoutT = S.t + 1.6; const e = document.createElement('div'); e.className = 'shout'; L.set(e, pick(SHOUT)); e.style.left = clamp(50 + v.x * 50, 27, 60) + '%'; e.style.top = clamp(50 - v.y * 50, 36, 52) + '%'; $('zaps').append(e); setTimeout(() => e.remove(), 1300); };
+  const bubble = (p, x, y, z, ms) => { const v = new THREE.Vector3(x, y, z).project(cam); if (v.z > 1) return false; const e = document.createElement('div'); e.className = 'shout'; L.set(e, p); e.style.left = clamp(50 + v.x * 50, 27, 60) + '%'; e.style.top = clamp(50 - v.y * 50, 36, 52) + '%'; if (ms) e.style.animationDuration = ms + 'ms'; $('zaps').append(e); setTimeout(() => e.remove(), ms || 1300); return true; };
+  G.onDive = (x, y, z) => { if (S.mode === 'play' && S.t >= shoutT && bubble(pick(SHOUT), x, y + 1.9, z)) shoutT = S.t + 1.6; };
+  G.onCry = s => { if (S.mode !== 'play' || S.t < shoutT || say.t > 0) return; if (bubble(s.cry, s.x, s.y + 2.7, s.z, 1900)) { shoutT = S.t + 2; if (s.horn) G.audio.toot(); } };
   const plus = n => S.free || S.race ? '' : ` · +${n} s`; const tight = () => easy ? LV.time * 1.8 : Math.max(.5, 1 - S.done * .03) * LV.time; // bonuses shrink as the shift goes on
   const take = s => {
     const far = 150 + Math.min(S.done, 8) * 28; const c = G.homes.map(h => ({ h, d: plan(s.x, s.z, 0, P.h, h).len })).filter(o => o.d > 110), w = c.filter(o => o.d > far * .75 && o.d < far * 2.1), o = pick(w.length ? w : c);

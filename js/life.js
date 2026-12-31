@@ -42,6 +42,9 @@
     G.crowd.init(scene); G.initSky(scene);
     for (let i = 0; i < 470; i++) { const w = i < 60 ? pick(G.walks.filter(w => w.beach || (w.x1 ?? w.path[0][0]) < -190)) : pick(G.walks), dog = i % 13 === 5, L = w.path ? w.len : 2 * (w.x1 - w.x0 + w.z1 - w.z0), t = dog ? 'dog' : (w.x1 ?? w.path[0][0]) < -190 && rnd() < .28 ? 'surfer' : pick(['man', 'man', 'woman', 'woman', 'woman', 'kid', 'senora']); W.peds.push({ t, w, look: dog ? { top: '#ffffff', skin: '#ffffff', low: '#ffffff', hair: '#ffffff' } : G.palette(), s: rnd() * L, v: rand(.8, 1.5) * (rnd() < .5 ? 1 : -1), k: dog ? rand(.85, 1.15) : t === 'kid' ? rand(.72, .85) : rand(.93, 1.06), hop: 0, ox: 0, oz: 0 }); }
 
+    // sellers and their customers: pedestrians who stand in one place
+    for (const q of G.still || []) W.peds.push({ t: q.t, w: { path: [[q.x, q.z]], seg: [{ a: [q.x, q.z], dx: Math.sin(q.h), dz: -Math.cos(q.h), l: 1, s: 0 }], len: 1, y: q.y }, look: G.palette(), s: 0, v: 0, k: q.t === 'kid' ? .78 : rand(.95, 1.05), hop: 0, ox: 0, oz: 0 });
+
     const JT = [['cone', mk(b => { b.add('box', 0, .04, 0, .5, .08, .5, '#e8601c'); b.add('cone', 0, .42, 0, .36, .75, .36, '#e8601c'); b.add('cyl', 0, .4, 0, .24, .12, .24, '#ffffff'); }), 44], ['crate', mk(b => { b.add('box', 0, .3, 0, .7, .55, .5, '#b5803f'); for (let i = 0; i < 6; i++) b.add('ball', (i % 3 - 1) * .2, .62, (i > 2 ? .1 : -.1), .22, .22, .22, i % 2 ? '#e8601c' : '#7fae3a'); }), 40], ['bin', mk(b => { b.add('cyl', 0, .5, 0, .6, 1, .6, '#1f7a5a'); b.add('cyl', 0, 1.02, 0, .66, .08, .66, '#17171a'); }), 30]];
     const plain = new THREE.MeshLambertMaterial({ vertexColors: true }); // no per-instance tint, so it can't share the tinted material
     for (const [n, g, c] of JT) { const m = inst(g, c); m.material = plain; m.instanceColor = null; for (let i = 0; i < c; i++) {
@@ -66,7 +69,9 @@
     for (const v of W.v) {
       let want = v.t.vmax; const hx = Math.sin(v.h), hz = -Math.cos(v.h);
       // vehicle ahead
-      for (const o of W.v) { if (o === v) continue; const rx = o.x - v.x, rz = o.z - v.z; if (rx > 26 || rx < -26 || rz > 26 || rz < -26) continue; const f = rx * hx + rz * hz, l = Math.abs(rx * -hz + rz * hx), same = Math.cos(o.h - v.h) > .3; if (f > 0 && l < 1.7 && same) want = Math.min(want, Math.max(0, (f - (o.t.l + v.t.l) / 2 - 2.2) * 1.4)); }
+      // two cars side by side in a junction can each think the other is in front: after a few seconds one edges out
+      if (v.push > 0) v.push -= dt; else if (v.turn && v.v < .1) { if ((v.stood = (v.stood || 0) + dt) > 4 + v.i % 7 * .7) { v.stood = 0; v.push = 1.6; } } else v.stood = 0;
+      for (const o of W.v) { if (o === v || v.push > 0) continue; const rx = o.x - v.x, rz = o.z - v.z; if (rx > 26 || rx < -26 || rz > 26 || rz < -26) continue; const f = rx * hx + rz * hz, l = Math.abs(rx * -hz + rz * hx), same = Math.cos(o.h - v.h) > .3; if (f > 0 && l < 1.7 && same) want = Math.min(want, Math.max(0, (f - (o.t.l + v.t.l) / 2 - 2.2) * 1.4)); }
       // the player
       const rx = P.x - v.x, rz = P.z - v.z, f = rx * hx + rz * hz, l = Math.abs(rx * -hz + rz * hx), gy = Math.abs(P.y - (v.y || 0)) < 3;
       v.honk -= dt; if (gy && f > 0 && f < 22 && l < v.t.w / 2 + .8) { want = Math.min(want, Math.max(0, (f - v.t.l / 2 - 2) * 1.3)); if (f < 13 && v.v > 4 && v.honk < 0) { v.honk = rand(3, 7); G.audio.honk(f, v.t.n === 'bus'); } }
@@ -94,7 +99,7 @@
     if (beams) { W.v.forEach((v, i) => { beam(0, v, i); beam(1, v, i); }); beams.instanceMatrix.needsUpdate = true; }
     G.stepLights?.(dt); if (G.movers) for (const m of G.movers) m(dt);
 
-    G.stepSky(dt, G.S.t, P); G.crowd.begin();
+    G.stepSky(dt, G.S.t, P); G.stepStreet?.(dt, P); G.crowd.begin();
     if (W.cust) { const c = W.cust; G.crowd.add(c.t, c.x, c.y, c.z, c.h, 0, c.look, G.S.t * 6, 0, 1, 1.06); }
     for (const p of W.peds) {
       const w = p.w, a = w.x1 - w.x0, b = w.z1 - w.z0, L = w.path ? w.len : 2 * (a + b); p.s = (p.s + p.v * dt * (p.hop > 0 ? 0 : 1) + L) % L;

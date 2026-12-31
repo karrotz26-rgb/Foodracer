@@ -293,8 +293,9 @@
     G.walks = walks;
     G.fork(() => row(10, -40.5, 10, 8, -1, 0, 13)); // houses where the church used to stand
     let trades; G.fork(() => { trades = G.trades({ lots, panel, scene }); });
+    let street; G.fork(() => { street = G.street({ edges, nodes, panel, scene }); });
     G.fork(() => G.decorate({ P, K, S, lots, blocks, panel, far, scene }));
-    trades(); P.build(scene); M.build(scene, false); F.build(scene, false); L.build(scene, false); K.build(scene, false); S.build(scene, false, false);
+    trades(); street(); P.build(scene); M.build(scene, false); F.build(scene, false); L.build(scene, false); K.build(scene, false); S.build(scene, false, false);
     G.signTex.needsUpdate = true;
   };
 
