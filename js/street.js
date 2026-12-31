@@ -23,15 +23,15 @@
   };
   // how many carts and sellers, which ones (commonest first), and the places they gather round
   const MIX = {
-    barranco: [22, 18, 'anticuchos picarones emoliente churros anticuchos helado picarones salchipapa', 'globos flores caramelos fruta diarios tamales', [[-5, -18, 60], [-40, -95, 40], [-188, -60, 60], [-188, 120, 60], [2, 60, 40]]],
-    miraflores: [26, 24, 'jugo helado desayuno raspadilla choclo jugo churros helado', 'lentes globos diarios flores agua fruta caramelos', [[58, 38, 70], [130, 0, 60], [-185, -118, 60], [-185, 60, 60], [40, 180, 50]]],
+    barranco: [22, 18, 'anticuchos emoliente picarones churros anticuchos emoliente helado salchipapa', 'globos flores caramelos fruta diarios tamales', [[-5, -18, 60], [-40, -95, 40], [-188, -60, 60], [-188, 120, 60], [2, 60, 40]]],
+    miraflores: [26, 24, 'jugo helado emoliente raspadilla choclo desayuno emoliente churros', 'lentes globos diarios flores agua fruta caramelos', [[58, 38, 70], [130, 0, 60], [-185, -118, 60], [-185, 60, 60], [40, 180, 50]]],
     lima: [36, 30, 'emoliente anticuchos picarones salchipapa emoliente choclo anticuchos churros', 'caramelos flores diarios globos tamales agua lentes', [[10, -20, 80], [250, -20, 60], [250, -185, 50], [-150, -180, 40], [120, 120, 60]]],
     surco: [26, 22, 'emoliente desayuno choclo jugo emoliente picarones salchipapa', 'paraguas tamales fruta diarios caramelos paraguas agua', [[196, -262, 90], [185, 245, 70], [-148, -285, 50], [60, 0, 60]]],
     sanisidro: [12, 9, 'desayuno emoliente jugo desayuno emoliente', 'diarios flores caramelos lentes', [[60, -95, 70], [0, 150, 80], [155, 40, 50]]]
   };
 
   G.street = ({ edges, nodes, panel, scene, pool }) => {
-    const mix = MIX[G.level.id]; G.stands = []; G.still = []; if (!mix) return () => {}; const [nCart, nSell, carts, sellers, spots] = mix, night = G.level.night, kinds = [...new Set(carts.split(' '))];
+    const mix = MIX[G.level.id]; G.stands = []; G.still = []; G.cups = []; if (!mix) return () => {}; const [nCart, nSell, carts, sellers, spots] = mix, night = G.level.night, kinds = [...new Set(carts.split(' '))];
     const c = G.canvas(1024, 1024), x2 = c.getContext('2d'), uv = {}; kinds.forEach((k, i) => { const [t, sub, bg, fg] = KIND[k][0], X = i % 2 * 512, Y = (i >> 1) * 128, T = (s, y, z, max) => { let n = z; do x2.font = `900 ${n}px "Arial Black",Impact,sans-serif`; while (x2.measureText(s).width > max && (n -= 2) > 10); x2.fillText(s, X + 256, Y + y); }; x2.fillStyle = bg; x2.fillRect(X, Y, 512, 128); x2.fillStyle = fg; x2.fillRect(X, Y, 512, 7); x2.fillRect(X, Y + 121, 512, 7); x2.textAlign = 'center'; x2.textBaseline = 'middle'; T(t, 50, 70, 480); T(sub, 100, 29, 480); uv[k] = [(X + 1) / 1024, 1 - (Y + 127) / 1024, (X + 511) / 1024, 1 - (Y + 1) / 1024]; });
     // front pages, for the newspaper rack
     { const X = 0, Y = 768; for (let i = 0; i < 6; i++) { const q = X + i * 84, H = ['¡GOL!', 'LLUEVE', '¡BRAVO!', 'TRÁFICO', '¡GANÓ!', 'LIMA'][i]; x2.fillStyle = '#f4f0e6'; x2.fillRect(q, Y, 80, 120); x2.fillStyle = ['#d3202c', '#17315f', '#1f7a4a', '#17171a', '#d3202c', '#8a2f8f'][i]; x2.fillRect(q, Y, 80, 34); x2.fillStyle = '#ffffff'; x2.font = '900 19px "Arial Black",Impact,sans-serif'; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.fillText(H, q + 40, Y + 18, 74); x2.fillStyle = ['#e8b060', '#8fb4c8', '#d61f7c', '#8d959c', '#7fae3a', '#f7b52c'][i]; x2.fillRect(q + 6, Y + 40, 68, 40); x2.fillStyle = '#9a958a'; for (let k = 0; k < 4; k++) x2.fillRect(q + 6, Y + 86 + k * 8, 68 - k % 2 * 14, 3); } uv.paper = [0, 1 - (Y + 120) / 1024, 500 / 1024, 1 - Y / 1024]; }
@@ -54,6 +54,7 @@
       const b = (a, y, o, w, h, d, col, k = 'box', rx = 0, rz = 0, B = D) => { const [x, z] = at(a, o); B.add(k, x, y0 + y, z, w, h, d, col, ry, rx, rz); }, person = (a, o, t, face, y = q.ped ? y0 : .15) => { const [x, z] = at(a, o); G.still.push({ x, z, y, t, h: Math.atan2(nx * face[1] - nz * face[0], -(nz * face[1] + nx * face[0])) }); };
       const pic = (a, y, o, w, h, u, dir) => { const [x, z] = at(a, o); panel(X, x, y0 + y, z, dir[0], dir[1], w, h, u); };
       const st = { x: q.x, y: y0, z: q.z, cry, kind, smoke: 0 }; G.stands.push(st);
+      if (kind === 'emoliente') { const [sx, sz] = at(0, -2.5); G.cups.push(Object.assign(st, { sx, sz, dry: 0 })); }
       if (sign) { // a cart
         const L = kind === 'helado' ? 1.5 : 1.9, steel = { emoliente: '#c9ced2', desayuno: '#c9ced2', jugo: '#f08a1c', raspadilla: '#ffffff', helado: '#ffd02e' }[kind] || awn[0];
         b(0, .72, 0, L, .62, .8, steel, 'box', 0, 0, P); b(0, 1.06, 0, L + .12, .06, .92, '#e4e8ea'); b(0, .72, .41, L - .14, .5, .02, awn[1]); for (const s of [-L / 2 + .3, L / 2 - .3]) for (const o of [-.36, .36]) b(s, .27, o, .54, .54, .08, '#17171a', 'cyl', Math.PI / 2); b(L / 2 + .3, .92, 0, .5, .05, .6, '#3a3f45');
@@ -90,13 +91,16 @@
         person(.85, .3, who, [-.4, -1]); if (rnd() < .45) person(-.95, .8, pick(['kid', 'woman', 'man']), [1, -.3]);
       }
     }
-    initSmoke(scene); return () => { P.build(scene); D.build(G.near || scene, false); X.build(G.near || scene, false, false); };
+    initSmoke(scene); initRings(scene); return () => { P.build(scene); D.build(G.near || scene, false); X.build(G.near || scene, false, false); };
   };
 
   // ---------- steam and smoke over the nearest carts, and what the sellers call out ----------
   let puffs, puffT = 0; const O = new THREE.Object3D(), M = 27, initSmoke = scene => { const c = G.canvas(64, 64), x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(255,255,255,.62)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); puffs = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, color: G.level.night ? '#a89aa8' : '#ffffff' }), M); puffs.frustumCulled = false; puffs.renderOrder = 3; scene.add(puffs); };
+  // a green ring on the road by every emoliente cart: stop inside and the turbo fills up
+  let rings; const GREEN = G.col('#3dff6a'), GREY = G.col('#4a5a50'), initRings = scene => { const g = new THREE.RingGeometry(2.35, 2.9, 40).rotateX(-Math.PI / 2); rings = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ transparent: true, opacity: .9, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -7, polygonOffsetUnits: -9 }), Math.max(1, G.cups.length)); rings.count = G.cups.length; rings.frustumCulled = false; G.cups.forEach((c, i) => rings.setColorAt(i, GREEN)); scene.add(rings); };
   let near = [], lookT = 0, cryT = 0;
   G.stepStreet = (dt, P) => { if (!puffs) return; puffT += dt; if ((lookT -= dt) <= 0) { lookT = .4; near = G.stands.filter(s => s.smoke).map(s => [hyp(s.x - P.x, s.z - P.z), s]).filter(q => q[0] < 90).sort((a, b) => a[0] - b[0]).slice(0, 3).map(q => q[1]); }
     for (let i = 0; i < M; i++) { const s = near[i % 3], j = (i / 3 | 0) / 9, u = (puffT * (s?.smoke === 2 ? .42 : .3) + j + i * .037) % 1; if (!s) O.scale.setScalar(0); else { const k = s.smoke === 2 ? 1.5 : 1; O.position.set(s.at[0] + Math.sin(u * 4 + i) * .12 + u * .35, s.y + 1.45 + u * 1.7 * k, s.at[1] + Math.cos(u * 3 + i * 2) * .12); O.rotation.set(0, -P.h, i); O.scale.setScalar((.18 + u * .9) * k * Math.min(1, (1 - u) * 2.4)); } O.updateMatrix(); puffs.setMatrixAt(i, O.matrix); } puffs.instanceMatrix.needsUpdate = true;
+    G.cups.forEach((c, i) => { if (c.dry > 0) c.dry -= dt; O.position.set(c.sx, G.ground(c.sx, c.sz, 0) + .05, c.sz); O.rotation.set(0, 0, 0); O.scale.setScalar(c.dry > 0 ? .7 : 1 + Math.sin(puffT * 4) * .05); O.updateMatrix(); rings.setMatrixAt(i, O.matrix); rings.setColorAt(i, c.dry > 0 ? GREY : GREEN); }); rings.instanceMatrix.needsUpdate = true; if (rings.instanceColor) rings.instanceColor.needsUpdate = true;
     if ((cryT -= dt) > 0 || P.y < -3) return; const fx = Math.sin(P.h), fz = -Math.cos(P.h); for (const s of G.stands) { const dx = s.x - P.x, dz = s.z - P.z, f = dx * fx + dz * fz; if (f < 5 || f > 17 || Math.abs(dx * -fz + dz * fx) > 9) continue; cryT = rand(7, 11); G.onCry?.(s); break; } };
 }

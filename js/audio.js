@@ -38,6 +38,7 @@
     thud() { hiss(.16, 420, .22); tone(95, .1, 'sine', .18, 0, 50); },
     yelp() { if (Math.random() < .5) tone(500 + Math.random() * 300, .18, 'triangle', .1, 0, 900); },
     toot() { [[0, 740], [.17, 740], [.34, 590]].forEach(([t, f]) => { tone(f, .15, 'square', .05, t); tone(f * 1.5, .15, 'square', .02, t); }); }, // the ice-cream man's little horn
+    gulp() { [0, .13, .26].forEach((t, i) => tone(190 + i * 40, .11, 'sine', .35, t, 330 + i * 70)); [523, 784, 1047].forEach((f, i) => tone(f, .18, 'triangle', .22, .42 + i * .07)); },
     flap() { for (let i = 0; i < 7; i++) hiss(.05, 900 + i * 90, .16 - i * .015, i * .07); },
     blip() { tone(880, .08, 'triangle', .22); },
     pickup() { [523, 659, 784].forEach((f, i) => tone(f, .16, 'triangle', .3, i * .08)); },
