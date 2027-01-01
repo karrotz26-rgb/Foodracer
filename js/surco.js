@@ -24,7 +24,7 @@ G.PLANS.surco = () => {
     zones: [{ at: [-148, -285], kind: 'amistad' }, { at: [-48, -270], kind: 'loma' }, { at: [185, 245], kind: 'mall' }, { at: [196, -262], kind: 'mercado' }],
     // 0: the streets round the market and up the slopes of Morro Solar, built one floor at a time;
     // 1: the middle of the district; 2: Chacarilla and Monterrico, villas behind garden walls
-    wealth: (x, z) => (z < -185 && x > 20) || (x > 165 && z < -40) || (x < -128 && z < 20) ? 0 : z > 150 || (z > 62 && x < 20) ? 2 : 1, grand: [8, 10, 12, 12, 14],
+    wealth: (x, z) => (z < -185 && x > 20) || (x > 165 && z < -40) || (x < -128 && z < 20) ? 0 : z > 150 || (z > 62 && x < 20) ? 2 : 1,
     kicks: [[-203, 255, -1, 0], [-203, 130, -1, 0], [-203, -10, -1, 0], [-203, -160, -1, 0], [-289, -200, 0, -1], [-311, 160, 0, 1], [-289, 60, 0, -1], [0, 0, 0, 0, 'm1', 'v1', .5], [0, 0, 0, 0, 'c3', 'a2', .5], [0, 0, 0, 0, 's2', 's3', .5], [0, 0, 0, 0, 'x', 'v1', .5], [0, 0, 0, 0, 'h1', 'a1', .5]],
     tall: (x, z) => z > 270 ? .7 : x > 215 ? .6 : Math.abs(z + 185) < 45 ? .42 : .1,
     low: [-270, -110, 40, 220], lowName: 'Panamericana Sur', lowOff: 11, prom: [[-285, 'Parque de la Amistad'], [-130], [10], [160], [255]],
