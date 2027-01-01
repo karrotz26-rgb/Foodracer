@@ -100,9 +100,9 @@
     };
     const WHO = { bodega: 'senora', ferreteria: 'man', panaderia: 'cook', barberia: 'man', botica: 'woman', bazar: 'senora', fruteria: 'senora', llanteria: 'man', cerrajeria: 'man', sastreria: 'senora', celulares: 'man', minimarket: 'woman' };
     // little shops keep to little buildings, unless the district is nearly all towers
-    const top = G.level.id === 'lima' ? 15 : 10.5, shops = take(nShop, 17, l => l.w > 9 && (!l.tower || rnd() < .45)), sites = take(nSite, 70, l => !l.tower && l.h < top + 2 && !(G.level.id === 'barranco' && l.f.h > 8 && l.f.h < 10) && l.w > 9.5 && clear(l, G.homes, 9)), roofs = take(nRoof, 13, l => !l.tower && l.h < top), cranes = take(nCrane, 95, l => l.tower && l.h < 48);
+    const top = G.level.id === 'lima' ? 15 : 10.5, shops = take(nShop, 17, l => (l.w > 9 || l.poor) && (!l.tower || rnd() < .45)), sites = take(nSite, 70, l => !l.tower && !l.poor && l.h < top + 2 && !(G.level.id === 'barranco' && l.f.h > 8 && l.f.h < 10) && l.w > 9.5 && clear(l, G.homes, 9)), roofs = take(nRoof, 13, l => !l.tower && !l.poor && l.h < top), cranes = take(nCrane, 95, l => l.tower && l.h < 48);
     // roofs over shops: many a bodega has a floor half built above it
-    if (nRoof > 20) for (const l of shops) if (!l.tower && l.h < top && rnd() < .3) roofs.push(l);
+    if (nRoof > 20) for (const l of shops) if (!l.tower && !l.poor && l.h < top && rnd() < .3) roofs.push(l);
     shops.forEach((l, i) => { const k = kinds[i % kinds.length], L = local(l), w = Math.min(l.w * .86, 9.6), c = KIND[k], n = KEYS.indexOf(k), own = signs.map((s, q) => [s, q]).filter(([s]) => s[1] === k), q = own[Math.floor(i / kinds.length + i) % own.length][1], aw = c[0] === '#ffffff' ? '#12835a' : c[0]; l.kind = k;
       L.box(P, 0, 1.55, .12, w + .5, 3.1, .34, '#e9e2d4'); L.box(P, 0, 3.66, .2, w + .4, 1.3, .5, aw);
       X.gain = night ? 1.55 : 1.08; L.pic(0, .2, .31, w, 2.72, u(n % 4 * 512, (n >> 2) * 256, 512, 256)); L.pic(0, 3.17, .47, w + .2, 1.1, u(q % 4 * 512, 768 + (q >> 2) * 128, 512, 128)); X.gain = 1;

@@ -236,7 +236,7 @@
       for (let s = i0 + 2; s < i1 - 4; s += 7) paint(s, 0, 3.2, .18, '#f0c43c');
       if (!e.low) for (const s of [i0 - 3, i1]) for (let o = -e.w / 2 + 1; o < e.w / 2 - .5; o += 1.3) paint(s, o + .3, 2.8, .6, '#e9e4da');
       // poles with cables, on one side
-      const o = e.w / 2 + .5; if (!e.low) { let prev; for (let s = i0 + 3; s < i1; s += 26) { const x = A.x + (v ? o : e.dx * s), z = A.z + (v ? e.dz * s : -o); P.add('cyl', x, 4, z, .26, 8, .26, '#8d8a84'); P.add('box', x, 7.5, z, v ? 1.6 : .12, .12, v ? .12 : 1.6, '#6e5a48'); if ((s | 0) % 3 === 0) P.add('cyl', x + .3, 6.2, z, .6, 1, .6, '#a9aaa5'); G.solid(x - .15, x + .15, z - .15, z + .15, -1, 8); posts.push([x, z]); if (prev) wires.push([prev, [x, z], v]); prev = [x, z]; } }
+      const o = e.w / 2 + .5; if (!e.low) { let prev; for (let s = i0 + 3; s < i1; s += 26) { const x = A.x + (v ? o : e.dx * s), z = A.z + (v ? e.dz * s : -o); P.add('cyl', x, 4, z, .26, 8, .26, '#8d8a84'); P.add('box', x, 7.5, z, v ? 1.6 : .12, .12, v ? .12 : 1.6, '#6e5a48'); if ((s | 0) % 3 === 0) P.add('cyl', x + .3, 6.2, z, .6, 1, .6, '#a9aaa5'); G.solid(x - .15, x + .15, z - .15, z + .15, -1, 8); posts.push([x, z]); G.fork(() => G.postGear(P, P, x, z, v ? 0 : Math.PI / 2, posts.length)); if (prev) wires.push([prev, [x, z], v]); prev = [x, z]; } }
       const sx = A.x + (v ? -e.w / 2 - .6 : A.w / 2 + 1), sz = A.z + (v ? A.w / 2 + 1 : -e.w / 2 - .6); if (!e.low) { P.add('cyl', sx, 1.5, sz, .08, 3, .08, '#777'); for (const q of [-1, 1]) panel(S, sx + (v ? 0 : q * .05), 2.7, sz + (v ? q * .05 : 0), v ? 0 : q, v ? q : 0, 2.2, .55, nameUV(e.n)); }
     }
     for (const q of [-1, 1]) { panel(S, BR.x + 5, 2.2, 20.6 + q * .05, 0, q, 3.4, .85, nameUV('Puente de los Suspiros')); panel(S, -28 + q * .05, 2.4, 24, q, 0, 3.2, .8, nameUV('Bajada de Baños')); } P.add('cyl', -28.1, 1.2, 24, .1, 2.4, .1, '#555');
@@ -248,6 +248,8 @@
         for (let i = 0; i < 10; i++) { const t0 = i / 10 - .499, t1 = t0 + .099, a0 = gy(t0), a1 = gy(t1), run = k.len * .1, t = t0 + .05; P.add('box', k.x + k.dx * t * k.len, (a0 + a1) / 2 - .05, k.z + k.dz * t * k.len, k.w, .12, Math.hypot(run, a1 - a0) + .04, i % 2 ? '#f7b52c' : '#e0336c', -a, Math.atan2(a1 - a0, run)); for (const s of [-1, 1]) P.add('box', k.x + k.dx * t * k.len - k.dz * s * (k.w / 2 - .1), (a0 + a1) / 2 - .7, k.z + k.dz * t * k.len + k.dx * s * (k.w / 2 - .1), .1, 1.2, run, '#6b4226', -a); }
       } }
 
+    G.fork(() => { const C = new G.Cables(), ends = new Map(), key = p => p.map(Math.round).join(); for (const [a, b, v] of wires) { const o = v ? [1, 0] : [0, 1]; for (let i = 0; i < 4; i++) C.bundle([a[0] - o[0] * .16, 6.5 - i * .34, a[1] - o[1] * .16], [b[0] - o[0] * .16, 6.5 - i * .34, b[1] - o[1] * .16], rand(.35, 1.05), rand(.07, .17)); for (const [p, q] of [[a, b], [b, a]]) { const k = key(p), e = ends.get(k); e ? e.n++ : ends.set(k, { p, q, n: 1 }); } }
+      const E = [...ends.values()].filter(e => e.n === 1), done = new Set(); for (const e of E) { let best = null, d = 44; for (const f of E) { const l = Math.hypot(e.p[0] - f.p[0], e.p[1] - f.p[1]); if (f !== e && key(f.q) !== key(e.p) && l > 3 && l < d) { d = l; best = f; } } if (!best) continue; const k = [key(e.p), key(best.p)].sort().join('|'); if (done.has(k)) continue; done.add(k); C.span(e.p, best.p, [0, 0], [0, 0], 3); } C.build(scene); });
     { const pts = []; for (const [a, b, v] of wires) for (let c = 0; c < 4; c++) { const o = (c - 1.5) * .45, sag = rand(.5, 1.4); let q; for (let i = 0; i <= 6; i++) { const t = i / 6, p = [G.lerp(a[0], b[0], t) + (v ? o : 0), 7.6 - sag * 4 * t * (1 - t) - (c === 3 ? .7 : 0), G.lerp(a[1], b[1], t) + (v ? 0 : o)]; if (q) pts.push(...q, ...p); q = p; } }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); scene.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: G.col('#26222a') }))); }
 
@@ -277,7 +279,7 @@
       for (let k = 0; k < 8; k++) { const o = (k - 3.5) * W / 8; P.add('box', l.x + a * 1 + (a ? 0 : o), 3.1, l.z + b * 1 + (a ? o : 0), a ? 1.9 : W / 8, .08, a ? W / 8 : 1.9, k % 2 ? '#fff3d0' : f[2], 0, b * .3, -a * .3); }
       for (const o of [-W * .36, W * .36]) { const x = l.x + a * 1.5 + (a ? 0 : o), z = l.z + b * 1.5 + (a ? o : 0); P.add('cyl', x, .85, z, .9, .08, .9, '#fff3d0'); P.add('cyl', x, .5, z, .1, .7, .1, '#444'); P.add('box', x + b * .8, .55, z + a * .8, .4, .5, .4, f[2]); }
     }
-    let guard = 0; while (G.homes.length < 38 && guard++ < 4000) { const s = pick(spots); if (far(s, G.shops, 26) && far(s, G.homes, 20)) G.homes.push(s); }
+    G.spreadHomes(spots.filter(s => far(s, G.shops, 26)), 48);
     for (const z of [-280, -200, -100, -20, 110, 210, 265]) { const n = G.nearest(BEACH, z, LOW); G.homes.push({ x: BEACH - 4.4, z, px: BEACH - 9, pz: z, e: n.e, s: n.s, y: LOW, where: 'playa Costa Verde' }); }
     { const n = G.nearest(0, -18); G.homes.push({ x: -5, z: -18, px: -9, pz: -18, e: n.e, s: n.s, y: 0, where: 'Parque Municipal' }); }
 

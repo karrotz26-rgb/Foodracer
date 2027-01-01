@@ -22,6 +22,9 @@ G.PLANS.surco = () => {
     nodes, edges, ring: { ...RING, order: ['rn', 'rb', 'rs'].reverse(), w: 13, n: 'Óvalo Higuereta', plain: true }, ramps: [-345, 318], coast: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5'], start: ['c4', 'c3', .25], river: true, dry: true,
     cells: { body: [0, 1, 2, 3], base: [4, 5, 6, 7], house: [8, 9, 10, 11, 12, 13, 14, 15] },
     zones: [{ at: [-148, -285], kind: 'amistad' }, { at: [-48, -270], kind: 'loma' }, { at: [185, 245], kind: 'mall' }, { at: [196, -262], kind: 'mercado' }],
+    // 0: the streets round the market and up the slopes of Morro Solar, built one floor at a time;
+    // 1: the middle of the district; 2: Chacarilla and Monterrico, villas behind garden walls
+    wealth: (x, z) => (z < -185 && x > 20) || (x > 165 && z < -40) || (x < -128 && z < 20) ? 0 : z > 150 || (z > 62 && x < 20) ? 2 : 1, grand: [8, 10, 12, 12, 14],
     kicks: [[-203, 255, -1, 0], [-203, 130, -1, 0], [-203, -10, -1, 0], [-203, -160, -1, 0], [-289, -200, 0, -1], [-311, 160, 0, 1], [-289, 60, 0, -1], [0, 0, 0, 0, 'm1', 'v1', .5], [0, 0, 0, 0, 'c3', 'a2', .5], [0, 0, 0, 0, 's2', 's3', .5], [0, 0, 0, 0, 'x', 'v1', .5], [0, 0, 0, 0, 'h1', 'a1', .5]],
     tall: (x, z) => z > 270 ? .7 : x > 215 ? .6 : Math.abs(z + 185) < 45 ? .42 : .1,
     low: [-270, -110, 40, 220], lowName: 'Panamericana Sur', lowOff: 11, prom: [[-285, 'Parque de la Amistad'], [-130], [10], [160], [255]],
@@ -78,7 +81,7 @@ G.buildSurco = c => {
   G.buildMercado(c);
 
   // watchmen's booths with barriers, a Surco habit
-  let n = 0; for (const l of lots) { if (n > 16 || rnd() > .06 || l.tower || G.shops.some(s => hyp(s.lot.x - l.x, s.lot.z - l.z) < 14) || G.homes.some(s => hyp(s.px - l.x, s.pz - l.z) < 7)) continue; n++; const x = l.x + l.nx * 1.2, z = l.z + l.nz * 1.2, h = -Math.atan2(l.nx, -l.nz); P.add('box', x, 1.35, z, 1.3, 2.4, 1.3, '#e9e6dc', h); P.add('box', x, 1.7, z, 1.36, .8, 1.36, '#2b3f4a', h); P.add('box', x, 2.65, z, 1.8, .16, 1.8, '#2f6b4a', h); G.solidSeg(x, z, x, z, .8, -1, 3); G.placePerson(D, x + l.nz * 1.5, .15, z - l.nx * 1.5, Math.atan2(l.nx, -l.nz), 'man'); }
+  let n = 0; for (const l of lots) { if (n > 16 || rnd() > (l.rich ? .2 : .05) || l.tower || l.poor || G.shops.some(s => hyp(s.lot.x - l.x, s.lot.z - l.z) < 14) || G.homes.some(s => hyp(s.px - l.x, s.pz - l.z) < 7)) continue; n++; const x = l.x + l.nx * 1.2, z = l.z + l.nz * 1.2, h = -Math.atan2(l.nx, -l.nz); P.add('box', x, 1.35, z, 1.3, 2.4, 1.3, '#e9e6dc', h); P.add('box', x, 1.7, z, 1.36, .8, 1.36, '#2b3f4a', h); P.add('box', x, 2.65, z, 1.8, .16, 1.8, '#2f6b4a', h); G.solidSeg(x, z, x, z, .8, -1, 3); G.placePerson(D, x + l.nz * 1.5, .15, z - l.nx * 1.5, Math.atan2(l.nx, -l.nz), 'man'); }
 };
 
 // A sunken expressway along the left edge, shared by Surco and San Isidro.
