@@ -92,6 +92,7 @@ window.G = {};
       if (this.material && (kind === 'orb' || kind === 'cap')) kind += 'L';
       const g = G.prim[kind], c = this.bin(x, z), col = amber(G.col(hex), gl, COOL.has(hex));
       M.compose(V.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz, 'YXZ')), S.set(w, h, d)); N3.getNormalMatrix(M);
+      if (G.leaves && this.material && this.size && tint.has(kind)) { G.leaves.take(this.size === 60, kind, hex, col, x, y, z, w, h, d, M); return; } // see flora.js
       const p = g.attributes.position, n = g.attributes.normal, lf = tint.has(kind), sl = this.auto ? (hex === '#ffffff' ? 1 : 0) : this.slot || 0, lb = this.limb || 0, ix = g.index, m = ix ? ix.count : p.count, base = c.v;
       this.room(c, p.count, m); for (let i = 0; i < m; i++) c.i.a[c.i.n++] = base + (ix ? ix.getX(i) : i);
       for (let i = 0; i < p.count; i++) {
