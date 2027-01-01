@@ -131,14 +131,14 @@
     face(CLIFF, 22, RAV.x0, 22, 0, 0, LOW, 0, STONE, .3); face(RAV.x0, 38, CLIFF, 38, 0, 0, 0, LOW, STONE, .3);
 
     // ---------- buildings ----------
-    let lastF = -1;
+    let lastF = -1; const fronts = new Map(), drawn = f => fronts.get(f) || fronts.set(f, new G.Builder(f.art, 0)).get(f);
     const lot = (x, z, w, dep, nx, nz, corner, tall = 1) => { // x,z = middle of the front
       let i; do i = Math.floor(rnd() * 16); while (i === lastF || (G.facades[i].mural && rnd() < .55)); lastF = i;
       const f = G.facades[i], h = f.h * rand(.94, 1.1) * tall, cx = x - nx * dep / 2, cz = z - nz * dep / 2;
       const bw = nx ? dep : w, bd = nx ? w : dep;
       P.add('box', cx, h / 2, cz, bw - .1, h, bd - .1, f.side);
-      const tint = pick(['#ffffff', '#fff2e4', '#f2f2ea', '#ffe9dc']), [B, uv] = f.mural ? [M, G.muralUV(mural++)] : [F, f.uv]; panel(B, x, .1, z, nx, nz, w - .08, h, uv, f.mural ? '#ffffff' : tint);
-      if (corner) { const sx = nz ? corner : 0, sz = nx ? corner : 0; panel(B, sx ? x + sx * w / 2 : cx, .1, sz ? z + sz * w / 2 : cz, sx, sz, dep - .08, h, f.mural ? G.muralUV(mural++) : f.uv); }
+      const tint = pick(['#ffffff', '#fff2e4', '#f2f2ea', '#ffe9dc']), [B, uv] = f.mural ? [M, G.muralUV(mural++)] : f.art ? [drawn(f), [0, 0, 1, 1]] : [F, f.uv]; panel(B, x, .1, z, nx, nz, w - .08, h, uv, f.mural ? '#ffffff' : tint);
+      if (corner) { const sx = nz ? corner : 0, sz = nx ? corner : 0; panel(B, sx ? x + sx * w / 2 : cx, .1, sz ? z + sz * w / 2 : cz, sx, sz, dep - .08, h, f.mural ? G.muralUV(mural++) : uv); }
       P.add('box', x + nx * .18, h + .1, z + nz * .18, nx ? .7 : w, .35, nx ? w : .7, f.trim);
       if (f.h > 8 && f.h < 10) { // balcony
         const y = h * .47, bx = x + nx * .6, bz = z + nz * .6, W = Math.min(w * .5, 5.5);
@@ -297,7 +297,7 @@
     let trades; G.fork(() => { trades = G.trades({ lots, panel, scene }); });
     let street; G.fork(() => { street = G.street({ edges, nodes, panel, scene }); });
     G.fork(() => G.decorate({ P, K, S, lots, blocks, panel, far, scene }));
-    trades(); street(); P.build(scene); M.build(scene, false); F.build(scene, false); L.build(scene, false); K.build(scene, false); S.build(scene, false, false);
+    trades(); street(); P.build(scene); M.build(scene, false); F.build(scene, false); for (const B of fronts.values()) B.build(scene, false); L.build(scene, false); K.build(scene, false); S.build(scene, false, false);
     G.signTex.needsUpdate = true;
   };
 

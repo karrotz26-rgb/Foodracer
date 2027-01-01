@@ -22,6 +22,8 @@ window.G = {};
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
   // run fn on its own random stream, so extra detail never moves the map around
+  // pictures in skins/ carry a fingerprint of the whole folder (see tools/stamp.py)
+  G.art = document.documentElement.dataset.art; G.skin = path => path + (G.art ? '?v=' + G.art : '');
   let seed2 = 77; G.fork = fn => { const s = seed; seed = seed2; fn(); seed2 = seed; seed = s; };
   G.rand = (a, b) => a + G.rnd() * (b - a);
   G.pick = a => a[Math.floor(G.rnd() * a.length)];

@@ -72,7 +72,7 @@
     const X = new G.Builder(new THREE.MeshLambertMaterial({ vertexColors: true, map: paint(signs) })), P = new G.Builder(new THREE.MeshLambertMaterial({ vertexColors: true })), D = new G.Builder(new THREE.MeshLambertMaterial({ vertexColors: true }), 60);
     X.cool = true; if (night) P.gain = 1.25;
     const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), clear = (l, a, r) => a.every(q => d2(l, q) > r), used = [];
-    const pool = lots.filter(l => !l.f.mural && l.w > 8 && clear(l, G.shops, 13)); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const pool = lots.filter(l => !l.f.mural && !l.f.art && l.w > 8 && clear(l, G.shops, 13)); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     const take = (n, gap, ok) => { const o = []; for (const l of pool) { if (o.length >= n) break; if (!l.trade && ok(l) && clear(l, o, gap)) { l.trade = true; o.push(l); } } return o; };
     // work in the building's own terms: s along the front, y up, o out towards the street
     const local = l => { const a = l.nx, b = l.nz, ry = -Math.atan2(a, -b), at = (s, o) => [l.x + b * s + a * o, l.z - a * s + b * o]; return { a, b, ry, at,

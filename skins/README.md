@@ -7,6 +7,10 @@ Drop images here and push. Use JPG or PNG.
 
 When there is a start image, the game hides its own title, so put the title in your picture.
 
+## Buildings
+
+`buildings/<district>-<number>.webp`: a house front seen perfectly straight on, filling the picture from edge to edge, 2048 wide. For now Barranco uses `barranco-0` to `barranco-3`, its one-storey casonas (about 5:2), with the door in the middle and a window on each side. `python3 tools/front.py picture.jpg barranco-1` prepares a picture, and can repaint the walls to make more houses out of one drawing.
+
 ## Dishes
 
 `dishes/<name>.png`, square with a transparent background, 640 x 640. The name is the dish in lower case without accents, for example `dishes/ceviche-mixto.png` or `dishes/causa-limena.png`. Dishes without a picture keep the painted one.

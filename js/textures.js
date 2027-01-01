@@ -166,6 +166,12 @@
     return { h, side, trim, slabs, cajon, twin, mural: G.level.id === 'barranco' && i > 12, uv: [x / 2048 + e, 1 - (y + 512) / 2048 + e, (x + 512) / 2048 - e, 1 - y / 2048 - e] };
   });
   G.facadeTex = tex(day); G.facadeLit = tex(lit);
+  // House fronts drawn as pictures: skins/buildings/<district>-<number>.webp takes the place of that
+  // painted front. Until the picture arrives, or without it, the painted one is shown.
+  ({ barranco: [0, 1, 2, 3] }[G.level.id] || []).forEach(i => {
+    const f = G.facades[i], c = cv(512, 512); c.getContext('2d').drawImage(day, i % 4 * 512, (i >> 2) * 512, 512, 512, 0, 0, 512, 512); f.art = new THREE.MeshLambertMaterial({ vertexColors: true, map: tex(c) }); if (location.protocol === 'file:') return;
+    const get = n => { const m = new Image(); m.onload = () => { const t = new THREE.Texture(m), old = f.art.map; t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; t.needsUpdate = true; f.art.map = t; old.dispose(); }; m.onerror = () => { if (n < 4) setTimeout(() => get(n + 1), 1500 * 2 ** n); }; m.src = G.skin(`skins/buildings/${G.level.id}-${i}.webp`) + (n && G.art ? '&try=' + n : ''); }; get(0);
+  });
 
   // ---------- asphalt / plaster grain, tinted by vertex colour ----------
   {
