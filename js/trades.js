@@ -21,7 +21,7 @@
   // how much of each, by district: shops, unfinished roofs, building sites, cranes; then which shops, commonest first
   const MIX = {
     barranco: [70, 42, 9, 0, 'bodega bodega ferreteria panaderia barberia bazar fruteria minimarket cerrajeria sastreria botica'],
-    miraflores: [46, 10, 7, 5, 'minimarket botica panaderia barberia bodega celulares bazar fruteria cerrajeria ferreteria'],
+    miraflores: [28, 6, 7, 5, 'minimarket botica panaderia barberia bodega celulares bazar fruteria cerrajeria ferreteria'],
     lima: [60, 26, 9, 3, 'ferreteria bodega celulares sastreria bazar botica cerrajeria barberia panaderia ferreteria minimarket'],
     surco: [80, 62, 12, 3, 'bodega ferreteria llanteria bodega fruteria panaderia ferreteria botica barberia minimarket celulares'],
     sanisidro: [16, 4, 6, 8, 'panaderia botica minimarket barberia sastreria fruteria bodega']
@@ -100,7 +100,7 @@
     };
     const WHO = { bodega: 'senora', ferreteria: 'man', panaderia: 'cook', barberia: 'man', botica: 'woman', bazar: 'senora', fruteria: 'senora', llanteria: 'man', cerrajeria: 'man', sastreria: 'senora', celulares: 'man', minimarket: 'woman' };
     // little shops keep to little buildings, unless the district is nearly all towers
-    const top = G.level.id === 'lima' ? 15 : 10.5, plain = l => !['casona', 'corner', 'casa', 'uno', 'arcos', 'tiendas', 'torre', 'boutiques', 'tudor', 'clasica', 'moderna'].includes(l.f.type), shops = take(nShop, 17, l => (plain(l) || l.f.type === 'casa') && l.f.type !== 'tres' && (l.w > 9 || l.poor) && (!l.tower || rnd() < .45)), sites = take(nSite, 70, l => !l.tower && !l.poor && l.h < top + 2 && !(G.level.id === 'barranco' && l.f.h > 8 && l.f.h < 10) && l.w > 9.5 && clear(l, G.homes, 9)), roofs = take(nRoof, 13, l => plain(l) && !l.tower && !l.poor && l.h < top), cranes = take(nCrane, 95, l => l.tower && l.h < 48);
+    const top = G.level.id === 'lima' ? 15 : 10.5, plain = l => !['casona', 'corner', 'casa', 'uno', 'arcos', 'tiendas', 'torre', 'boutiques', 'tudor', 'clasica', 'moderna', 'cafe', 'playa'].includes(l.f.type), shops = take(nShop, 17, l => (plain(l) || l.f.type === 'casa') && l.f.type !== 'tres' && (l.w > 9 || l.poor) && (!l.tower || rnd() < .45)), sites = take(nSite, 70, l => !l.tower && !l.poor && l.h < top + 2 && !(G.level.id === 'barranco' && l.f.h > 8 && l.f.h < 10) && l.w > 9.5 && clear(l, G.homes, 9)), roofs = take(nRoof, 13, l => plain(l) && !l.tower && !l.poor && l.h < top), cranes = take(nCrane, 95, l => l.tower && l.h < 48);
     // roofs over shops: many a bodega has a floor half built above it
     if (nRoof > 20) for (const l of shops) if (!l.tower && !l.poor && l.h < top && rnd() < .3) roofs.push(l);
     shops.forEach((l, i) => { const k = kinds[i % kinds.length], L = local(l), w = Math.min(l.w * .86, 9.6), c = KIND[k], n = KEYS.indexOf(k), own = signs.map((s, q) => [s, q]).filter(([s]) => s[1] === k), q = own[Math.floor(i / kinds.length + i) % own.length][1], aw = c[0] === '#ffffff' ? '#12835a' : c[0]; l.kind = k;
