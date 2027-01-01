@@ -193,24 +193,20 @@
     P.add('box', 0, 0, -338.5, 430, .3, 3, PAVE); P.add('box', 0, 0, 308.5, 430, .3, 3, PAVE); P.add('box', 203.5, 0, -10, 3, .3, 640, PAVE);
 
     // ---------- church on the park's north-west corner ----------
-    { const x = -73, z = -42; P.add('box', x - 11, 5.5, z, 22, 11, 18, '#e9c98a'); P.add('box', x - 11, 11.1, z, 22.4, .4, 18.6, '#b8432f'); P.add('box', x + .3, 6, z, 1, 12, 11, '#f7ecd4'); P.add('pyr', x, 13.2, z, 2, 2.6, 11, '#f7ecd4');
-      for (const s of [-1, 1]) { P.add('box', x - 1, 8, z + s * 7.1, 5, 16, 4.8, '#f0d49a'); P.add('box', x - 1, 16.2, z + s * 7.1, 5.6, .5, 5.4, '#f7ecd4'); P.add('box', x - 1, 18, z + s * 7.1, 3.6, 3.4, 3.6, '#f0d49a'); P.add('box', x + .85, 18, z + s * 7.1, .1, 2.2, 1.6, '#3a2a22'); P.add('dome', x - 1, 19.7, z + s * 7.1, 4, 4, 4, '#b8432f'); P.add('box', x - 1, 22.4, z + s * 7.1, .15, 1.6, .15, '#fff'); P.add('box', x - 1, 22.6, z + s * 7.1, .15, .15, .9, '#fff'); }
-      P.add('box', x + .85, 2.4, z, .2, 4.8, 3, '#5a2f1c'); P.add('cyl', x + .8, 8.3, z, 2.8, .3, 2.8, '#2f5f8e', 0, 0, Math.PI / 2); G.solid(-95, -71.5, -51.8, -32.2); }
+G.fork(() => G.barrancoLandmarks({ P, S, panel, scene, BR })); // drawn in monumentos.js
+    G.solid(-95, -71.5, -51.8, -32.2);
     // La Ermita, the little chapel at the end of the bridge
-    { const x = -121, z = 40.4; P.add('box', x, 5, z + 5, 10, 10, 10, '#e6b54e'); P.add('box', x, 5.4, z, 10.4, 10.8, .8, '#f0c766'); P.add('pyr', x, 12, z, 10.4, 2.6, .8, '#f0c766'); for (const s of [-1, 1]) { P.add('box', x + s * 4.3, 6.4, z, 1.9, 12.8, 1.3, '#fbeedd'); P.add('pyr', x + s * 4.3, 13.6, z, 1.9, 1.8, 1.3, '#a8432b'); } P.add('box', x, 2, z - .45, 2.6, 4, .1, '#5a2f1c'); P.add('cyl', x, 7.4, z - .42, 2, .1, 2, '#2b4657', 0, Math.PI / 2); P.add('box', x, 14.2, z, .16, 2, .16, '#fff'); P.add('box', x, 14.6, z, 1, .16, .16, '#fff'); G.solid(x - 5.3, x + 5.3, z - .5, z + 10); }
+    { const x = -121, z = 40.4; G.solid(x - 5.3, x + 5.3, z - .5, z + 10); }
 
     // ---------- Parque Municipal ----------
     for (const [a, b, c, e] of [[-94, -66, 5, 17], [-54, -12, 2, 17], [-54, -12, -51, -30]]) { P.add('box', (a + b) / 2, .2, (c + e) / 2, b - a, .3, e - c, '#6d9444'); for (let k = 0; k < 14; k++) P.add('ball', rand(a + 1, b - 1), .5, rand(c + 1, e - 1), .9, .7, .9, pick(['#d61f7c', '#f7b52c', '#c8243c', '#4b7a35'])); }
     for (const [x, z] of [[-88, 10], [-72, 8], [-48, 8], [-30, 12], [-18, 8], [-46, -44], [-30, -40], [-18, -46], [-60, -50]]) rnd() < .5 ? palm(x, z, rand(8, 12)) : tree(x, z, 1.3);
-    P.add('cyl', -52, .5, -14, 9, .8, 9, '#e9dcc2'); P.add('cyl', -52, .85, -14, 8, .2, 8, '#4fb0c0'); P.add('cyl', -52, 1.8, -14, .8, 2.6, .8, '#e9dcc2'); P.add('cyl', -52, 3, -14, 3, .3, 3, '#e9dcc2'); P.add('ball', -52, 3.8, -14, .8, 1.4, .8, '#e9dcc2'); G.solid(-56, -48, -18, -10);
-    { const x = -86, z = -11; P.add('box', x, 4, z, 14, 8, 26, '#c9412f'); for (const y of [.5, 4.1, 8]) P.add('box', x, y, z, 14.6, .5, 26.6, '#fbeedd'); // library with clock tower
-      for (let k = -4; k <= 4; k++) if (k) for (const y of [2.3, 6]) { P.add('box', x + 7.05, y, z + k * 2.9, .2, 2.4, 1.4, '#fbeedd'); P.add('box', x + 7.12, y, z + k * 2.9, .2, 2, 1, '#2b4657'); }
-      P.add('box', x + 5, 8, z, 5, 16, 5, '#d64a36'); P.add('box', x + 5, 16, z, 5.8, .6, 5.8, '#fbeedd'); P.add('cyl', x + 7.6, 13, z, 3, .2, 3, '#fffbe8', 0, 0, Math.PI / 2); P.add('box', x + 7.75, 13.5, z, .1, 1.1, .15, '#222'); P.add('box', x + 7.75, 13, z + .4, .1, .15, .9, '#222'); P.add('pyr', x + 5, 18.2, z, 5, 4, 5, '#40564f'); P.add('box', x + 7.6, 1.8, z, .3, 3.6, 2.4, '#4b2a1f'); G.solid(-93.5, -78, -24.5, 2.5); }
+    G.solid(-56, -48, -18, -10);
+    G.solid(-93.5, -78, -24.5, 2.5); // library
     for (const x of [-62, -58, -20]) for (const z of [-36, -4]) { P.add('box', x, .6, z, 2, .12, .6, '#7a5236'); P.add('box', x, 1, z + .28, 2, .5, .08, '#7a5236'); lamp(x + 2, z); }
 
     // ---------- Puente de los Suspiros ----------
-    for (let i = 0; i < 26; i++) { const z = 21.6 + (i + .5) * .646; P.add('box', BR.x, G.ground(BR.x, clamp(z, 22.01, 37.99), 0) - .12, z, BR.w, .2, .6, i % 2 ? '#8a5a34' : '#7a4d2b'); }
-    for (const s of [-1, 1]) { const x = BR.x + s * BR.w / 2; for (let i = 0; i <= 10; i++) { const z = 22 + i * 1.6, y = .55 * Math.cos((z - 30) / 16 * Math.PI); P.add('box', x, y + .7, z, .14, 1.3, .14, '#5a3820'); if (i < 10) { P.add('box', x, y + 1.3, z + .8, .16, .12, 1.65, '#6b4226'); P.add('box', x, y + .7, z + .8, .06, .08, 1.9, '#6b4226', 0, .6); P.add('box', x, y + .7, z + .8, .06, .08, 1.9, '#6b4226', 0, -.6); } } P.add('box', x - s * .5, -.8, 30, .4, .7, 16, '#5a3820'); G.solid(x - .1, x + .1, 22, 38, -1, 1.6); lamp(x + s * .6, 20.8); lamp(x + s * .6, 39.2); }
+    for (const s of [-1, 1]) { const x = BR.x + s * BR.w / 2; G.solid(x - .1, x + .1, 22, 38, -1, 1.6); lamp(x + s * .6, 20.8); lamp(x + s * .6, 39.2); }
     for (const z of [22.2, 37.8]) { wall(CLIFF, BR.x - 3.2, z, z); wall(BR.x + 3.2, RAV.x0, z, z); }
     for (let i = 0; i < 46; i++) { const x = rand(CLIFF + 4, -46), s = rnd() < .5 ? 22.4 : 37.6, top = G.ground(x, 30, -20); if (Math.abs(x - BR.x) < 4) continue; const over = [[-88, 1, 8.4], [-124, 0, 11], [-142, 1, 12.5], [-160, 0, 14], [-180, 1, 15], [-197, 0, 15.5]].some(m => (s < 30) === !!m[1] && Math.abs(x - m[0]) < m[2] / 2 + 1.6), put = over ? () => {} : (...a) => P.add(...a); /* keep the murals clear */ for (let k = 0; k < 4; k++) put('ball', x + rand(-1.2, 1.2), rand(top + 1, -.2), s, rand(1, 2), rand(1, 1.8), .9, pick(['#4b7a35', '#5c8a3c', '#d61f7c', '#e23a92'])); }
     // big murals on the walls of the Bajada, clear of the bushes and the bridge
