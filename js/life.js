@@ -62,10 +62,12 @@
       G.RIDERCOL.forEach((c, i) => m.setColorAt(i, col(c))); W.friend = (i, p) => { if (p) { m.visible = true; lm.visible = logo; D.position.set(p[0], p[1], p[2]); D.rotation.set(0, -p[3], -p[4] * .5, 'YXZ'); D.scale.setScalar(1.12); } else D.scale.setScalar(0); D.updateMatrix(); m.setMatrixAt(i, D.matrix); lm.setMatrixAt(i, D.matrix); m.instanceMatrix.needsUpdate = lm.instanceMatrix.needsUpdate = true; }; for (let i = 0; i < 4; i++) W.friend(i, null); m.visible = false; }
     for (const w of G.walks) if (w.path) { w.len = 0; w.seg = w.path.map((a, i) => { const b = w.path[(i + 1) % w.path.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), s = w.len; w.len += l; return { a, dx: (b[0] - a[0]) / l, dz: (b[1] - a[1]) / l, l, s }; }); }
     G.crowd.init(scene); G.initSky(scene);
-    for (let i = 0; i < 470; i++) { const w = i < 60 ? pick(G.walks.filter(w => w.beach || (w.x1 ?? w.path[0][0]) < -190)) : pick(G.walks), dog = i % 13 === 5, L = w.path ? w.len : 2 * (w.x1 - w.x0 + w.z1 - w.z0), t = dog ? 'dog' : (w.x1 ?? w.path[0][0]) < -190 && rnd() < .28 ? 'surfer' : pick(['man', 'man', 'woman', 'woman', 'woman', 'kid', 'senora']); W.peds.push({ t, w, look: dog ? { top: '#ffffff', skin: '#ffffff', low: '#ffffff', hair: '#ffffff' } : G.palette(), s: rnd() * L, v: rand(.8, 1.5) * (rnd() < .5 ? 1 : -1), k: dog ? rand(.85, 1.15) : t === 'kid' ? rand(.72, .85) : rand(.93, 1.06), hop: 0, ox: 0, oz: 0 }); }
+    // who is out walking: suits in San Isidro, families in Surco, a bit of everyone elsewhere
+    const CROWD = ['man', 'joven', 'joven', 'hincha', 'abuelo', 'woman', 'woman', 'chica', 'chica', 'senora', 'mama', 'kid', 'nina', 'obrero', 'deportista', ...({ sanisidro: ['oficina', 'oficina', 'oficina', 'ejecutiva', 'ejecutiva', 'ejecutiva', 'deportista'], miraflores: ['deportista', 'deportista', 'oficina', 'ejecutiva', 'chica'], lima: ['oficina', 'man', 'senora', 'mama', 'ejecutiva'], surco: ['kid', 'nina', 'senora', 'mama', 'man'] }[G.level.id] || ['hincha', 'joven', 'chica', 'abuelo'])];
+    for (let i = 0; i < 470; i++) { const w = i < 60 ? pick(G.walks.filter(w => w.beach || (w.x1 ?? w.path[0][0]) < -190)) : pick(G.walks), dog = i % 13 === 5, L = w.path ? w.len : 2 * (w.x1 - w.x0 + w.z1 - w.z0), t = dog ? 'dog' : (w.x1 ?? w.path[0][0]) < -190 && rnd() < .28 ? 'surfer' : pick(CROWD); W.peds.push({ t, w, look: dog ? { top: '#ffffff', skin: '#ffffff', low: '#ffffff', hair: '#ffffff' } : G.palette(), s: rnd() * L, v: rand(.8, 1.5) * (rnd() < .5 ? 1 : -1), k: dog ? rand(.85, 1.15) : t === 'kid' || t === 'nina' ? rand(.72, .85) : rand(.93, 1.06), hop: 0, ox: 0, oz: 0 }); }
 
     // sellers and their customers: pedestrians who stand in one place
-    for (const q of G.still || []) W.peds.push({ t: q.t, w: { path: [[q.x, q.z]], seg: [{ a: [q.x, q.z], dx: Math.sin(q.h), dz: -Math.cos(q.h), l: 1, s: 0 }], len: 1, y: q.y }, look: G.palette(), s: 0, v: 0, k: q.t === 'kid' ? .78 : rand(.95, 1.05), hop: 0, ox: 0, oz: 0 });
+    for (const q of G.still || []) W.peds.push({ t: G.kin(q.t, q.x, q.z), w: { path: [[q.x, q.z]], seg: [{ a: [q.x, q.z], dx: Math.sin(q.h), dz: -Math.cos(q.h), l: 1, s: 0 }], len: 1, y: q.y }, look: G.palette(), s: 0, v: 0, k: q.t === 'kid' ? .78 : rand(.95, 1.05), hop: 0, ox: 0, oz: 0 });
 
     const JT = [['cone', mk(b => { b.add('box', 0, .04, 0, .5, .08, .5, '#e8601c'); b.add('cone', 0, .42, 0, .36, .75, .36, '#e8601c'); b.add('cyl', 0, .4, 0, .24, .12, .24, '#ffffff'); }), 44], ['crate', mk(b => { b.add('box', 0, .3, 0, .7, .55, .5, '#b5803f'); for (let i = 0; i < 6; i++) b.add('ball', (i % 3 - 1) * .2, .62, (i > 2 ? .1 : -.1), .22, .22, .22, i % 2 ? '#e8601c' : '#7fae3a'); }), 40], ['bin', mk(b => { b.add('cyl', 0, .5, 0, .6, 1, .6, '#1f7a5a'); b.add('cyl', 0, 1.02, 0, .66, .08, .66, '#17171a'); }), 30]];
     const plain = new THREE.MeshLambertMaterial({ vertexColors: true }); // no per-instance tint, so it can't share the tinted material
@@ -141,7 +143,7 @@
         continue;
       }
       const back = Math.hypot(p.ox, p.oz); if (back > .06) { const s = Math.min(back, 1.7 * dt); p.ox -= p.ox / back * s; p.oz -= p.oz / back * s; p.s = (p.s - p.v * dt + L) % L; p.walk = (p.walk || 0) + dt * 5.5; if (!behind) G.crowd.add(p.t, x + p.ox, by, z + p.oz, Math.atan2(-p.ox, p.oz), 0, p.look, p.walk, .52, 0, p.k); continue; } // stroll back
-      if (!behind) G.crowd.add(p.t, x + p.ox, by, z + p.oz, h, 0, p.look, pace, .52, 0, p.k);
+      if (!behind) G.crowd.add(p.t, x + p.ox, by, z + p.oz, h, 0, p.look, pace, p.v ? .52 : .05, 0, p.k);
     }
     G.crowd.end();
 
