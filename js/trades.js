@@ -22,7 +22,7 @@
   const MIX = {
     barranco: [70, 42, 9, 0, 'bodega bodega ferreteria panaderia barberia bazar fruteria minimarket cerrajeria sastreria botica'],
     miraflores: [46, 10, 7, 5, 'minimarket botica panaderia barberia bodega celulares bazar fruteria cerrajeria ferreteria'],
-    lima: [95, 40, 11, 3, 'ferreteria bodega celulares sastreria bazar botica cerrajeria barberia panaderia ferreteria minimarket'],
+    lima: [60, 26, 9, 3, 'ferreteria bodega celulares sastreria bazar botica cerrajeria barberia panaderia ferreteria minimarket'],
     surco: [80, 62, 12, 3, 'bodega ferreteria llanteria bodega fruteria panaderia ferreteria botica barberia minimarket celulares'],
     sanisidro: [30, 4, 6, 8, 'panaderia botica minimarket barberia sastreria fruteria bodega']
   };
@@ -100,7 +100,7 @@
     };
     const WHO = { bodega: 'senora', ferreteria: 'man', panaderia: 'cook', barberia: 'man', botica: 'woman', bazar: 'senora', fruteria: 'senora', llanteria: 'man', cerrajeria: 'man', sastreria: 'senora', celulares: 'man', minimarket: 'woman' };
     // little shops keep to little buildings, unless the district is nearly all towers
-    const top = G.level.id === 'lima' ? 15 : 10.5, plain = l => !['casona', 'corner', 'casa', 'uno'].includes(l.f.type), shops = take(nShop, 17, l => (plain(l) || l.f.type === 'casa') && l.f.type !== 'tres' && (l.w > 9 || l.poor) && (!l.tower || rnd() < .45)), sites = take(nSite, 70, l => !l.tower && !l.poor && l.h < top + 2 && !(G.level.id === 'barranco' && l.f.h > 8 && l.f.h < 10) && l.w > 9.5 && clear(l, G.homes, 9)), roofs = take(nRoof, 13, l => plain(l) && !l.tower && !l.poor && l.h < top), cranes = take(nCrane, 95, l => l.tower && l.h < 48);
+    const top = G.level.id === 'lima' ? 15 : 10.5, plain = l => !['casona', 'corner', 'casa', 'uno', 'arcos', 'tiendas', 'torre'].includes(l.f.type), shops = take(nShop, 17, l => (plain(l) || l.f.type === 'casa') && l.f.type !== 'tres' && (l.w > 9 || l.poor) && (!l.tower || rnd() < .45)), sites = take(nSite, 70, l => !l.tower && !l.poor && l.h < top + 2 && !(G.level.id === 'barranco' && l.f.h > 8 && l.f.h < 10) && l.w > 9.5 && clear(l, G.homes, 9)), roofs = take(nRoof, 13, l => plain(l) && !l.tower && !l.poor && l.h < top), cranes = take(nCrane, 95, l => l.tower && l.h < 48);
     // roofs over shops: many a bodega has a floor half built above it
     if (nRoof > 20) for (const l of shops) if (!l.tower && !l.poor && l.h < top && rnd() < .3) roofs.push(l);
     shops.forEach((l, i) => { const k = kinds[i % kinds.length], L = local(l), w = Math.min(l.w * .86, 9.6), c = KIND[k], n = KEYS.indexOf(k), own = signs.map((s, q) => [s, q]).filter(([s]) => s[1] === k), q = own[Math.floor(i / kinds.length + i) % own.length][1], aw = c[0] === '#ffffff' ? '#12835a' : c[0]; l.kind = k;
@@ -115,6 +115,9 @@
 
     // corner shops that come with their window drawn only need a name, on the blank band over it
     { const own = signs.map((s, q) => [s[1], q]).filter(([k]) => k === 'bodega' || k === 'minimarket' || k === 'fruteria'); let i = 0; for (const l of lots) { if (l.f.type !== 'corner' || l.trade || l.site || !clear(l, G.shops, 9)) continue; const [k, q] = own[i++ % own.length], L = local(l), h = l.h * .098, w = Math.min(h * 5.4, l.w * .8); l.kind = k; X.gain = night ? 1.5 : 1.05; L.pic(0, .1 + l.h * .321, .03, w, h, u(q % 4 * 512, 768 + (q >> 2) * 128, 512, 128)); X.gain = 1; if (i % 3 === 0) GOODS.fruit(L, -l.w * .22, 3); if (i % 4 === 1) L.who(l.w * rand(-.1, .05), 1.2, pick(['senora', 'man', 'woman'])); } }
+
+    // three shops in a row under the tall buildings: a name on each band
+    { let i = 0; X.gain = night ? 2.4 : 1.05; for (const l of lots) { if (l.f.type !== 'tiendas' || !clear(l, G.shops, 9)) continue; const L = local(l); l.kind = 'bazar'; for (const o of [-.318, 0, .318]) { const q = i++ * 5 % signs.length; L.pic(o * l.w, 3.53, .03, Math.min(l.w * .255, 3.2), .62, u(q % 4 * 512, 768 + (q >> 2) * 128, 512, 128)); } if (i % 2) L.who(l.w * rand(-.25, .25), 1.2, pick(['woman', 'man', 'senora'])); } X.gain = 1; }
 
     // ---------- the next floor, waiting for money: columns, iron rods, half a wall ----------
     const rods = (L, s, y, o, B = D) => { for (const p of [-.09, .09]) for (const q of [-.09, .09]) L.box(B, s + p, y + rand(.42, .6), o + q, .03, 1.15, .03, '#8a4326', rand(-.09, .09), rand(-.09, .09)); };

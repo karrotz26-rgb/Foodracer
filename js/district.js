@@ -92,7 +92,7 @@ if (G.PLANS?.[G.level.id]) {
 
     // ---------- blocks ----------
     const wallq = (p, q, y0, y1, hex, ox, oz) => { let nx = -(q[1] - p[1]), nz = q[0] - p[0]; const l = hyp(nx, nz); if (l < .05) return; nx /= l; nz /= l; if (nx * ox + nz * oz < 0) { nx = -nx; nz = -nz; } panel(P, (p[0] + q[0]) / 2, y0, (p[1] + q[1]) / 2, nx, nz, l, y1 - y0, null, hex); };
-    const own = plan.wealth && G.barrio({ P, panel, wallq, up }), tint = (x, z) => plan.wealth ? ['#c6b598', '#dccfb8', '#e8dcc8'][plan.wealth(x, z)] : '#c9c5ba';
+    const own = G.barrio?.({ P, panel, wallq, up }), tint = (x, z) => plan.wealth ? ['#c6b598', '#dccfb8', '#e8dcc8'][plan.wealth(x, z)] : '#c9c5ba';
     const plots = (f, skip = () => false) => f.build.forEach((a, i) => {
       const e = f.bes[i], n = f.build.length, b = f.build[(i + 1) % n], c = f.inner[i], d = f.inner[(i + 1) % n], len = hyp(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len, nx = uz * sg, nz = -ux * sg; if (skip(e, a, b)) return; G.solidSeg(...a, ...b);
       const rank = plan.wealth ? plan.wealth((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) : 1, m = Math.max(1, Math.round(len / (rank ? rank > 1 ? rand(16, 21) : rand(13, 17) : rand(8.4, 10.5)))), at = (p, q, t) => [lerp(p[0], q[0], t), lerp(p[1], q[1], t)];
@@ -101,7 +101,7 @@ if (G.PLANS?.[G.level.id]) {
         if (own) { // drawn houses (see barrios.js)
           const l = { p, q, r, s, x, z, nx, nz, w, cx, cz }, rich = rank > 1 && !tower && hyp(p[0] - r[0], p[1] - r[1]) > 8.5, N = tower && 1 + Math.floor(rnd() * rnd() * 4 + (plan.rise ? plan.rise(x, z) : hyp(x - 130, z) < 95 || x < -130 ? .7 : 0)), o = tower ? own.tower(l, N) : rank === 0 ? own.modest(l) : rich ? own.villa(l) : own.casa(l);
           if (tower) { const side = o.side; wallq(p, r, 0, o.h, side, p[0] - cx, p[1] - cz); wallq(q, s, 0, o.h, side, q[0] - cx, q[1] - cz); wallq(r, s, 0, o.h, side, r[0] - cx, r[1] - cz); up(P, [p[0], o.h, p[1]], [q[0], o.h, q[1]], [s[0], o.h, s[1]], [r[0], o.h, r[1]], '#a59f96'); P.add('box', x + nx * .1, o.h + .15, z + nz * .1, w, .45, .6, '#ece3cf', -Math.atan2(nx, -nz)); P.add('box', cx, o.h + 1.2, cz, 4, 2.4, 3.4, '#c9c6be', -Math.atan2(nx, -nz)); }
-          lots.push({ x, z, nx, nz, w, h: o.h, f: { ...G.facades[CE.house[0]], side: o.side, trim: '#e9e0cc', type: o.type, art: true, tower: N }, tower: tower ? N : false, poor: rank === 0 && !tower, rich, trade: rich, outer: f.outer }); continue;
+          lots.push({ x, z, nx, nz, w, h: o.h, f: { ...G.facades[CE.house[0]], side: o.side, trim: '#e9e0cc', type: o.type, art: true, tower: N, cajon: o.cajon }, tower: tower ? N : false, poor: rank === 0 && !tower, rich, trade: rich, outer: f.outer }); continue;
         }
         if (tower) { const base = G.facades[CE.base[Math.floor(rnd() * CE.base.length)]], body = G.facades[CE.body[Math.floor(rnd() * CE.body.length)]], N = 1 + Math.floor(rnd() * rnd() * 4 + (plan.rise ? plan.rise(x, z) : hyp(x - 130, z) < 95 || x < -130 ? .7 : 0)); h = 4.6 + N * 13; F0 = base; panel(F, x, .12, z, nx, nz, w - .05, 4.5, base.uv); for (let j = 0; j < N; j++) panel(F, x, 4.6 + j * 13, z, nx, nz, w - .05, 13, body.uv); F0 = { ...base, side: body.side, trim: body.trim, tower: N, slabs: body.slabs };
           if (body.slabs) for (let j = 0; j < N * 4; j++) { const y = 4.6 + j * 3.25, o = .55; P.add('box', x + nx * o, y, z + nz * o, w * .8, .16, 1.1, body.trim, -Math.atan2(nx, -nz)); P.add('box', x + nx * 1.08, y + .55, z + nz * 1.08, w * .8, .85, .05, '#a9c9d2', -Math.atan2(nx, -nz)); } }
