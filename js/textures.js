@@ -168,8 +168,9 @@
   G.facadeTex = tex(day); G.facadeLit = tex(lit);
   // House fronts drawn as pictures: skins/buildings/<district>-<number>.webp takes the place of that
   // painted front. Until the picture arrives, or without it, the painted one is shown.
-  ({ barranco: [0, 1, 2, 3] }[G.level.id] || []).forEach(i => {
-    const f = G.facades[i], c = cv(512, 512); c.getContext('2d').drawImage(day, i % 4 * 512, (i >> 2) * 512, 512, 512, 0, 0, 512, 512); f.art = new THREE.MeshLambertMaterial({ vertexColors: true, map: tex(c) }); if (location.protocol === 'file:') return;
+  // With each: the colour of the side walls, and what kind of house it is (for its flowers and lamps).
+  ({ barranco: [[0, '#c4566e', 'casona'], [1, '#4aa39b', 'casona'], [2, '#cf9d38', 'casona'], [3, '#386ca2', 'casona'], [4, '#8fb9a2', 'dos'], [5, '#8f463f', 'dos'], [6, '#8f75b2', 'dos'], [7, '#2f5688', 'dos'], [8, '#d07e65', 'dos'], [9, '#6f919b', 'flats'], [10, '#b0614a', 'flats'], [11, '#bd9040', 'corner'], [12, '#5fa198', 'corner']] }[G.level.id] || []).forEach(([i, side, type]) => {
+    const f = Object.assign(G.facades[i], { side, type, trim: type === 'flats' ? '#e0d3b4' : '#efe9da' }), c = cv(512, 512); c.getContext('2d').drawImage(day, i % 4 * 512, (i >> 2) * 512, 512, 512, 0, 0, 512, 512); f.art = new THREE.MeshLambertMaterial({ vertexColors: true, map: tex(c) }); if (location.protocol === 'file:') return;
     const get = n => { const m = new Image(); m.onload = () => { const t = new THREE.Texture(m), old = f.art.map; t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; t.needsUpdate = true; f.art.map = t; old.dispose(); }; m.onerror = () => { if (n < 4) setTimeout(() => get(n + 1), 1500 * 2 ** n); }; m.src = G.skin(`skins/buildings/${G.level.id}-${i}.webp`) + (n && G.art ? '&try=' + n : ''); }; get(0);
   });
 

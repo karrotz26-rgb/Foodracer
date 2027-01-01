@@ -72,7 +72,7 @@
     const X = new G.Builder(new THREE.MeshLambertMaterial({ vertexColors: true, map: paint(signs) })), P = new G.Builder(new THREE.MeshLambertMaterial({ vertexColors: true })), D = new G.Builder(new THREE.MeshLambertMaterial({ vertexColors: true }), 60);
     X.cool = true; if (night) P.gain = 1.25;
     const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), clear = (l, a, r) => a.every(q => d2(l, q) > r), used = [];
-    const pool = lots.filter(l => !l.f.mural && !l.f.art && l.w > 8 && clear(l, G.shops, 13)); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const pool = lots.filter(l => !l.f.mural && l.w > 8 && clear(l, G.shops, 13)); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     const take = (n, gap, ok) => { const o = []; for (const l of pool) { if (o.length >= n) break; if (!l.trade && ok(l) && clear(l, o, gap)) { l.trade = true; o.push(l); } } return o; };
     // work in the building's own terms: s along the front, y up, o out towards the street
     const local = l => { const a = l.nx, b = l.nz, ry = -Math.atan2(a, -b), at = (s, o) => [l.x + b * s + a * o, l.z - a * s + b * o]; return { a, b, ry, at,
@@ -100,7 +100,7 @@
     };
     const WHO = { bodega: 'senora', ferreteria: 'man', panaderia: 'cook', barberia: 'man', botica: 'woman', bazar: 'senora', fruteria: 'senora', llanteria: 'man', cerrajeria: 'man', sastreria: 'senora', celulares: 'man', minimarket: 'woman' };
     // little shops keep to little buildings, unless the district is nearly all towers
-    const top = G.level.id === 'lima' ? 15 : 10.5, shops = take(nShop, 17, l => (l.w > 9 || l.poor) && (!l.tower || rnd() < .45)), sites = take(nSite, 70, l => !l.tower && !l.poor && l.h < top + 2 && !(G.level.id === 'barranco' && l.f.h > 8 && l.f.h < 10) && l.w > 9.5 && clear(l, G.homes, 9)), roofs = take(nRoof, 13, l => !l.tower && !l.poor && l.h < top), cranes = take(nCrane, 95, l => l.tower && l.h < 48);
+    const top = G.level.id === 'lima' ? 15 : 10.5, plain = l => l.f.type !== 'casona' && l.f.type !== 'corner', shops = take(nShop, 17, l => plain(l) && (l.w > 9 || l.poor) && (!l.tower || rnd() < .45)), sites = take(nSite, 70, l => !l.tower && !l.poor && l.h < top + 2 && !(G.level.id === 'barranco' && l.f.h > 8 && l.f.h < 10) && l.w > 9.5 && clear(l, G.homes, 9)), roofs = take(nRoof, 13, l => plain(l) && !l.tower && !l.poor && l.h < top), cranes = take(nCrane, 95, l => l.tower && l.h < 48);
     // roofs over shops: many a bodega has a floor half built above it
     if (nRoof > 20) for (const l of shops) if (!l.tower && !l.poor && l.h < top && rnd() < .3) roofs.push(l);
     shops.forEach((l, i) => { const k = kinds[i % kinds.length], L = local(l), w = Math.min(l.w * .86, 9.6), c = KIND[k], n = KEYS.indexOf(k), own = signs.map((s, q) => [s, q]).filter(([s]) => s[1] === k), q = own[Math.floor(i / kinds.length + i) % own.length][1], aw = c[0] === '#ffffff' ? '#12835a' : c[0]; l.kind = k;
@@ -112,6 +112,9 @@
       GOODS[k](L, w); if (rnd() < .75) L.who(w * rand(-.08, .1), .75, WHO[k]); if (rnd() < .4) L.who(w * rand(-.2, .2), 1.55, pick(['man', 'woman', 'kid', 'senora']));
       if (rnd() < .5) { L.box(D, w * .47, .75, 1.35, .6, 1, .06, '#20302a', -.14); L.box(D, w * .47, .95, 1.4, .4, .06, .02, '#ffe23a', -.14); for (let j = 0; j < 3; j++) L.box(D, w * .47, .78 - j * .14, 1.42, .36 - j * .06, .035, .02, '#f4efe0', -.14); }
     });
+
+    // corner shops that come with their window drawn only need a name, on the blank band over it
+    { const own = signs.map((s, q) => [s[1], q]).filter(([k]) => k === 'bodega' || k === 'minimarket' || k === 'fruteria'); let i = 0; for (const l of lots) { if (l.f.type !== 'corner' || l.trade || l.site || !clear(l, G.shops, 9)) continue; const [k, q] = own[i++ % own.length], L = local(l), h = l.h * .098, w = Math.min(h * 5.4, l.w * .8); l.kind = k; X.gain = night ? 1.5 : 1.05; L.pic(0, .1 + l.h * .321, .03, w, h, u(q % 4 * 512, 768 + (q >> 2) * 128, 512, 128)); X.gain = 1; if (i % 3 === 0) GOODS.fruit(L, -l.w * .22, 3); if (i % 4 === 1) L.who(l.w * rand(-.1, .05), 1.2, pick(['senora', 'man', 'woman'])); } }
 
     // ---------- the next floor, waiting for money: columns, iron rods, half a wall ----------
     const rods = (L, s, y, o, B = D) => { for (const p of [-.09, .09]) for (const q of [-.09, .09]) L.box(B, s + p, y + rand(.42, .6), o + q, .03, 1.15, .03, '#8a4326', rand(-.09, .09), rand(-.09, .09)); };
