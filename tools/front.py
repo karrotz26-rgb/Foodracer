@@ -7,20 +7,20 @@ colour, with their stains and cracks; --keep marks boxes, in the original pictur
 (wooden doors, shutters, glass). Keep --width modest: every picture takes up graphics memory on the phone.
 --loose 1.5 accepts more shades of it. --only repaints just the walls of that colour, for pale walls or a house where the brick should stay brick.
 --cut does the same for white that touches any edge. --glow writes <name>-luz.webp, only the lamplight inside the given boxes, for
-districts seen at night.
+districts seen at night; a lower --warm also takes the palest light, when the boxes are tight.
 --sky makes the white around the roofline see-through. --patch 158 fills it instead with the picture 158 pixels further in.
 """
 import argparse
 import numpy as np
 from PIL import Image, ImageDraw
-a = argparse.ArgumentParser(); a.add_argument('src'); a.add_argument('name'); a.add_argument('--crop'); a.add_argument('--paint'); a.add_argument('--keep', nargs='*', default=[]); a.add_argument('--only'); a.add_argument('--loose', type=float, default=1); a.add_argument('--sky', action='store_true'); a.add_argument('--cut', action='store_true'); a.add_argument('--glow', nargs='*', default=[]); a.add_argument('--patch', type=int); a.add_argument('--width', type=int, default=1536); a = a.parse_args()
+a = argparse.ArgumentParser(); a.add_argument('src'); a.add_argument('name'); a.add_argument('--crop'); a.add_argument('--paint'); a.add_argument('--keep', nargs='*', default=[]); a.add_argument('--only'); a.add_argument('--warm', type=float, default=45); a.add_argument('--loose', type=float, default=1); a.add_argument('--sky', action='store_true'); a.add_argument('--cut', action='store_true'); a.add_argument('--glow', nargs='*', default=[]); a.add_argument('--patch', type=int); a.add_argument('--width', type=int, default=1536); a = a.parse_args()
 im = Image.open(a.src).convert('RGB'); box = lambda s: tuple(int(v) for v in s.split(','))
 def outside(im): # the white that touches the top of the picture
     w, h = im.size; g = Image.fromarray(np.where(np.asarray(im).min(2) > 236, 255, 0).astype('uint8')); big = Image.new('L', (w + 2, h + 2), 0); big.paste(255, (0, 0, w + 2, h + 2 if a.cut else 1)); big.paste(g, (1, 1)); ImageDraw.floodfill(big, (0, 0), 128); return np.asarray(big)[1:-1, 1:-1] == 128
 if a.patch:
     p = np.asarray(im).copy(); m = outside(im); w = p.shape[1]; x = np.arange(w); q = p[:, np.where(x < w / 2, x + a.patch, x - a.patch)]; p[m] = q[m]; im = Image.fromarray(p)
 if a.glow: # bright and warm is light; everything else is black
-    p = np.asarray(im).astype(float); m = np.zeros(p.shape[:2]); q = np.clip((p[..., 0] - 165) / 45, 0, 1) * np.clip((p[..., 0] - p[..., 2] - 45) / 30, 0, 1)
+    p = np.asarray(im).astype(float); m = np.zeros(p.shape[:2]); q = np.clip((p[..., 0] - 165) / 45, 0, 1) * np.clip((p[..., 0] - p[..., 2] - a.warm) / 30, 0, 1)
     for k in a.glow: x0, y0, x1, y1 = box(k); m[y0:y1, x0:x1] = q[y0:y1, x0:x1]
     g = Image.fromarray((p * m[..., None]).astype('uint8')).crop(box(a.crop)); w = a.width // 2; g.resize((w, round(g.height * w / g.width)), Image.LANCZOS).save(f'skins/buildings/{a.name}-luz.webp', quality=80, method=6)
 hole = outside(im) if a.sky or a.cut else None
