@@ -301,14 +301,6 @@
     G.signTex.needsUpdate = true;
   };
 
-  // ---------- cars, shared by parked and moving ones ----------
+  // ---------- the colours of parked and moving cars (see cars.js) ----------
   G.CARCOL = ['#e9e6e0', '#c23a30', '#2f4f7a', '#8c9298', '#20242a', '#d8a52c', '#3f7a5f', '#f2efe8'];
-  G.carShape = (B, x, z, h, c) => {
-    const s = Math.sin(h), k = Math.cos(h), put = (kind, ox, y, oz, w, hh, d, col) => B.add(kind, x + ox * k - oz * s, y, z + ox * s + oz * k, w, hh, d, col, -h);
-    put('box', 0, .4, 0, 1.62, .26, 3.7, '#25262a'); put('box', 0, .62, 0, 1.7, .34, 3.86, c); put('trap', 0, .84, -.05, 1.68, .14, 4.1, c); put('box', 0, .56, -1.95, 1.64, .26, .12, c); put('box', 0, .56, 1.95, 1.64, .26, .12, c);
-    put('trap', 0, 1.14, .24, 1.5, .56, 2.5, '#2b3f4a'); put('box', 0, 1.44, .24, 1.3, .06, 1.72, c); for (const a of [-1, 1]) { put('box', a * .7, 1.15, .28, .05, .56, .09, c); for (const b of [-.72, .3, 1.18]) put('box', a * .852, .64, b, .008, .4, .016, '#1a1a1d'); for (const b of [.12, 1.0]) put('box', a * .86, .75, b, .02, .03, .16, '#c9ccd0'); put('box', a * .92, .98, -.62, .16, .12, .09, c); put('box', a * .855, .47, 0, .02, .05, 3.2, '#1a1a1d'); }
-    put('box', 0, .42, -2, 1.66, .2, .1, '#34363b'); put('box', 0, .42, 2, 1.66, .2, .1, '#34363b'); put('box', 0, .6, -2.015, .7, .14, .03, '#17181b'); for (const b of [-2.06, 2.06]) put('box', 0, .44, b, .42, .12, .02, '#f4f1e8');
-    for (const a of [-1, 1]) { put('orb', a * .6, .63, -1.98, .34, .19, .12, '#fff6d6'); put('box', a * .64, .65, 2.012, .3, .17, .03, '#c8161c'); put('box', a * .43, .65, 2.012, .1, .17, .03, '#f0a030'); }
-    for (const a of [-.77, .77]) for (const b of [-1.22, 1.22]) { put('wheel', a, .33, b, .22, .66, .66, '#17171a'); put('wheel', a * 1.03, .33, b, .2, .38, .38, '#b9bdc2'); put('wheel', a * 1.04, .33, b, .2, .12, .12, '#4a4c50'); }
-  };
 }

@@ -2,17 +2,7 @@
 {
   const { rand, pick, rnd, clamp, lerp, col } = G, D = new THREE.Object3D(), O = new THREE.Vector3();
   const mk = f => { const b = new G.Builder(null, 0); b.auto = true; f(b); return b.single(); };
-  const wheels = (b, w, zs, r = .33) => { for (const x of [-w, w]) for (const z of zs) { b.add('wheel', x, r, z, .22, r * 2, r * 2, '#17171a'); b.add('wheel', x * 1.03, r, z, .2, r * 1.15, r * 1.15, '#b9bdc2'); } };
-  const RIDER = { top: '#26303a', skin: '#a86f4c', low: '#2b3a55', hair: '#17110f' }, sit = (b, y, z, t = 'man', p = RIDER) => G.body((k, x, oy, oz, w, h, d, q, l, rx = 0, rz = 0) => b.add(k, x, y + oy, z + oz, w, h, d, p[q] || q, 0, rx, rz), t, true);
-  const TYPES = [
-    { n: 'car', l: 3.9, w: 1.7, vmax: 10.5, c: G.CARCOL, count: 20, f: b => G.carShape(b, 0, 0, 0, '#ffffff') },
-    { n: 'taxi', l: 3.9, w: 1.7, vmax: 12, c: ['#f2c21e', '#f2c21e', '#ffffff'], count: 11, f: b => { G.carShape(b, 0, 0, 0, '#ffffff'); b.add('box', 0, 1.55, .2, .7, .22, .3, '#fff6cf'); for (let i = 0; i < 8; i++) for (const s of [-1, 1]) b.add('box', s * .85, .66 + (i % 2) * .1, -1.4 + i * .4, .02, .1, .4, '#111111'); } },
-    { n: 'combi', l: 5, w: 1.9, vmax: 11.5, c: ['#ffffff', '#f4ead2', '#dfeef2'], count: 11, f: b => { b.add('box', 0, 1.2, 0, 1.85, 1.6, 4.9, '#ffffff'); b.add('box', 0, 1.6, 0, 1.88, .55, 4.1, '#1c2830'); b.add('box', 0, 1.6, -2.42, 1.6, .6, .1, '#1c2830'); b.add('box', 0, .95, 0, 1.9, .16, 4.92, '#d3201c'); b.add('box', 0, .75, 0, 1.9, .12, 4.92, '#1f7a5a'); b.add('box', 0, 2.1, .4, 1.4, .14, 3, '#999999'); for (const x of [-.65, .65]) { b.add('box', x, .7, -2.47, .32, .24, .06, '#fff6cf'); b.add('box', x, .8, 2.47, .25, .3, .06, '#d3201c'); } for (const s of [-1, 1]) { for (let i = -2; i < 3; i++) b.add('box', s * .945, 1.6, i * .82 + .05, .02, .56, .07, '#ffffff'); b.add('box', s * 1.05, 1.5, -2.25, .16, .26, .1, '#1c1c20'); b.add('box', s * .95, 1.15, -.5, .015, 1.4, .02, '#55585c'); } b.add('box', 0, .5, -2.5, 1.8, .2, .12, '#33343a'); b.add('box', 0, .5, 2.5, 1.8, .2, .12, '#33343a'); b.add('box', 0, 1.96, -2.46, 1.3, .16, .05, '#f7b52c'); b.add('box', -.5, 2.28, .2, .8, .24, .7, '#8a5a34'); b.add('box', .35, 2.26, .9, .6, .2, .6, '#2f5f9e'); wheels(b, .84, [-1.6, 1.6]); } },
-    { n: 'mototaxi', l: 2.7, w: 1.3, vmax: 8, c: ['#d3201c', '#2f5f9e', '#1f8a5a', '#f2b01e'], count: 9, f: b => { b.add('box', 0, .7, .4, 1.25, .5, 1.5, '#ffffff'); b.add('box', 0, 1.75, .1, 1.35, .1, 2, '#ffffff'); b.add('box', 0, 1.25, 1.1, 1.2, .8, .08, '#ffffff'); for (const x of [-.6, .6]) { b.add('box', x, 1.3, -.8, .06, .9, .06, '#333333'); b.add('box', x, 1.3, .3, .06, .9, .06, '#333333'); } b.add('box', 0, .6, -.9, .35, .5, .7, '#ffffff'); sit(b, .22, -.25); b.add('trap', 0, 1.35, -.85, 1.05, .7, .05, '#55707c'); b.add('box', 0, 1.02, -1.0, .75, .05, .05, '#222222'); b.add('orb', 0, .92, -1.25, .2, .2, .14, '#fff6d6'); b.add('box', 0, 1.86, .1, 1.2, .1, 1.8, '#26262a'); for (let i = 0; i < 6; i++) b.add('pyr', -.55 + i * .22, 1.66, -.9, .18, .14, .03, i % 2 ? '#f7b52c' : '#d3202c', 0, Math.PI); b.add('box', 0, .95, 1.15, .9, .16, .05, '#fff0c0'); wheels(b, .55, [.8], .26); b.add('wheel', 0, .26, -1.15, .12, .52, .52, '#17171a'); } },
-    { n: 'moto', l: 1.9, w: .7, vmax: 13, c: ['#1f7a7a', '#5b2a6e', '#2f5f9e', '#d8a52c', '#33363d'], count: 12, f: b => { for (const z of [-.68, .66]) { b.add('wheel', 0, .3, z, .11, .6, .6, '#17171a'); b.add('wheel', 0, .3, z, .12, .34, .34, '#b9bdc2'); b.add('trap', 0, .6, z, .15, .08, .5, '#ffffff'); } b.add('box', 0, .42, 0, .28, .32, .5, '#4a4c50'); b.add('orb', 0, .78, -.24, .3, .3, .62, '#ffffff'); b.add('orb', 0, .8, .26, .28, .13, .8, '#1d1d20'); b.add('cap', .16, .33, .4, .1, .75, .1, '#b9bdc2', 0, 1.5); for (const s of [-1, 1]) { b.add('cap', s * .08, .62, -.62, .05, .75, .05, '#b9bdc2', 0, -.3); b.add('cap', s * .2, 1.02, -.5, .035, .42, .035, '#33343a', 0, 0, 1.4); b.add('orb', s * .36, 1.22, -.52, .13, .09, .03, '#33343a'); } b.add('orb', 0, .9, -.68, .2, .2, .16, '#fff6d6'); b.add('orb', 0, .72, .75, .14, .09, .08, '#c8161c');
-      G.body((k, x, y, z, w, h, d, q, l, rx = 0, rz = 0) => { const arm = l > 2; if (arm) return; b.add(k, x * (l ? 1.5 : 1), y + .38 + (l && y < .4 ? .05 : 0), z + .22 + (l ? .06 : 0), w, h, d, RIDER[q] || q, 0, rx, rz); }, 'man', true); for (const s of [-1, 1]) { b.add('cap', s * .27, 1.24, -.02, .12, .5, .12, '#26303a', 0, .9); b.add('cap', s * .28, 1.09, -.31, .09, .32, .09, '#26303a', 0, 1.35); b.add('orb', s * .28, 1.05, -.48, .1, .1, .12, '#17181b'); } b.add('orb', 0, 1.63, .2, .32, .33, .34, '#ffffff'); b.add('orb', 0, 1.62, .08, .25, .15, .14, '#1c2830'); if (1) { b.add('box', 0, 1.13, .68, .48, .5, .46, '#ffffff'); b.add('box', 0, 1.4, .68, .5, .05, .48, '#1d1d20'); b.add('box', 0, 1.12, .915, .3, .2, .01, '#f4e3c1'); } } },
-    { n: 'bus', l: 10.5, w: 2.4, vmax: 10, c: ['#e9e4da', '#c9d8dc'], count: 5, f: b => { b.add('box', 0, 1.65, 0, 2.4, 2.5, 10.4, '#ffffff'); b.add('box', 0, 2.05, .1, 2.43, .9, 9.6, '#1c2830'); b.add('box', 0, 1.9, -5.2, 2.1, 1.4, .08, '#1c2830'); b.add('box', 0, 1.2, 0, 2.44, .28, 10.42, '#7a2f8a'); b.add('box', 0, 2.72, -5.22, 1.6, .22, .06, '#f7b52c'); for (const x of [-.9, .9]) { b.add('box', x, .75, -5.23, .35, .25, .06, '#fff6cf'); b.add('box', x, .8, 5.23, .3, .35, .06, '#d3201c'); } wheels(b, 1.1, [-3.4, 3.2], .45); } }
-  ];
+  const TYPES = G.VEHICLES(G.CARCOL); // see cars.js
   // the Chaski 110 and its rider as on the start picture; what is white here takes the player's colour
   const chaski = b => {
     const K = '#1d1f24', E = '#3a3e45', S = '#aab0b6', SK = '#b98158', INK = '#33454c', T = '#17181c', J = '#2c3546';
@@ -31,7 +21,7 @@
     b.add('box', 0, 1.25, .78, .67, .62, .57, '#ffffff'); b.add('box', 0, 1.59, .78, .7, .1, .6, '#ffffff'); b.add('box', 0, 1.52, .78, .705, .035, .605, '#e8ecee'); b.add('box', 0, .95, .78, .69, .05, .59, K); for (const s of [-.2, .2]) { b.add('box', s, 1.645, .78, .06, .02, .6, K); b.add('box', s, 1.05, 1.07, .06, .16, .012, K); b.add('box', s, 1.52, 1.085, .06, .2, .012, K); } // delivery box
   };
   const W = { v: [], peds: [], junk: [] }; G.life = W;
-  for (const t of TYPES) { t.count = G.level.traffic[t.n] ?? t.count; t.vmax *= G.level.pace; }
+  for (const t of TYPES) { t.count = Math.round((G.level.traffic[t.n] ?? { car: 20, taxi: 11, combi: 11, mototaxi: 9, moto: 12, bus: 5 }[t.n]) * (t.share || 1)); t.vmax *= G.level.pace; }
   const lane = e => e.lane ?? (e.one ? 0 : Math.min(e.w / 4 + .1, 3.6));
   const pos = v => {
     if (v.turn) { const t = v.turn, u = clamp(v.s / t.len, 0, 1), i = 1 - u; v.x = i * i * t.a[0] + 2 * i * u * t.b[0] + u * u * t.c[0]; v.z = i * i * t.a[1] + 2 * i * u * t.b[1] + u * u * t.c[1]; v.h = Math.atan2(i * (t.b[0] - t.a[0]) + u * (t.c[0] - t.b[0]), -(i * (t.b[1] - t.a[1]) + u * (t.c[1] - t.b[1]))); return; }
@@ -46,11 +36,12 @@
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true }); mat.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <color_vertex>', 'vColor=color*mix(vec3(1.),instanceColor,step(.5,uv.x));'); }; // only painted panels take the car's colour
     const roads = G.edges.filter(e => !e.ped && !e.ring), town = roads.filter(e => !e.ramp && !e.ravine);
     const inst = (g, n) => { const m = new THREE.InstancedMesh(g, mat, n); m.castShadow = true; m.frustumCulled = false; scene.add(m); return m; };
+    const words = G.vehicleSigns(null, G.level.night);
     for (const t of TYPES) if (t.count) {
-      const g = mk(t.f); t.mesh = inst(g, t.count);
+      const g = mk(t.f); t.mesh = inst(g, t.count); if (t.sign) { const m = t.words = new THREE.InstancedMesh(...words(t.sign), t.count); m.instanceMatrix = t.mesh.instanceMatrix; m.frustumCulled = false; scene.add(m); }
       for (let i = 0; i < t.count; i++) {
         let e, s, d, n = 0; do { e = t.n === 'bus' ? pick(roads.filter(e => e.w > 13)) : pick(roads); d = rnd() < .5 ? 1 : -1; s = rand(20, e.len - 20); } while (n++ < 60 && (Math.hypot(e.dx * s + G.nodes[e.a].x - G.level.start[0], e.dz * s + G.nodes[e.a].z - G.level.start[1]) < (G.level.id === 'barranco' ? 0 : 16)) || n < 60 && W.v.some(v => v.e === e && v.d === d && Math.abs(v.s - s) < 16));
-        const v = { t, i, e, d, s, v: 6, turn: null, jolt: 0, wait: 0, honk: 0 }; pos(v); W.v.push(v); t.mesh.setColorAt(i, col(pick(t.c)));
+        const v = { t, i, e, d, s, v: 6, turn: null, jolt: 0, wait: 0, honk: 0 }; pos(v); W.v.push(v); v.col = col(pick(t.c)); t.mesh.setColorAt(i, v.col);
       }
     }
     // friends in the same race: a delivery bike each, in their own colour
@@ -90,6 +81,7 @@
 
   G.stepLife = (dt, P, horn) => {
     const fx = Math.sin(P.h), fz = -Math.cos(P.h);
+    for (const t of TYPES) t.seen = 0;
     for (const v of W.v) {
       let want = v.t.vmax; const hx = Math.sin(v.h), hz = -Math.cos(v.h);
       // vehicle ahead
@@ -117,9 +109,9 @@
       } else { want = Math.min(want, 7); if (v.s >= v.turn.len) { const t = v.turn; if (t.n.busy === v) t.n.busy = null; v.e = t.e; v.d = t.d; v.s = inset(t.n, t.e); v.turn = null; } }
       v.v += clamp(want - v.v, -14 * dt, 5 * dt); if (v.v < 0) v.v = 0; v.s += v.v * dt; pos(v);
       const r = v.t.l / 2 - .6, yy = v.y ?? (v.e.low ? G.LOW : 0), a = G.ground(v.x + hx * r, v.z + hz * r, yy), b = G.ground(v.x - hx * r, v.z - hz * r, yy); v.y = (a + b) / 2; v.p = Math.atan2(a - b, 2 * r);
-      D.position.set(v.x, v.y, v.z); D.rotation.set(v.p, -v.h, v.jolt > 0 ? Math.sin(v.jolt * 40) * .04 : 0, 'YXZ'); D.scale.setScalar(1); D.updateMatrix(); v.t.mesh.setMatrixAt(v.i, D.matrix);
+      D.position.set(v.x, v.y, v.z); D.rotation.set(v.p, -v.h, v.jolt > 0 ? Math.sin(v.jolt * 40) * .04 : 0, 'YXZ'); D.scale.setScalar(1); D.updateMatrix(); const qx = v.x - P.x, qz = v.z - P.z; if (qx * fx + qz * fz > -105 && qx * qx + qz * qz < 72900) { const k = v.t.seen++; v.t.mesh.setMatrixAt(k, D.matrix); v.t.mesh.setColorAt(k, v.col); } // only those in sight, or in the mirrors, are drawn
     }
-    for (const t of TYPES) if (t.mesh) t.mesh.instanceMatrix.needsUpdate = true;
+    for (const t of TYPES) if (t.mesh) { const m = t.mesh; m.count = t.seen; m.visible = t.seen > 0; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; if (t.words) { t.words.count = t.seen; t.words.visible = m.visible; } }
     if (beams) { W.v.forEach((v, i) => { beam(0, v, i); beam(1, v, i); }); beams.instanceMatrix.needsUpdate = true; }
     G.stepLights?.(dt); if (G.movers) for (const m of G.movers) m(dt);
 
