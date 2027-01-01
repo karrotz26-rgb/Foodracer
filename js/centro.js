@@ -14,6 +14,7 @@ if (G.level.id === 'lima') {
       const [cx, cz] = at(o, D / 2); P.add('box', cx, y + foot + (h - foot) / 2, cz, w - .1, h - foot - .06, D - .05, wood, ry); const [fx, fz] = at(o, D + .01); panel(B, fx, y, fz, nx, nz, w, h, [u(b0), 0, u(b1), 1]);
       for (const s of [-1, 1]) { const [x, z] = at(o + s * (w / 2 - .03), D / 2); panel(B, x, y, z, -nz * s, nx * s, D, h, [u(b0 + .08), 0, u(b0 + .98), 1]); } const [tx, tz] = at(o, D / 2 + .08); P.add('box', tx, y + h + .03, tz, w + .3, .12, D + .25, wood, ry); P.add('trap', tx, y + h + .22, tz, w + .1, .28, D + .1, '#6a4a3a', ry);
     };
+    G.balcony = balcony;
     return { build(scene) { for (const k in builders) builders[k].build(scene, false); }, plant() {},
       casa(l) {
         const { p, q, r, s, nx, nz, w, x, z, cx, cz } = l, twin = rnd() < .5, k = twin ? 'dos' : 'uno', i = any(k), h = Math.max(8.8, Math.min(11, w * .662)) * rand(.98, 1.05), side = SIDES[k][i], b = any('balcon'); show(k, i, x, .1, z, nx, nz, w - .04, h);
